@@ -1,0 +1,3269 @@
+[
+ {
+  "id": "a1",
+  "j": {
+   "ja": [
+    "ライブ一覧で配信中の番組を確認する",
+    "アーティスト権限でログインしている",
+    "ON AIRカードに「入場する」「配信を開始する」が表示される"
+   ],
+   "en": [
+    "Check which shows are live",
+    "Signed in with artist permission",
+    "The ON AIR card shows Join and Go live"
+   ],
+   "sp": "UI-01, UI-02, BR-001",
+   "vi": [
+    "Xem các chương trình đang phát và ai đang trên sóng",
+    "Đăng nhập bằng tài khoản có quyền nghệ sĩ",
+    "Thẻ ON AIR hiện người phát, số người, nút 入場する và 配信を開始する"
+   ]
+  },
+  "title": "Danh sách live",
+  "try": "Bấm 配信を開始する để vào màn hình chuẩn bị, hoặc 入場する để vào xem với vai trò nghệ sĩ.",
+  "n": [
+   [
+    "p",
+    "Thumbnail do vận hành đặt trên CMS; đổi thumbnail ở màn chuẩn bị để phase sau (P21)."
+   ],
+   [
+    "s",
+    "入場する và 配信を開始する theo vai trò; 配信を開始する chỉ hiện với tài khoản có quyền phát.",
+    "UI-01, UI-02, BR-001"
+   ],
+   [
+    "p",
+    "Nhãn ON AIR có chấm xanh nhấp nháy để thấy ngay buổi nào đang phát. Bỏ chip “マルチ配信”."
+   ],
+   [
+    "n",
+    "Phase 1 (khách chốt 09/12): chưa hiện avatar người đang phát và “N人が出演中” vì cần BE; xem P12."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "ライブ一覧",
+  "ja_try": "「配信を開始する」で配信準備画面へ、「入場する」でアーティストとして視聴できます。"
+ },
+ {
+  "id": "a2",
+  "u": "1.8",
+  "j": {
+   "ja": [
+    "配信前にカメラ・マイク・回線を確認し、ふた絵を設定する",
+    "番組が配信中または配信予定、権限が許可済み",
+    "プレビュー、カメラ・マイクの状態、ふた絵の設定、「配信する」で配信が始まる"
+   ],
+   "en": [
+    "Check camera, mic and network before going live, and set a standby video",
+    "The show is live or scheduled; permissions are granted",
+    "Preview, camera and mic status, standby video; Stream starts the broadcast"
+   ],
+   "sp": "UI-06〜UI-12, FR-03, FR-07",
+   "vi": [
+    "Kiểm tra camera, mic trước khi lên sóng; đổi thumbnail, đặt video chờ",
+    "Chương trình đang phát hoặc sắp phát; đã cấp quyền",
+    "Xem trước camera, nhãn trạng thái camera/mic, ai đang phát; 配信する để lên sóng"
+   ]
+  },
+  "title": "Chuẩn bị: mặc định",
+  "try": "Đổi camera trước/sau, tắt camera, tắt mic, đặt video chờ; kéo thanh nắm xuống để thu gọn bảng; rồi bấm 配信する.",
+  "n": [
+   [
+    "s",
+    "Xem trước camera; xin quyền camera, mic khi mở màn hình.",
+    "UI-06, FR-03"
+   ],
+   [
+    "s",
+    "Đổi camera, camera (tắt là 音声配信), mic. Có nhãn chữ dưới icon vì đây là thao tác rủi ro.",
+    "UI-07, UI-08, UI-11"
+   ],
+   [
+    "p",
+    "Nhãn trạng thái theo tổ hợp camera và mic (ví dụ “マイクOFF：映像のみ配信”) để nghệ sĩ không lên sóng mà quên bật mic. Nhãn mạng chỉ hiện khi mạng yếu."
+   ],
+   [
+    "p",
+    "Video chờ (ふた絵) lấy từ máy của nghệ sĩ nên không cần BE; giữ trong phase 1."
+   ],
+   [
+    "n",
+    "Phase 1 (09/12): bỏ dòng thumbnail (đổi thumbnail cần BE) và dòng “đang có ai phát” (cần danh sách người phát kèm tên từ BE). Lưu ở P21."
+   ],
+   [
+    "s",
+    "配信する, bấm xong hiện loading ở giữa màn hình.",
+    "UI-12, UI-41, FR-07"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信準備：標準",
+  "ja_try": "カメラ切替、カメラOFF、マイクOFF、ふた絵設定を試し、つまみを下にドラッグしてシートを縮めてから「配信する」を押してください。"
+ },
+ {
+  "id": "a3",
+  "j": {
+   "ja": [
+    "カメラをオフにして音声のみで配信する",
+    "準備画面でカメラボタンをオフにする",
+    "カメラOFFアイコンと「音声のみ配信」を表示し、配信後のタイルは黒背景にカメラOFFアイコン（フェーズ2はニックネーム）"
+   ],
+   "en": [
+    "Go live with audio only",
+    "Turn the camera button off on the preparation screen",
+    "A camera-off icon and “Audio only” are shown; after going live the tile is black with a camera-off icon (phase 2: nickname)"
+   ],
+   "sp": "FR-05, BR-003",
+   "vi": [
+    "Lên sóng chỉ bằng âm thanh",
+    "Tắt camera ở màn chuẩn bị",
+    "Hiện icon camera tắt và 音声のみ配信; khi lên sóng ô là nền đen có icon camera tắt (phase 2: nickname)"
+   ]
+  },
+  "u": "1.1",
+  "title": "Chuẩn bị: tắt camera (音声配信)",
+  "try": "Bấm 配信する: ô của bạn trên lưới là nền đen có icon camera tắt và nhãn あなた.",
+  "n": [
+   [
+    "s",
+    "Tắt camera: xem trước là ảnh tắt camera (nền đen, icon camera tắt; phase 2 có nickname chữ trắng). Khi lên sóng app gửi ảnh này thay hình camera.",
+    "FR-05, BR-003"
+   ],
+   [
+    "p",
+    "Nút đổi camera bị làm mờ khi tắt camera vì không có tác dụng."
+   ],
+   [
+    "n",
+    "Nhãn nút đổi từ “音声配信” thành “カメラOFF” (mic tương tự là “マイクOFF”) để nhãn luôn mô tả trạng thái của chính nút đó. Ý “chỉ phát âm thanh” chuyển xuống dòng “音声のみ配信” bên dưới.",
+    "thay nhãn UI-08"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信準備：カメラOFF（音声配信）",
+  "ja_try": "「配信する」を押すと、グリッド上のあなたのタイルは黒背景にカメラOFFアイコンと「あなた」が表示されます。"
+ },
+ {
+  "id": "a4",
+  "j": {
+   "ja": [
+    "配信前にふた絵（待機動画）を選ぶ",
+    "準備画面で「設定する」を押す",
+    "シートで動画を選べ、推奨形式が表示される。選択後はプレビュー、変更、解除ができる"
+   ],
+   "en": [
+    "Pick a cover video before going live",
+    "Tap Set on the preparation screen",
+    "A sheet lets you pick a video and shows the recommended format; after picking you can preview, change or remove it"
+   ],
+   "sp": "UI-48〜UI-51, FR-22, FR-23",
+   "vi": [
+    "Chọn video chờ trước khi lên sóng",
+    "Bấm 設定する ở màn chuẩn bị",
+    "Bảng chọn video có gợi ý định dạng; chọn xong thì xem trước, đổi hoặc gỡ được"
+   ]
+  },
+  "title": "Chuẩn bị: chọn video chờ",
+  "try": "Chọn video, thử 解除する, chọn lại rồi bấm 配信する để lên sóng bằng video chờ.",
+  "n": [
+   [
+    "p",
+    "Tên EN đổi từ “Cover Art” thành “Standby video”, nhãn trên ô từ COVER thành STANDBY (JA: ふた絵), vì “cover art” trong tiếng Anh thường là ảnh bìa tĩnh, dễ nhầm với thumbnail. Bỏ chip COVER thừa cạnh tiêu đề ở màn chuẩn bị."
+   ],
+   [
+    "n",
+    "Chưa chốt: có cho phát lại video chờ giữa buổi (nút 休憩) hay không."
+   ],
+   [
+    "s",
+    "Hộp chọn nguồn video chờ.",
+    "UI-49, FR-22"
+   ],
+   [
+    "p",
+    "Ghi chú thông số khuyến nghị và nhắc rằng tiếng của video cũng được phát. Ô người phát là hình vuông 1:1 nên gợi ý video chờ 1:1; video khác tỉ lệ được cắt lấy phần giữa cho đầy ô, không có dải đen.",
+    "FR-11"
+   ],
+   [
+    "s",
+    "Đã chọn: xem trước, 変更する, 解除する có dialog xác nhận.",
+    "UI-48, UI-50, UI-51, FR-23"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信準備：ふた絵を選ぶ",
+  "ja_try": "動画を選び、「解除する」を試してから再度選び、「配信する」でふた絵配信を開始してください。"
+ },
+ {
+  "id": "a5",
+  "j": {
+   "ja": [
+    "カメラ・マイクの権限がない場合の準備画面",
+    "端末の設定で権限が許可されていない",
+    "プレビュー領域に説明と「設定へ」が出る。ふた絵は設定でき、「配信する」は押せない"
+   ],
+   "en": [
+    "Preparation screen without camera or mic permission",
+    "Permission is denied in device settings",
+    "The preview area explains why and offers Settings; cover art can still be set; Stream is disabled"
+   ],
+   "sp": "FR-03（ERR-002を置き換え）",
+   "vi": [
+    "Màn chuẩn bị khi chưa có quyền camera, mic",
+    "Chưa cấp quyền trong cài đặt máy",
+    "Vùng xem trước giải thích và có nút 設定へ; vẫn đặt được video chờ; 配信する bị khoá"
+   ]
+  },
+  "title": "Chuẩn bị: thiếu quyền camera, mic",
+  "try": "Thử đặt video chờ trong lúc chưa có quyền, rồi bấm 設定へ trên vùng xem trước để giả lập đã cấp quyền.",
+  "n": [
+   [
+    "p",
+    "Thay dialog chặn ERR-002 bằng trạng thái ngay trên vùng xem trước: giải thích và nút 設定へ. Nghệ sĩ vẫn đặt được video chờ; nút 配信する bị khoá đến khi có quyền.",
+    "thay UI-24, UI-25, UI-26"
+   ],
+   [
+    "s",
+    "Vẫn xin quyền camera, mic khi mở màn hình.",
+    "FR-03"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信準備：カメラ・マイクの権限なし",
+  "ja_try": "権限がない状態でふた絵を設定し、プレビュー上の「設定へ」を押して権限が許可された状態を再現してください。"
+ },
+ {
+  "id": "a6",
+  "j": {
+   "ja": [
+    "ふた絵で配信を始め、カメラに切り替える",
+    "ふた絵を設定して配信した",
+    "「ふた絵映像を配信中」と経過時間が出る（自分だけのカメラ枠はなし）。「配信を開始する」で3秒カウントダウン後にカメラへ切り替わる"
+   ],
+   "en": [
+    "Go live with the cover video, then switch to camera",
+    "Cover art is set and the stream started",
+    "“Streaming cover video” with elapsed time (no private camera preview); Go live counts down 3 s, then switches to camera"
+   ],
+   "sp": "UI-52, UI-53, FR-24, FR-25",
+   "vi": [
+    "Lên sóng bằng video chờ rồi chuyển sang camera",
+    "Đã đặt video chờ và bấm 配信する",
+    "Nhãn đang phát video chờ và thời gian, khung xem trước chỉ mình thấy; 配信を開始する đếm 3 giây rồi chuyển sang camera"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Bấm 配信を開始する"
+   ],
+   [
+    3,
+    "Đếm ngược xong, chuyển sang camera"
+   ]
+  ],
+  "u": "1.1",
+  "title": "Lên sóng bằng video chờ",
+  "try": "Thử tắt mic (chỉ đổi lựa chọn), rồi bấm 配信を開始する để thấy đếm ngược và chuyển sang camera.",
+  "n": [
+   [
+    "s",
+    "Nhãn ふた絵映像を配信中 và thời gian đếm lên. Ô của bạn trên lưới là video chờ (nhãn ふた絵 / STANDBY).",
+    "UI-52, FR-24"
+   ],
+   [
+    "n",
+    "Bỏ khung camera “chỉ mình thấy” (Only you) để tập trung vào ô video chờ đang phát; camera chỉ hiện sau khi bấm 配信を開始する."
+   ],
+   [
+    "p",
+    "Theo FR-24 bước 4, đổi mic hay camera lúc này chỉ đổi lựa chọn: nút đổi trạng thái ngay và có thông báo ngắn, ví dụ “マイクOFFは、カメラに切り替えたときに反映されます”."
+   ],
+   [
+    "p",
+    "Thay dialog xác nhận LIVE配信を開始します。 bằng đếm ngược 3 giây có nút huỷ: vẫn chống bấm nhầm mà không chặn màn hình.",
+    "thay UI-54; UI-53, FR-25"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "ふた絵で配信を開始",
+  "ja_try": "マイクをOFFにしてみて（選択だけが変わります）、「配信を開始する」でカウントダウンとカメラへの切り替えを確認してください。"
+ },
+ {
+  "id": "a7",
+  "j": {
+   "ja": [
+    "1人で配信している画面",
+    "ほかに配信者がいない",
+    "自分のタイルが映像エリア全体に表示される"
+   ],
+   "en": [
+    "Streaming alone",
+    "No other host is live",
+    "Your tile fills the whole video area"
+   ],
+   "sp": "FR-11",
+   "vi": [
+    "Màn đang phát khi chỉ có một người",
+    "Không có người phát nào khác",
+    "Ô của bạn chiếm toàn bộ vùng video"
+   ]
+  },
+  "title": "Đang phát: 1 người",
+  "try": "Gõ một bình luận, hoặc bấm vào bình luận của fan để mời lên sân khấu.",
+  "n": [
+   [
+    "s",
+    "1 người phát: ô chiếm toàn bộ vùng video.",
+    "FR-11, Bảng 4.1"
+   ],
+   [
+    "p",
+    "Dải dưới video dành cho bình luận, không che mặt người phát."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信中：1人",
+  "ja_try": "コメントを入力するか、ファンのコメントをタップしてステージに招待してください。"
+ },
+ {
+  "id": "a8",
+  "j": {
+   "ja": [
+    "4人で配信している基本画面",
+    "4人が配信中",
+    "2×2のグリッド、マイクOFF・発話中の枠、自分のタイルは「あなた」、コメント、ステージ人数と視聴者数"
+   ],
+   "en": [
+    "The core screen with 4 hosts",
+    "4 hosts are live",
+    "2×2 grid with mic-off marks, a talking ring and “You” on your tile, comments, stage seats and viewer count"
+   ],
+   "sp": "UI-17〜UI-23, FR-11, FR-18",
+   "vi": [
+    "Màn đang phát cơ bản với 4 người",
+    "4 người đang phát",
+    "Lưới 2 × 2, tên, mic tắt, viền đang nói, bình luận, số chỗ và số người xem"
+   ]
+  },
+  "title": "Đang phát: 4 người",
+  "try": "Chạm một ô để phóng to, chạm lại để về lưới; tắt rồi bật lại camera; bấm vào một bình luận để mở menu kiểm duyệt.",
+  "n": [
+   [
+    "n",
+    "Quay lại hệ thống (Android: nút Back hoặc vuốt cạnh; iOS: vuốt từ cạnh trái): đóng sheet hoặc dialog đang mở trước; không có lớp phủ thì nghệ sĩ đang phát được hỏi xác nhận kết thúc. Prototype mô phỏng bằng phím Esc."
+   ],
+   [
+    "n",
+    "Rung (haptic): nhẹ khi lời mời đến; báo lỗi khi bị tắt mic. Bình luận có từ cấm: phase 1 không rung (BE lọc im lặng), phase 2 rung báo lỗi cùng P19. Ghi cho dev, prototype web không rung."
+   ],
+   [
+    "s",
+    "Thanh điều khiển: END, đổi camera, camera, mic.",
+    "UI-17 → UI-23"
+   ],
+   [
+    "p",
+    "Icon mic tắt, viền xanh khi đang nói, ô của mình ghi “あなた”. Phase 1: mọi host (nghệ sĩ khác và fan lên sân khấu) đều không hiện tên ở ô video, ô tắt camera, bảng thao tác và thông báo (cần BE trả nickname, xem P13). Ô tắt camera chỉ có icon camera tắt; khách mời chỉ có nhãn GUEST.",
+    "BR-004"
+   ],
+   [
+    "s",
+    "Người tắt camera: ô hiện ảnh tắt camera người đó gửi (nền đen, nickname; phase 1 chỉ icon camera tắt).",
+    "FR-05"
+   ],
+   [
+    "s",
+    "Chạm vào ô để phóng to, chạm lại để về lưới.",
+    "FR-18"
+   ],
+   [
+    "p",
+    "Khi phóng to vẫn giữ dải ô nhỏ (SRS ẩn hết các ô khác), chạm ô nhỏ để đổi người."
+   ],
+   [
+    "p",
+    "Bật lại camera khi đang 音声配信: bật ngay, không hỏi xác nhận (thay UI-30), kèm thông báo ngắn “カメラをONにしました”; giống các nền tảng live lớn.",
+    "UI-30"
+   ],
+   [
+    "p",
+    "LIVE, số người xem, số chỗ trên sân khấu luôn hiện. Đếm thời lượng cần BE: P14.",
+    "TC-MHI-078"
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信中：4人",
+  "ja_try": "タイルをタップして拡大、もう一度タップでグリッドに戻ります。カメラをOFF→ONにしたり、コメントをタップしてモデレーションメニューを開いたりしてください。"
+ },
+ {
+  "id": "a9",
+  "j": {
+   "ja": [
+    "ゲストを含む7人で配信している画面",
+    "ゲスト2人がステージにいる",
+    "3列グリッドで最終行は中央寄せ、GUESTラベル"
+   ],
+   "en": [
+    "7 people on stage including guests",
+    "2 guests are on stage",
+    "3-column grid with the last row centered and GUEST labels"
+   ],
+   "sp": "FR-11, NEW-INV-01",
+   "vi": [
+    "Đang phát 7 người, có khách",
+    "2 khách đang trên sân khấu",
+    "Lưới 3 cột, hàng cuối căn giữa, nhãn GUEST"
+   ]
+  },
+  "title": "Đang phát: 7 người, có khách",
+  "try": "Chạm ô GUEST rồi bấm nút “…” để tắt mic hoặc mời khách rời sân khấu.",
+  "n": [
+   [
+    "s",
+    "5 đến 9 người: 3 cột, hàng cuối căn giữa, thứ tự theo người vào trước.",
+    "FR-11, Bảng 4.1"
+   ],
+   [
+    "p",
+    "Nhãn GUEST cho fan trên sân khấu. “7/12” là tổng chỗ người phát của Stage, gồm cả nghệ sĩ lẫn fan."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信中：7人（ゲストあり）",
+  "ja_try": "GUESTのタイルをタップして「…」からマイクOFFやステージからの退出を試してください。"
+ },
+ {
+  "id": "a10",
+  "j": {
+   "ja": [
+    "10人で配信中（4列グリッド）",
+    "アーティストとゲスト合わせて10人",
+    "4列のグリッド。上部に「ステージ 10/12」、コメントからまだ招待できる"
+   ],
+   "en": [
+    "10 people live (4-column grid)",
+    "Artists and guests, 10 in total",
+    "A 4-column grid; Stage 10/12 at the top; you can still invite from comments"
+   ],
+   "vi": [
+    "Đang phát 10 người (lưới 4 cột)",
+    "Nghệ sĩ và khách, tổng 10 người",
+    "Lưới 4 cột; bảng 参加者 hiện ステージ 10/12, vẫn mời được"
+   ],
+   "sp": "Bảng 4.1"
+  },
+  "title": "Đang phát: 10 người",
+  "try": "Bấm vào bình luận của fan: mục ステージに招待する vẫn bấm được vì mới 10/12.",
+  "n": [
+   [
+    "s",
+    "10 đến 12 người: 4 cột. Một Stage cho tối đa 12 người phát, nghệ sĩ và fan dùng chung.",
+    "Bảng 4.1, Phụ lục 6.2"
+   ],
+   [
+    "p",
+    "Không giới hạn riêng số khách và không giữ chỗ riêng cho nghệ sĩ: mọi người dùng chung 12 chỗ. Chỉ khi đủ 12 (tính cả người đang được mời) mục mời trong menu bình luận mới bị khoá (A16)."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信中：10人",
+  "ja_try": "ファンのコメントをタップしてください：まだ10/12なので「ステージに招待する」を押せます。"
+ },
+ {
+  "id": "a11",
+  "j": {
+   "ja": [
+    "配信者がアプリをバックグラウンドにした",
+    "ほかの配信者がアプリを閉じずに離れた",
+    "タイルは位置を保ち、黒背景とカメラオフのアイコン"
+   ],
+   "en": [
+    "A host sent the app to the background",
+    "Another host left the app without closing it",
+    "The tile keeps its place: black with a camera-off icon"
+   ],
+   "sp": "UI-47, FR-21",
+   "vi": [
+    "Một người phát chuyển app xuống nền",
+    "Người phát khác rời app mà không đóng",
+    "Ô giữ vị trí: nền đen, icon camera tắt (phase 1 không có tên)"
+   ]
+  },
+  "title": "Người phát xuống nền",
+  "try": "Ô của Ren đang đen; sau 6 giây Ren quay lại app và ô tự có hình lại.",
+  "n": [
+   [
+    "s",
+    "Người phát xuống nền: ô giữ vị trí, nền đen, icon camera tắt, không tên. Không nghe tiếng người đó.",
+    "UI-47, FR-21"
+   ],
+   [
+    "s",
+    "Quay lại app thì tự phát lại hình và tiếng theo lựa chọn trước khi xuống nền, không cần thao tác.",
+    "FR-21"
+   ],
+   [
+    "n",
+    "Phase 1 giữ đúng SRS: ô đen không tên. Hiện tên để biết ai vừa rời màn hình cần BE trả nickname (P13)."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信者がバックグラウンドに移行",
+  "ja_try": "Renのタイルが黒くなっています。6秒後にRenがアプリに戻り、映像が自動で戻ります。"
+ },
+ {
+  "id": "a12",
+  "j": {
+   "ja": [
+    "配信を終了する",
+    "配信中にENDを押す",
+    "確認ダイアログ（ほかの人の配信は続く）のあと、ライブ一覧に戻り「配信を終了しました」"
+   ],
+   "en": [
+    "End your stream",
+    "Tap END while live",
+    "A confirmation (others keep streaming), then back to the live list with “Stream ended”"
+   ],
+   "sp": "UI-31, FR-15, BR-002",
+   "vi": [
+    "Kết thúc phát và xem tổng kết",
+    "Bấm END khi đang phát",
+    "Hộp thoại xác nhận (người khác vẫn phát tiếp), rồi màn tổng kết: thời lượng, người xem, bình luận, fan lên sân khấu"
+   ]
+  },
+  "u": "1.1",
+  "title": "Kết thúc phát",
+  "try": "Bấm 配信を終了: về danh sách live.",
+  "n": [
+   [
+    "s",
+    "Dialog xác nhận 配信を終了します。",
+    "UI-31, FR-15"
+   ],
+   [
+    "s",
+    "Một người phát rời không làm dừng các người phát khác.",
+    "BR-002"
+   ],
+   [
+    "n",
+    "Phase 1: xác nhận xong về danh sách live, thông báo ngắn 配信を終了しました. Màn tổng kết số liệu cần API live_summary, xem P15."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信を終了",
+  "ja_try": "「配信を終了」を押すとライブ一覧に戻ります。"
+ },
+ {
+  "id": "a13",
+  "j": {
+   "ja": [
+    "ほかのアーティストが配信を終了した",
+    "4人で配信中",
+    "3秒後にタイルが1つ消え、グリッドが並び直り、「アーティストが配信を終了しました」"
+   ],
+   "en": [
+    "Another artist ends their stream",
+    "4 hosts are live",
+    "After 3 s one tile disappears, the grid reflows and “An artist ended their stream” appears"
+   ],
+   "sp": "FR-10, BR-002",
+   "vi": [
+    "Một nghệ sĩ khác kết thúc phát",
+    "4 người đang phát",
+    "Sau 3 giây ô của Ren biến mất, lưới xếp lại, có thông báo"
+   ]
+  },
+  "tl": [
+   [
+    3,
+    "Ren kết thúc phát: bỏ ô, lưới xếp lại, có toast"
+   ]
+  ],
+  "u": "1.1",
+  "nw": true,
+  "title": "Nghệ sĩ khác rời buổi live",
+  "try": "Sau 3 giây Ren kết thúc phát: lưới tự sắp xếp lại, trong bình luận có dòng hệ thống “アーティストが配信を終了しました”.",
+  "n": [
+   [
+    "s",
+    "Một người rời không làm dừng người khác; lưới tính lại số cột, giữ thứ tự người vào trước.",
+    "BR-002, FR-11"
+   ],
+   [
+    "n",
+    "Thông báo ngắn “アーティストが配信を終了しました” để các nghệ sĩ khác không bị bất ngờ khi ô biến mất. Phase 1 chưa có tên người rời (cần BE, xem P13)."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "他のアーティストが配信を終了",
+  "ja_try": "3秒後にRenが配信を終了：グリッドが自動で並び直り、コメント欄に「アーティストが配信を終了しました」のシステム行が出ます。"
+ },
+ {
+  "id": "a14",
+  "nw": true,
+  "u": "1.1",
+  "j": {
+   "ja": [
+    "配信中にほかのアーティストが配信を始めた",
+    "3人で配信中",
+    "3秒後にタイルが末尾に追加され、グリッドが並び直り、「アーティストが配信を開始しました」"
+   ],
+   "en": [
+    "Another artist starts streaming mid-show",
+    "3 hosts are live",
+    "After 3 s a tile is added at the end, the grid reflows and “An artist started streaming” appears"
+   ],
+   "sp": "FR-09, FR-11",
+   "vi": [
+    "Một nghệ sĩ khác bắt đầu phát giữa buổi",
+    "3 người đang phát",
+    "Sau 3 giây ô của Kai thêm vào cuối, lưới xếp lại, có thông báo"
+   ]
+  },
+  "tl": [
+   [
+    3,
+    "Sho bắt đầu phát: thêm ô ở cuối, lưới xếp lại, có toast"
+   ]
+  ],
+  "title": "Nghệ sĩ khác bắt đầu phát",
+  "try": "Sau 3 giây có người bắt đầu phát: ô mới thêm vào cuối, lưới xếp lại, trong bình luận có dòng hệ thống.",
+  "n": [
+   [
+    "s",
+    "Người phát mới: thêm ô vào cuối thứ tự hiện tại, sắp xếp lại theo FR-11, nghe được tiếng người mới.",
+    "FR-09, FR-11"
+   ],
+   [
+    "n",
+    "Thông báo ngắn “アーティストが配信を開始しました”. Phase 1 chưa có tên người mới và tên trên ô của host khác (cần BE, xem P13)."
+   ],
+   [
+    "p",
+    "Đã xác nhận (16/11): nhiều người vào cùng lúc thì ô thêm vào cuối theo thứ tự vào phòng."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "他のアーティストが配信を開始",
+  "ja_try": "3秒後に誰かが配信を開始：タイルが末尾に追加され、グリッドが並び直り、コメント欄にシステム行が出ます。"
+ },
+ {
+  "id": "a15",
+  "nw": true,
+  "u": "1.1",
+  "j": {
+   "ja": [
+    "ほかの配信者の映像を受信できない",
+    "4人で配信中、1人の映像が届かない",
+    "タイルは位置を保ったまま黒く表示され、音声は続く。4秒後に映像が戻る"
+   ],
+   "en": [
+    "Another host’s video is not being received",
+    "4 hosts are live; one host’s video does not arrive",
+    "The tile keeps its place and turns black, audio continues; video returns after 4 s"
+   ],
+   "sp": "FR-13",
+   "vi": [
+    "Không nhận được hình của một người phát",
+    "4 người đang phát; hình của Haru không tới",
+    "Ô của Haru giữ vị trí, màu đen có tên, vẫn nghe tiếng; 4 giây sau hình trở lại"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Ô Kai đen, giữ vị trí, vẫn nghe tiếng"
+   ],
+   [
+    4,
+    "Hình của Kai trở lại"
+   ]
+  ],
+  "title": "Không nhận được hình của người phát",
+  "try": "Ô Kai đen trong 4 giây (vẫn nghe tiếng), rồi hình trở lại.",
+  "n": [
+   [
+    "s",
+    "Không nhận được hình: ô giữ vị trí, hiện màu đen; vẫn nghe tiếng nếu người phát không tắt mic. Hình về thì hiện lại.",
+    "FR-13"
+   ],
+   [
+    "p",
+    "Khác với xuống nền (A11): không có icon camera tắt mà là icon tín hiệu. Phase 1 chưa có tên trên ô (P13)."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信者の映像を受信できない",
+  "ja_try": "Haruのタイルが4秒間黒くなり（音声は聞こえます）、その後映像が戻ります。"
+ },
+ {
+  "id": "a16",
+  "j": {
+   "ja": [
+    "ステージが満員（12人）の配信画面",
+    "アーティスト8人とゲスト4人が配信中",
+    "4列×3段のグリッド。上部に「ステージ 12/12」、コメントメニューの招待は無効"
+   ],
+   "en": [
+    "The live screen with a full stage (12 people)",
+    "8 artists and 4 guests are live",
+    "A 4 × 3 grid; Stage 12/12 at the top; Invite in the comment menu is disabled"
+   ],
+   "vi": [
+    "Màn đang phát khi sân khấu đủ 12 người",
+    "8 nghệ sĩ và 4 khách đang phát",
+    "Lưới 4 × 3; hàng trên ステージ 12/12; mục mời trong menu bình luận bị khoá"
+   ],
+   "sp": "Bảng 4.1, NEW-INV-02"
+  },
+  "title": "Đang phát: đủ 12 người (tối đa)",
+  "try": "Bấm vào bình luận của fan: mục ステージに招待する bị khoá kèm lý do. Chạm một ô để phóng to.",
+  "n": [
+   [
+    "p",
+    "Gần đầy: khi còn 1 hoặc 2 chỗ (tính cả người đang được mời), mục mời trong menu bình luận có dòng “あと1人”. Đủ 12 thì mục mời bị khoá kèm lý do."
+   ],
+   [
+    "s",
+    "12 người là tối đa của một Stage (nghệ sĩ và fan dùng chung). Lưới 4 cột × 3 hàng, mỗi ô vẫn đủ lớn để thấy mặt.",
+    "Bảng 4.1"
+   ],
+   [
+    "p",
+    "Đủ 12 người: không ai vào thêm được, kể cả nghệ sĩ. Nghệ sĩ đang xem thấy nút 配信に参加 bị khoá (B3). App tự đếm số người trên Stage nên không cần BE. Xử lý lỗ hổng iOS OQ-005 (app không báo khi người thứ 13 vào)."
+   ],
+   [
+    "n",
+    "Không giữ chỗ riêng cho nghệ sĩ: fan lấp đủ 12 thì nghệ sĩ vào sau cũng phải chờ có người rời (B3). Nghệ sĩ là người mời nên tự cân đối được."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "配信中：満員（12人）",
+  "ja_try": "ファンのコメントをタップすると「ステージに招待する」は無効で理由が表示されます。タイルをタップで拡大できます。"
+ },
+ {
+  "id": "a17",
+  "j": {
+   "ja": [
+    "アーティストが共有する写真・動画を選ぶ",
+    "配信中に「写真・動画」ボタンを押す",
+    "端末の写真ライブラリ（最近の項目）。1回に1つ、動画はくり返し再生。選ぶと確認画面へ"
+   ],
+   "en": [
+    "The artist picks a photo or video to share",
+    "Tap the photo and video button while live",
+    "The device photo library (recents). One item at a time; videos loop. Picking opens the preview"
+   ],
+   "vi": [
+    "Nghệ sĩ chọn ảnh, video để chia sẻ",
+    "Bấm nút ảnh, video khi đang phát",
+    "Thư viện ảnh của máy (gần đây). Mỗi lần 1 thứ, video phát lặp; chọn xong sang màn xem trước"
+   ],
+   "sp": "NEW-MED-01"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "Chia sẻ ảnh, video: chọn từ thư viện",
+  "try": "Chọn một ảnh hoặc video; thử video 0:42 (định dạng không hỗ trợ) để thấy lỗi.",
+  "n": [
+   [
+    "p",
+    "Nút 写真・動画 (icon ảnh +) ở hàng dưới, cạnh ô bình luận. Mở trình chọn ảnh của hệ điều hành (không cần quyền truy cập toàn bộ thư viện). Mỗi lần 1 ảnh hoặc 1 video."
+   ],
+   [
+    "p",
+    "Không giới hạn thời lượng: video phát lặp cho tới khi nghệ sĩ bấm 停止."
+   ],
+   [
+    "n",
+    "Cần dev cho ngưỡng dùng cho lỗi E7: định dạng hỗ trợ, dung lượng và độ phân giải tối đa."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "写真・動画の共有：ライブラリから選ぶ",
+  "ja_try": "写真か動画を1つ選んでください。0:42の動画（非対応形式）を選ぶとエラーを確認できます。"
+ },
+ {
+  "id": "a18",
+  "j": {
+   "ja": [
+    "共有前に内容を確認する",
+    "写真・動画を選んだ直後",
+    "プレビュー、動画の音声スイッチ（ONならマイクOFF）、くり返し再生と著作権の注意、「共有を開始」"
+   ],
+   "en": [
+    "Check the content before sharing",
+    "Right after picking",
+    "Preview, a video sound switch (on turns your mic off), loop and copyright notes, Start sharing"
+   ],
+   "vi": [
+    "Xem lại trước khi chia sẻ",
+    "Vừa chọn ảnh, video",
+    "Xem trước, công tắc tiếng video (bật thì mic tắt), lời nhắc phát lặp và bản quyền, 共有を開始"
+   ],
+   "sp": "NEW-MED-02"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "Chia sẻ ảnh, video: xem trước",
+  "try": "Bật tắt 動画の音声も流す để thấy dòng báo mic đổi theo, rồi bấm 共有を開始.",
+  "n": [
+   [
+    "p",
+    "Bước xem trước bắt buộc: tránh lỡ tay đưa ảnh riêng tư lên sóng. Kèm lời nhắc video phát lặp tới khi dừng và lời nhắc bản quyền (ảnh, video, nhạc)."
+   ],
+   [
+    "p",
+    "Có nút chọn lại nội dung khác; đóng bảng là huỷ, không có gì lên sóng."
+   ],
+   [
+    "p",
+    "Công tắc 動画の音声も流す (mặc định bật): bật thì tiếng video thay tiếng mic, mic tắt suốt lúc chia sẻ; dòng phụ màu cam nói rõ trước khi bấm. Đây là hành vi hiện tại của app."
+   ],
+   [
+    "n",
+    "Tắt công tắc thì chỉ chia sẻ hình, nghệ sĩ vẫn nói được (vừa chiếu clip vừa bình luận). Cần dev xác nhận làm được."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "写真・動画の共有：確認",
+  "ja_try": "「動画の音声も流す」をON／OFFしてマイクの案内が変わるのを確認し、「共有を開始」を押してください。"
+ },
+ {
+  "id": "a19",
+  "j": {
+   "ja": [
+    "自分が動画を共有している",
+    "「共有を開始」を押した（動画の音声ON）",
+    "自分のタイルに共有内容と「共有中」、コメントの上に操作バー（変更・停止）。マイクはOFFでロック"
+   ],
+   "en": [
+    "You’re sharing a video",
+    "You tapped Start sharing with the video’s sound on",
+    "Your tile shows the content with a Sharing badge; a bar above the comments with Change and Stop; your mic is off and locked"
+   ],
+   "vi": [
+    "Bạn đang chia sẻ một video",
+    "Đã bấm 共有を開始, bật tiếng video",
+    "Ô của bạn hiện nội dung kèm nhãn 共有中; thanh điều khiển trên bình luận (変更, 停止); mic tắt và khoá"
+   ],
+   "sp": "NEW-MED-03"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "Đang chia sẻ video (người chia sẻ)",
+  "try": "Bấm nút mic (đang khoá) để xem lý do; bấm 変更 rồi chọn một ảnh để thấy mic bật lại; bấm 停止 để trở về camera.",
+  "n": [
+   [
+    "p",
+    "Nội dung thay hình camera ngay trong ô của người chia sẻ, lưới giữ nguyên. Ô của mình hiện đúng thứ fan thấy, kèm nhãn 共有中 và thời gian chia sẻ, để nghệ sĩ không tưởng mình vẫn lên hình."
+   ],
+   [
+    "n",
+    "Ảnh, video không vuông thì hiện trọn trong ô (không cắt), phần thừa lấp bằng chính nội dung làm mờ. Camera vẫn phủ kín ô như cũ."
+   ],
+   [
+    "n",
+    "Thanh điều khiển ngay trên bình luận: ảnh thu nhỏ, loại nội dung, thời gian, trạng thái mic; 変更 đổi nội dung không cần dừng; 停止 dừng ngay, không hỏi lại (giống Zoom, Google Meet)."
+   ],
+   [
+    "p",
+    "Video phát lặp tới khi bấm 停止. Video có tiếng thì mic tắt và khoá; chạm nút mic thì báo lý do; dừng hoặc đổi sang ảnh thì mic trở lại trạng thái trước đó."
+   ],
+   [
+    "n",
+    "Chưa chốt: người chia sẻ xuống nền hoặc mất mạng thì nội dung dừng hay chạy tiếp. Đề xuất: dừng, khi quay lại báo “共有を停止しました”."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "動画を共有中（共有者）",
+  "ja_try": "ロック中のマイクを押して理由を確認し、「変更」で写真を選ぶとマイクがONに戻ります。「停止」でカメラに戻ります。"
+ },
+ {
+  "id": "a20",
+  "j": {
+   "ja": [
+    "ほかのアーティストが写真を共有中",
+    "大森元貴が共有中",
+    "大森元貴のタイルに写真と「共有中」。自分が共有しようとすると通知"
+   ],
+   "en": [
+    "Another artist is sharing a photo",
+    "Motoki is sharing",
+    "Motoki’s tile shows the photo with a Sharing badge; trying to share shows a notice"
+   ],
+   "vi": [
+    "Nghệ sĩ khác đang chia sẻ ảnh",
+    "大森元貴 đang chia sẻ",
+    "Ô của 大森元貴 hiện ảnh kèm nhãn 共有中; bấm chia sẻ thì có thông báo"
+   ],
+   "sp": "NEW-MED-04"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "Nghệ sĩ khác đang chia sẻ",
+  "try": "Bấm nút 写真・動画: hiện chỉ một người được chia sẻ tại một thời điểm.",
+  "n": [
+   [
+    "p",
+    "Mọi người trên sân khấu thấy nội dung trong ô của người chia sẻ, kèm nhãn 共有中; chỉ người chia sẻ điều khiển được. Chạm ô để xem lớn hơn (chế độ phóng to như mọi ô)."
+   ],
+   [
+    "n",
+    "Đang để mỗi lúc 1 người: người khác bấm 写真・動画 thì có thông báo “ほかのアーティストが共有中です”. Vì nội dung nằm trong ô riêng nên về kỹ thuật nhiều người chia sẻ cùng lúc được; chờ khách chốt."
+   ]
+  ],
+  "group": "Nghệ sĩ phát",
+  "ja_title": "ほかのアーティストが共有中",
+  "ja_try": "「写真・動画」ボタンを押してみてください：現在は同時に共有できるのは1人だけです。"
+ },
+ {
+  "id": "b1",
+  "j": {
+   "ja": [
+    "アーティストが視聴だけで入場する",
+    "一覧で「入場する」を押す",
+    "視聴モードの表示、自分のタイルなし、カメラ・マイクの権限を求めない、「配信に参加」で準備画面へ"
+   ],
+   "en": [
+    "An artist joins to watch only",
+    "Tap Join in the list",
+    "“Viewing only” label, no own tile, no camera or mic prompt; Go live opens the preparation screen"
+   ],
+   "sp": "BR-008, FR-19",
+   "vi": [
+    "Nghệ sĩ vào chỉ để xem",
+    "Bấm 入場する ở danh sách",
+    "Nhãn 視聴モード, không có ô của mình, không xin quyền camera/mic; 配信に参加 sang màn chuẩn bị"
+   ]
+  },
+  "title": "Xem trực tiếp các người phát",
+  "try": "Chạm một ô để phóng to; bấm 配信に参加 để sang màn hình chuẩn bị; chuyển sang ngang ở thanh công cụ.",
+  "n": [
+   [
+    "s",
+    "Nghệ sĩ bấm 入場する: xem, nghe trực tiếp từng người phát, không phát, app không hỏi quyền camera, mic.",
+    "BR-008, FR-19"
+   ],
+   [
+    "s",
+    "Lưới như màn hình phát, không có ô của chính mình; chạm để phóng to.",
+    "FR-11, FR-18"
+   ],
+   [
+    "p",
+    "Nhãn “視聴モード” để nghệ sĩ không lo mình đang lên sóng."
+   ],
+   [
+    "n",
+    "Nút “配信に参加” ngay trên màn hình xem: nghệ sĩ vào xem trước rồi muốn lên sóng thì không phải quay về danh sách."
+   ]
+  ],
+  "group": "Nghệ sĩ chỉ xem",
+  "ja_title": "配信者を視聴する",
+  "ja_try": "タイルをタップして拡大。「配信に参加」で配信準備画面へ。ツールバーで横向きにもできます。"
+ },
+ {
+  "id": "b2",
+  "j": {
+   "ja": [
+    "配信者がいない番組にアーティストが入場する",
+    "まだ誰も配信していない",
+    "待機画面（番組名）と「配信を始める」が表示される"
+   ],
+   "en": [
+    "An artist enters a show with no one live",
+    "No one is streaming yet",
+    "The waiting image and Go live are shown"
+   ],
+   "sp": "UI-46, FR-20",
+   "vi": [
+    "Nghệ sĩ vào chương trình chưa ai phát",
+    "Chưa có ai phát",
+    "Màn chờ có tên chương trình và nút 配信を始める"
+   ]
+  },
+  "try": "Bấm 配信を始める để vào màn chuẩn bị và lên sóng.",
+  "u": "1.1",
+  "title": "Chưa có người phát",
+  "n": [
+   [
+    "s",
+    "Chưa có người phát: màn chờ dựng bằng giao diện (thumbnail làm mờ, OFF AIR, tên chương trình) và nút 配信を始める.",
+    "UI-46, FR-20"
+   ]
+  ],
+  "group": "Nghệ sĩ chỉ xem",
+  "ja_title": "配信者がいない",
+  "ja_try": "「配信を始める」を押して配信準備画面へ進み、配信してください。"
+ },
+ {
+  "id": "b3",
+  "j": {
+   "ja": [
+    "満員のステージをアーティストが視聴中",
+    "12人が配信中で、アーティストは視聴のみ",
+    "「配信に参加」は無効、理由を表示。誰かが抜けると参加できる"
+   ],
+   "en": [
+    "An artist watching a full stage",
+    "12 people are live; the artist is watching only",
+    "Go live is disabled with the reason; it becomes available when someone leaves"
+   ],
+   "vi": [
+    "Nghệ sĩ đang xem khi sân khấu đã đủ 12 người",
+    "12 người đang phát, nghệ sĩ chỉ xem",
+    "Nút 配信に参加 bị khoá kèm lý do; có người rời thì mới vào phát được"
+   ],
+   "sp": "Bảng 4.1, iOS OQ-005"
+  },
+  "title": "Xem khi sân khấu đã đủ 12 người",
+  "try": "Bấm 配信に参加: nút bị khoá; dòng giải thích ở trên ô bình luận.",
+  "n": [
+   [
+    "p",
+    "Sân khấu đủ 12 người: nút 配信に参加 bị khoá kèm câu “配信枠がいっぱいです。誰かが配信を終えると参加できます”. App đã kết nối Stage nên tự biết số người; có người rời thì nút tự mở lại."
+   ],
+   [
+    "n",
+    "Nút “báo khi có chỗ” cần BE (push), để phase sau: xem P18."
+   ]
+  ],
+  "group": "Nghệ sĩ chỉ xem",
+  "ja_title": "満員のステージを視聴",
+  "ja_try": "「配信に参加」を押してみてください：ボタンは無効で、コメント欄の上に理由が表示されます。"
+ },
+ {
+  "id": "c2",
+  "j": {
+   "ja": [
+    "コメントからファンを招待する",
+    "コメントをタップする",
+    "ファンのコメント：ステージに招待、非表示（ピン留めは自分のコメントのみ）"
+   ],
+   "en": [
+    "Invite a fan from a comment",
+    "Tap a comment",
+    "Fan comments: invite to stage, hide (pin only your own comments)"
+   ],
+   "sp": "NEW-CMT-01, NEW-INV-03",
+   "vi": [
+    "Mời fan từ bình luận",
+    "Chạm vào một bình luận",
+    "Bình luận của fan: mời lên sân khấu, ẩn (chỉ ghim bình luận của mình)"
+   ]
+  },
+  "u": "1.69",
+  "title": "Mời từ bình luận",
+  "try": "Bấm ステージに招待する, hoặc thử ẩn bình luận. Ghim chỉ dành cho bình luận của chính nghệ sĩ (gõ bình luận rồi bật nút ghim cạnh nút gửi).",
+  "n": [
+   [
+    "p",
+    "Khi sân khấu đủ 12, mục ステージに招待する trong menu hiện mờ, không bấm được, kèm lý do “ステージが満員です（12/12）”; khi còn 1 hoặc 2 chỗ thì có dòng phụ “あと1人”."
+   ],
+   [
+    "p",
+    "Ghim: nghệ sĩ chỉ ghim bình luận của chính mình (khách hàng chốt). Cách 1: khi gõ bình luận, bật nút ghim cạnh nút gửi, bình luận gửi đi sẽ được ghim. Cách 2: chạm vào bình luận của mình, chọn ピン留めする. Chỉ ghim 1 bình luận, ghim mới thay ghim cũ; chạm vào khung ghim để bỏ ghim. Bình luận của fan không có ghim."
+   ],
+   [
+    "p",
+    "Bấm vào bình luận của fan để mở menu: mời lên sân khấu, ẩn. Nghệ sĩ chỉ ghim bình luận của chính mình."
+   ],
+   [
+    "p",
+    "Mời thẳng người bình luận là lối tắt tự nhiên nhất khi fan hỏi một câu hay."
+   ],
+   [
+    "p",
+    "Ẩn kiểu “shadow”: người gửi vẫn thấy, người khác không thấy, tránh leo thang. Hạn chế người dùng chỉ dành cho staff nên không có trong menu của nghệ sĩ."
+   ],
+   [
+    "n",
+    "Menu gọn theo cách YouTube Live, Instagram Live: danh sách phẳng, không tiêu đề nhóm vì chỉ có 2 thao tác; mời lên sân khấu đứng đầu; câu giải thích “người gửi vẫn thấy” chuyển vào thông báo sau khi ẩn, kèm nút 元に戻す trong 5 giây. Khi có thêm thao tác nguy hiểm (tab Đề xuất) thì tách bằng đường kẻ, không dùng tiêu đề."
+   ]
+  ],
+  "group": "Mời fan lên sân khấu",
+  "ja_title": "コメントから招待",
+  "ja_try": "「ステージに招待する」を押すか、非表示を試してください。ピン留めは自分のコメントのみ（入力中に送信ボタン横のピンをON）。"
+ },
+ {
+  "id": "c3",
+  "j": {
+   "ja": [
+    "ステージ上のゲストを管理する",
+    "ゲストのタイルをタップする",
+    "拡大表示と小さなタイルの列、マイクをオフ、ステージから退出させる"
+   ],
+   "en": [
+    "Manage a guest on stage",
+    "Tap the guest’s tile",
+    "Focus view with a strip of small tiles; turn off their mic or remove them"
+   ],
+   "sp": "NEW-MOD-01",
+   "vi": [
+    "Quản lý khách trên sân khấu",
+    "Chạm ô của khách",
+    "Ô phóng to kèm dải ô nhỏ; tắt mic hoặc mời rời sân khấu"
+   ]
+  },
+  "title": "Quản lý khách trên sân khấu",
+  "try": "Tắt mic của khách hoặc mời khách rời sân khấu; chạm ô lớn để về lưới.",
+  "n": [
+   [
+    "p",
+    "Menu quản lý khách: tắt mic, mời rời sân khấu. Đây là công cụ an toàn bắt buộc khi cho fan lên sóng."
+   ],
+   [
+    "p",
+    "Phía fan nhận thông báo trung tính, không đổ lỗi (xem case D6)."
+   ]
+  ],
+  "group": "Mời fan lên sân khấu",
+  "ja_title": "ステージ上のゲストを管理",
+  "ja_try": "ゲストのマイクをOFFにするか、ステージから退出させてください。大きいタイルをタップするとグリッドに戻ります。"
+ },
+ {
+  "id": "c4",
+  "j": {
+   "ja": [
+    "ファンが招待を辞退した、または応答しない",
+    "招待中のファンがいる",
+    "辞退するとトースト、30秒応答がないと招待が取り消され通知、枠はすぐ戻る"
+   ],
+   "en": [
+    "A fan declines or does not answer",
+    "An invitation is pending",
+    "Decline shows a toast; no answer in 30 s cancels the invite with a notice and frees the slot"
+   ],
+   "sp": "NEW-INV-04",
+   "vi": [
+    "Fan từ chối hoặc không trả lời",
+    "Có lời mời đang chờ",
+    "Từ chối thì có thông báo; 30 giây không trả lời thì huỷ lời mời, có thông báo, trả chỗ ngay"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Lời mời gửi kei còn 6 giây"
+   ],
+   [
+    6,
+    "Hết giờ: huỷ lời mời, có thông báo"
+   ]
+  ],
+  "u": "1.1",
+  "nw": true,
+  "title": "Fan từ chối hoặc không trả lời",
+  "try": "Lời mời gửi kei sẽ hết giờ sau vài giây; bấm 招待 cho nao để thấy fan từ chối.",
+  "n": [
+   [
+    "n",
+    "Fan từ chối: báo nhẹ “… さんは今回は参加を見送りました”, câu chữ trung tính để không làm nghệ sĩ khó xử."
+   ],
+   [
+    "n",
+    "Hết 30 giây không trả lời: lời mời tự huỷ, có thông báo; chỗ trên sân khấu được trả lại ngay."
+   ]
+  ],
+  "group": "Mời fan lên sân khấu",
+  "ja_title": "ファンが辞退・無応答",
+  "ja_try": "keiへの招待は数秒で期限切れになります。naoに「招待」を押すと辞退の例が見られます。"
+ },
+ {
+  "id": "c5",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "ゲストが自分でステージを退出した",
+    "ゲスト1人がステージにいる",
+    "3秒後にyukiのタイルが消え、ステージ人数が戻り、トーストで通知"
+   ],
+   "en": [
+    "A guest leaves the stage on their own",
+    "One guest is on stage",
+    "After 3 s yuki’s tile disappears, the seat frees up and a toast explains it"
+   ],
+   "sp": "NEW-INV-09",
+   "vi": [
+    "Khách tự rời sân khấu",
+    "Một khách đang trên sân khấu",
+    "Sau 3 giây ô của yuki biến mất, số chỗ giảm, có thông báo"
+   ]
+  },
+  "tl": [
+   [
+    3,
+    "yuki rời: bỏ ô, lưới xếp lại, có toast"
+   ]
+  ],
+  "title": "Khách tự rời sân khấu",
+  "try": "Sau 3 giây yuki tự rời: ô biến mất, số ghế giảm, trong bình luận có dòng hệ thống.",
+  "n": [
+   [
+    "n",
+    "Khách rời (tự rời, mất mạng quá ngưỡng hoặc thoát app) đều báo cho nghệ sĩ bằng toast; chỗ trên sân khấu trả lại ngay để mời người khác."
+   ]
+  ],
+  "group": "Mời fan lên sân khấu",
+  "ja_title": "ゲストが自分で退出",
+  "ja_try": "3秒後にyukiが退出：タイルが消え、人数が減り、コメント欄にシステム行が出ます。"
+ },
+ {
+  "id": "d1",
+  "j": {
+   "ja": [
+    "ファンのライブ一覧",
+    "ファンとしてログインしている",
+    "「入場する」だけが表示され、「配信を開始する」は出ない"
+   ],
+   "en": [
+    "The live list for fans",
+    "Signed in as a fan",
+    "Only Join is shown; Go live is hidden"
+   ],
+   "sp": "UI-01, FR-01",
+   "vi": [
+    "Danh sách live của fan",
+    "Đăng nhập bằng tài khoản fan",
+    "Chỉ có 入場する, không có 配信を開始する"
+   ]
+  },
+  "title": "Danh sách live (fan)",
+  "try": "Bấm 入場する.",
+  "n": [
+   [
+    "s",
+    "Fan chỉ thấy 入場する; bấm vào xem hình ghép trên màn hình xem IVS hiện có.",
+    "UI-01, FR-01"
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ライブ一覧（ファン）",
+  "ja_try": "「入場する」を押してください。"
+ },
+ {
+  "id": "d22",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "ライブ一覧の読み込み中",
+    "アプリを開いた直後、または一覧を下に引いて更新した",
+    "カードの形のスケルトンと更新インジケーター、約1.6秒後に一覧が表示される"
+   ],
+   "en": [
+    "The live list while loading",
+    "Just opened the app, or pulled the list down to refresh",
+    "Card-shaped skeletons and a refresh indicator; the list appears after about 1.6 s"
+   ],
+   "sp": "NEW-LS-01"
+  },
+  "title": "Danh sách live: đang tải",
+  "try": "Chờ khoảng 2 giây: khung xương chuyển thành danh sách live.",
+  "n": [
+   [
+    "p",
+    "Khung xương (Skeleton của shadcn) giữ đúng hình thẻ live để nội dung đổ vào không làm giật bố cục. Biểu tượng xoay ở trên là trạng thái kéo xuống để tải lại (pull to refresh), chuẩn của iOS và Android."
+   ],
+   [
+    "n",
+    "Không cần BE: dùng API danh sách hiện có."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ライブ一覧：読み込み中",
+  "ja_try": "約2秒待つと、スケルトンがライブ一覧に切り替わります。"
+ },
+ {
+  "id": "d23",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "配信中・配信予定のライブがない",
+    "一覧APIが空を返した",
+    "アイコン、説明、「更新する」ボタンの空状態"
+   ],
+   "en": [
+    "No live or upcoming shows",
+    "The list API returns nothing",
+    "Empty state with an icon, a message and Refresh"
+   ],
+   "sp": "NEW-LS-02"
+  },
+  "title": "Danh sách live: chưa có buổi nào",
+  "try": "Bấm 更新する: tải lại xong vẫn trống.",
+  "n": [
+   [
+    "p",
+    "Không để màn trắng: trạng thái trống (Empty của shadcn) nói rõ chưa có buổi nào và buổi mới sẽ hiện ở đây, kèm nút tải lại."
+   ],
+   [
+    "n",
+    "Không cần BE."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ライブ一覧：ライブがない",
+  "ja_try": "「更新する」を押してください。読み込み後も空のままです。"
+ },
+ {
+  "id": "d2",
+  "j": {
+   "ja": [
+    "ファンの視聴画面",
+    "配信中の番組に入場した",
+    "合成映像、コメント"
+   ],
+   "en": [
+    "The fan viewing screen",
+    "Joined a live show",
+    "Composite video and comments"
+   ],
+   "sp": "UI-03, FR-14, BR-006, NEW-CMT-03",
+   "vi": [
+    "Màn xem của fan",
+    "Đã vào một buổi đang phát",
+    "Hình ghép, hàng tên người phát, bình luận (NG word)"
+   ]
+  },
+  "title": "Xem hình ghép và bình luận",
+  "try": "Gõ bình luận; chuyển sang ngang.",
+  "n": [
+   [
+    "p",
+    "Bố cục fan giống màn nghệ sĩ: nền tối, hàng trên (quay lại, LIVE, lượt xem), lưới đều, bình luận và ô nhập ở đáy. Mọi người trong lưới cùng cỡ, kể cả khi đủ 12 người vẫn thấy rõ mặt. Cần BE xác nhận đổi cấu hình hình ghép (lưới, khung dọc)."
+   ],
+   [
+    "n",
+    "Quay lại hệ thống (Android: nút Back hoặc vuốt cạnh; iOS: vuốt từ cạnh trái): đóng sheet hoặc dialog đang mở trước; không có lớp phủ thì fan rời phòng. Prototype mô phỏng bằng phím Esc."
+   ],
+   [
+    "n",
+    "Rung (haptic): nhẹ khi lời mời đến; báo lỗi khi bị tắt mic. Bình luận có từ cấm: phase 1 không rung (BE lọc im lặng), phase 2 rung báo lỗi cùng P19. Ghi cho dev, prototype web không rung."
+   ],
+   [
+    "s",
+    "Hình ghép do server dựng theo kiểu lưới đều, khung dọc giống màn nghệ sĩ (đề xuất cấu hình ghép của IVS: lưới, khung 9:16, thay cho “một ô lớn + ô nhỏ” khung 16:9). Fan không chạm để phóng to được.",
+    "UI-03, FR-14, BR-006"
+   ],
+   [
+    "n",
+    "Phase 1: bỏ hàng tên người phát phía trên video vì cần danh sách người phát kèm tên từ BE (P12, P13); lưới đưa lên sát hàng trên."
+   ],
+   [
+    "p",
+    "Bình luận có ghim, nhãn ARTIST và GUEST. Dùng lại khung bình luận hiện có của màn hình xem IVS. Không có thả tim (đã bỏ để gọn phạm vi)."
+   ],
+   [
+    "p",
+    "Từ cấm (NG word): BE lọc sau khi gửi; bình luận dính từ cấm không hiện lên khung chat và không báo gì cho người gửi, bình luận khác hiện bình thường. Báo lỗi cho người gửi để phase 2 (P19). Chấp nhận việc bình luận lệch vài giây so với hình ghép."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "合成映像とコメントを見る",
+  "ja_try": "コメントを入力し、横向きも試してください。"
+ },
+ {
+  "id": "d4",
+  "j": {
+   "ja": [
+    "アーティストから招待を受ける",
+    "招待が届いた",
+    "招待者、残り秒数、カメラ・マイクのプレビューと切替、同意文、「参加する」「今回は辞退する」"
+   ],
+   "en": [
+    "Receive an invitation from an artist",
+    "An invitation arrived",
+    "Inviter, seconds left, camera and mic preview with toggles, notice, Join or Not this time"
+   ],
+   "sp": "NEW-INV-06",
+   "vi": [
+    "Nhận lời mời của nghệ sĩ",
+    "Lời mời vừa tới",
+    "Người mời, số giây còn lại, xem trước camera/mic có công tắc, câu nhắc, 参加する hoặc 今回は辞退する"
+   ]
+  },
+  "title": "Nhận lời mời",
+  "try": "Bật/tắt camera, mic trong lời mời rồi bấm 参加する, hoặc chờ hết 30 giây.",
+  "n": [
+   [
+    "p",
+    "Rõ ai mời, vòng đếm ngược 30 giây rồi tự từ chối; video vẫn chạy phía sau."
+   ],
+   [
+    "p",
+    "Xem trước camera của mình, chọn bật/tắt camera, mic trước khi lên. Xin quyền camera, mic của hệ điều hành ở bước này, không phải khi đã lên sóng."
+   ],
+   [
+    "p",
+    "Nói rõ hậu quả (“mọi người xem sẽ thấy và nghe bạn”) ngay trên nút 参加する. Bỏ câu nhắc đồng ý quy định phát sóng (dư thừa). Buổi live không được lưu nên không thêm câu về xem lại."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "招待を受ける",
+  "ja_try": "招待画面でカメラ・マイクをON/OFFしてから「参加する」を押すか、30秒待ってください。"
+ },
+ {
+  "id": "d5",
+  "j": {
+   "ja": [
+    "ステージ上で配信しているファン",
+    "招待に同意した",
+    "バナー、自分のタイル（GUEST）、カメラ・マイク操作、ステージを退出"
+   ],
+   "en": [
+    "A fan streaming on stage",
+    "Accepted the invitation",
+    "Banner, own tile with GUEST, camera and mic controls, Leave stage"
+   ],
+   "sp": "NEW-INV-07, BR-008",
+   "vi": [
+    "Fan đang phát trên sân khấu",
+    "Đã đồng ý lời mời",
+    "Nhãn ステージ参加中, ô của mình (GUEST), điều khiển camera/mic, rời sân khấu"
+   ]
+  },
+  "title": "Đang trên sân khấu",
+  "try": "Tắt/bật mic, camera; bấm ステージを退出 để quay về xem.",
+  "n": [
+   [
+    "p",
+    "Bố cục giống màn nghệ sĩ đang phát: nút 退出 ở vị trí END (bấm có hộp thoại xác nhận), nhãn ● ステージ参加中 ở vị trí giờ phát, camera và mic ở góc phải; hàng số người và lượt xem; lưới; bình luận và ô nhập ở đáy (fan trên sân khấu vẫn bình luận được). Khác nghệ sĩ: không có END cho cả buổi, không có 参加者 và công cụ kiểm duyệt."
+   ],
+   [
+    "p",
+    "Nhãn nhỏ “● ステージ参加中” ở góc trên: fan luôn biết mình đang lên sóng mà không bị che giao diện; trạng thái mic xem ở nút mic ngay bên cạnh. Câu giải thích hiện một lần bằng thông báo lúc vừa lên sân khấu."
+   ],
+   [
+    "p",
+    "Fan trên sân khấu xem trực tiếp Stage (độ trễ thấp) thay vì hình ghép. Hình ghép trễ vài giây sẽ khiến fan nói lệch nhịp và nghe lại chính mình.",
+    "BR-008"
+   ],
+   [
+    "p",
+    "Điều khiển giới hạn, không có END; rời sân khấu thì quay về xem hình ghép, không rời buổi live."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ステージに参加中",
+  "ja_try": "マイク・カメラをON/OFFし、「ステージを退出」で視聴に戻ってください。"
+ },
+ {
+  "id": "d6",
+  "j": {
+   "ja": [
+    "アーティストにマイクをオフにされた",
+    "ステージに参加中",
+    "トーストで通知、マイクOFFの表示、自分でオンに戻せる"
+   ],
+   "en": [
+    "An artist turned off your mic",
+    "On stage",
+    "A toast explains it, the mic shows off, and you can turn it back on"
+   ],
+   "sp": "NEW-MOD-02",
+   "vi": [
+    "Bị nghệ sĩ tắt mic",
+    "Đang trên sân khấu",
+    "Có thông báo, mic hiện tắt, tự bật lại được"
+   ]
+  },
+  "title": "Bị nghệ sĩ tắt mic",
+  "try": "Sau khoảng 2 giây mic của bạn bị tắt; bấm nút mic để bật lại.",
+  "n": [
+   [
+    "p",
+    "Thông báo trung tính, không đổ lỗi."
+   ],
+   [
+    "p",
+    "Fan tự bật lại mic được (nghệ sĩ chỉ tắt, không khoá); nếu lạm dụng thì nghệ sĩ mời rời sân khấu."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "アーティストにマイクをOFFにされた",
+  "ja_try": "約2秒後にあなたのマイクがOFFになります。マイクボタンでONに戻せます。"
+ },
+ {
+  "id": "d7",
+  "j": {
+   "ja": [
+    "配信者がいない番組に入場しようとした",
+    "まだ誰も配信していない",
+    "ライブ一覧のまま「まだ配信が始まっていません」のダイアログ、OKで閉じる"
+   ],
+   "en": [
+    "A fan tries to join a show with no one live",
+    "No one is streaming yet",
+    "A “The live hasn’t started yet” dialog over the live list; OK closes it"
+   ],
+   "vi": [
+    "Fan vào chương trình chưa ai phát",
+    "Chưa có ai phát",
+    "Màn chờ ở vùng video, tên chương trình, lịch buổi tiếp theo"
+   ],
+   "sp": "UI-04, FR-14"
+  },
+  "u": "1.1",
+  "title": "Chưa có người phát",
+  "try": "Bấm OK để đóng, rồi bấm 入場する để thấy lại hộp thoại.",
+  "n": [
+   [
+    "n",
+    "Phase 1: khi chưa ai phát, bấm vào thẻ ở danh sách live chỉ hiện hộp thoại báo, không vào màn chờ. Gọn, không cần dựng màn riêng."
+   ],
+   [
+    "n",
+    "Phase 2 (P23): vào phòng được, có màn chờ và tự chuyển sang hình ghép khi có người phát."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "配信者がいない",
+  "ja_try": "OKで閉じ、「入場する」を押すともう一度ダイアログが表示されます。"
+ },
+ {
+  "id": "d8",
+  "j": {
+   "ja": [
+    "番組が終了した",
+    "視聴中に番組が終わった",
+    "外側をタップしても閉じないダイアログ、「退出する」で一覧へ"
+   ],
+   "en": [
+    "The show has ended",
+    "The show ended while watching",
+    "A dialog that does not close on outside tap; Leave Room returns to the list"
+   ],
+   "sp": "UI-39, UI-40, FR-17",
+   "vi": [
+    "Buổi live kết thúc",
+    "Chương trình kết thúc khi đang xem",
+    "Hộp thoại không đóng khi chạm ra ngoài; 退出する về danh sách"
+   ]
+  },
+  "try": "Chạm ra ngoài dialog: không đóng. Bấm 退出する để về danh sách.",
+  "u": "1.1",
+  "title": "Buổi live kết thúc",
+  "n": [
+   [
+    "s",
+    "Dialog kết thúc chương trình, không đóng khi chạm ra ngoài; 退出する về danh sách.",
+    "UI-39, UI-40, FR-17"
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ライブが終了",
+  "ja_try": "ダイアログの外をタップしても閉じません。「退出する」で一覧に戻ります。"
+ },
+ {
+  "id": "d11",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "ファンが配信に入場するときの接続中の画面",
+    "一覧で「入場する」を押した",
+    "ぼかしたサムネイルと「接続中…」、出演者とコメントのスケルトン、約2秒後に配信が表示される"
+   ],
+   "en": [
+    "The loading state when a fan enters a live",
+    "Tapped Join in the list",
+    "Blurred thumbnail with “Connecting…”, skeletons for hosts and comments; the stream appears after about 2 s"
+   ],
+   "sp": "NEW-VW-01",
+   "vi": [
+    "Màn đang vào phòng",
+    "Bấm 入場する ở danh sách",
+    "Thumbnail làm mờ kèm 接続中…, khung chờ; khoảng 2 giây sau buổi live hiện ra"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Khung tải: thumbnail mờ, 接続中…, skeleton"
+   ],
+   [
+    2.2,
+    "Buổi live hiện ra"
+   ]
+  ],
+  "title": "Đang vào phòng (tải)",
+  "try": "Chờ khoảng 2 giây: khung tải chuyển thành buổi live.",
+  "n": [
+   [
+    "n",
+    "Skeleton giữ đúng bố cục màn thật để không bị giật khi nội dung đổ vào. Ảnh thumbnail chương trình làm mờ làm nền cho vùng video."
+   ],
+   [
+    "p",
+    "Quá 10 giây chưa vào được thì dùng luồng lỗi mạng (E1, E2)."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "入室中（読み込み）",
+  "ja_try": "約2秒待つと、読み込み画面がライブに切り替わります。"
+ },
+ {
+  "id": "d12",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "ファンの映像が読み込み中で止まる",
+    "視聴中に回線が遅くなる",
+    "合成映像の上に「読み込み中…」、最後のフレームを保持、4秒後に再生が戻る"
+   ],
+   "en": [
+    "The fan’s video stalls while loading",
+    "The network slows down while watching",
+    "“Loading…” over the composite video, last frame kept; playback resumes after 4 s"
+   ],
+   "sp": "NEW-VW-02, FR-16",
+   "vi": [
+    "Video của fan dừng để tải",
+    "Mạng chậm khi đang xem",
+    "読み込み中… trên video, giữ khung hình cuối; 4 giây sau chạy lại"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Lớp 読み込み中… trên video"
+   ],
+   [
+    4,
+    "Video chạy lại"
+   ]
+  ],
+  "title": "Video bị dừng để tải",
+  "try": "Video hiện 読み込み中… trong 4 giây, bình luận vẫn chạy.",
+  "n": [
+   [
+    "n",
+    "Giữ khung hình cuối và vẫn cho bình luận trong lúc tải; chỉ vùng video có lớp tải."
+   ],
+   [
+    "p",
+    "Ngưỡng hiện lớp tải (ví dụ sau 1 giây không có khung hình mới) cần dev xác nhận theo player."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "映像が読み込みで止まる",
+  "ja_try": "4秒間「読み込み中…」が表示され、コメントは流れ続けます。"
+ },
+ {
+  "id": "d13",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "アーティストにステージから退出させられた（ファン側）",
+    "ステージに参加中",
+    "3秒後に視聴画面へ戻り、理由をトーストで通知。視聴は続けられる"
+   ],
+   "en": [
+    "An artist removes the fan from the stage (fan side)",
+    "On stage",
+    "After 3 s you return to watching with a toast explaining why; you can keep watching"
+   ],
+   "sp": "NEW-MOD-03",
+   "vi": [
+    "Fan bị mời rời sân khấu",
+    "Đang trên sân khấu",
+    "Sau 3 giây về màn xem, có thông báo giải thích; vẫn xem tiếp được"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Đang trên sân khấu"
+   ],
+   [
+    3,
+    "Về màn xem, toast giải thích"
+   ]
+  ],
+  "title": "Bị mời rời sân khấu (phía fan)",
+  "try": "Sau 3 giây nghệ sĩ mời bạn rời: quay về màn xem, có thông báo.",
+  "n": [
+   [
+    "n",
+    "Câu thông báo trung tính, không nói “bị đuổi”, và nói rõ vẫn xem tiếp được để fan không hoảng."
+   ],
+   [
+    "p",
+    "Camera và mic của fan tắt ngay khi rời sân khấu."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "ステージから退出させられた（ファン側）",
+  "ja_try": "3秒後にアーティストがあなたを退出させます：視聴画面に戻り、通知が表示されます。"
+ },
+ {
+  "id": "d14",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "招待されたが、カメラの権限が未許可",
+    "初めてステージに招待された",
+    "OSの許可ダイアログ。許可しない場合は招待シートに説明と「設定へ」、マイクのみで参加できる"
+   ],
+   "en": [
+    "Invited, but camera permission was never granted",
+    "First time being invited to the stage",
+    "The OS permission prompt; if denied, the invite sheet explains it, offers Settings, and allows joining with mic only"
+   ],
+   "sp": "NEW-INV-10",
+   "vi": [
+    "Được mời nhưng chưa cấp quyền camera",
+    "Lần đầu được mời lên sân khấu",
+    "Hộp thoại quyền của hệ điều hành; từ chối thì bảng mời giải thích, có 設定へ, tham gia bằng mic được"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Hộp thoại quyền của hệ điều hành"
+   ]
+  ],
+  "title": "Được mời nhưng chưa cấp quyền camera",
+  "try": "Bấm 許可しない để thấy trạng thái không có camera trong lời mời; bấm OK để vào lời mời bình thường. Đổi iPhone / Android để xem hộp thoại của từng hệ điều hành.",
+  "n": [
+   [
+    "n",
+    "Hộp thoại xin quyền của hệ điều hành chỉ hiện lần đầu. Từ chối thì vẫn tham gia được bằng mic, camera bị khoá và có nút 設定へ."
+   ],
+   [
+    "p",
+    "Câu mô tả quyền (NSCameraUsageDescription) cần khách duyệt vì hiện trên App Store review."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "招待されたがカメラ権限が未許可",
+  "ja_try": "「許可しない」を押すと招待画面でカメラが使えない状態を、「OK」を押すと通常の招待画面を確認できます。iPhone/Androidを切り替えると各OSのダイアログを確認できます。"
+ },
+ {
+  "id": "d16",
+  "nw": true,
+  "u": "1.3",
+  "j": {
+   "ja": [
+    "過去のコメントを読んでいる間に新着コメントが届く",
+    "コメント一覧を上にスクロールした",
+    "一覧は止まったまま、「新着コメント 3件」ボタンが出る。押すと最新に戻る"
+   ],
+   "en": [
+    "New comments arrive while reading older ones",
+    "Scrolled up in the comment list",
+    "The list stays put and a “3 new comments” button appears; tapping it jumps to the latest"
+   ],
+   "sp": "NEW-CMT-04",
+   "vi": [
+    "Có bình luận mới khi đang đọc bình luận cũ",
+    "Đã cuộn lên trong danh sách bình luận",
+    "Danh sách đứng yên, nút 新着コメント 3件; bấm là về mới nhất"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Danh sách dừng, nút 新着コメント 3件"
+   ]
+  ],
+  "title": "Bình luận mới khi đang đọc bình luận cũ",
+  "try": "Bình luận mới đến làm số trên nút tăng; bấm nút để về mới nhất. Ở case D2, cuộn chuột lên trong danh sách bình luận cũng kích hoạt trạng thái này.",
+  "n": [
+   [
+    "n",
+    "Khi người xem đang đọc bình luận cũ thì không tự cuộn; nút đếm số bình luận mới, bấm là về cuối danh sách."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "過去のコメントを読んでいる間に新着コメント",
+  "ja_try": "新着コメントが届くとボタンの数字が増えます。ボタンを押すと最新に戻ります。D2でもコメント一覧を上にスクロールするとこの状態になります。"
+ },
+ {
+  "id": "d17",
+  "nw": true,
+  "u": "1.4",
+  "j": {
+   "ja": [
+    "コメント入力中（キーボード表示）",
+    "コメント欄をタップした",
+    "キーボードが表示され、入力欄はキーボードの上へ、コメント一覧は縮む。送信キーで送れる"
+   ],
+   "en": [
+    "Typing a comment (keyboard open)",
+    "Tapped the comment field",
+    "The keyboard appears, the input moves above it and the comment list shrinks; the send key posts the comment"
+   ],
+   "sp": "NEW-CMT-05",
+   "vi": [
+    "Đang gõ bình luận (bàn phím mở)",
+    "Chạm vào ô bình luận",
+    "Bàn phím hiện, ô nhập nằm ngay trên, danh sách co lại; 送信 để gửi"
+   ]
+  },
+  "title": "Đang gõ bình luận (bàn phím mở)",
+  "try": "Bấm phím 送信 trên bàn phím để gửi. Đổi iPhone / Android để xem bàn phím từng hệ điều hành.",
+  "n": [
+   [
+    "n",
+    "Bàn phím dùng chung cho mọi ô bình luận (nghệ sĩ, nghệ sĩ chỉ xem, fan, cả màn ngang): chạm vào ô nhập là bàn phím hiện; 送信 gửi và giữ bàn phím; chạm ra ngoài hoặc Esc để ẩn."
+   ],
+   [
+    "n",
+    "Ô nhập luôn nằm ngay trên bàn phím; danh sách bình luận co lại, video giữ nguyên."
+   ],
+   [
+    "n",
+    "Bàn phím vẽ minh hoạ, không phải giao diện app."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "コメント入力中（キーボード表示）",
+  "ja_try": "キーボードの「送信」で送信してください。iPhone/Androidを切り替えると各OSのキーボードを確認できます。"
+ },
+ {
+  "id": "d21",
+  "j": {
+   "ja": [
+    "アーティストの共有中にファンが視聴",
+    "若井滉斗が動画を共有中",
+    "合成映像の若井滉斗の枠に動画。グリッドはそのまま"
+   ],
+   "en": [
+    "A fan watching while an artist shares",
+    "Hiloto is sharing a video",
+    "Hiloto’s slot in the composite shows the video; the grid stays the same"
+   ],
+   "vi": [
+    "Fan xem lúc nghệ sĩ chia sẻ",
+    "若井滉斗 đang chia sẻ video",
+    "Ô của 若井滉斗 trong hình ghép hiện video; lưới giữ nguyên"
+   ],
+   "sp": "NEW-MED-05"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "Fan xem khi nghệ sĩ chia sẻ",
+  "try": "Ô của 若井滉斗 hiện video. So với P11 (nội dung hiện to).",
+  "n": [
+   [
+    "p",
+    "Giai đoạn 1: video nằm trong ô của nghệ sĩ trong hình ghép do máy chủ dựng; lưới không đổi; ảnh, video hiện trọn trong ô, không cắt."
+   ],
+   [
+    "n",
+    "Phase 1 không có hàng tên phía fan nên không có nhãn 共有中; fan thấy nội dung ngay trong ô. Nhãn 共有中 cạnh tên làm cùng hàng tên (P13)."
+   ],
+   [
+    "n",
+    "Hạn chế: từ 4 người trở lên, nội dung chỉ là 1 ô nhỏ và fan không phóng to được. Phương án nội dung to: P11."
+   ]
+  ],
+  "group": "Fan",
+  "ja_title": "共有中のライブを見る（ファン）",
+  "ja_try": "若井滉斗の枠に動画が表示されます。P11（内容を大きく表示）と比べてください。"
+ },
+ {
+  "id": "e1",
+  "j": {
+   "ja": [
+    "一時的に接続が切れた",
+    "配信中に回線が切れる",
+    "10秒間は操作を妨げないバナーとグリッドのグレーアウト。超えるとERR-008と再接続"
+   ],
+   "en": [
+    "A short connection drop",
+    "The network drops while live",
+    "For 10 s a non-blocking banner and dimmed grid; after that ERR-008 with Reconnect"
+   ],
+   "sp": "UI-35, UI-36, FR-16, BR-007",
+   "vi": [
+    "Mất kết nối tạm thời",
+    "Mạng rớt khi đang phát",
+    "10 giây đầu là banner không chặn và lưới mờ; quá ngưỡng thì ERR-008 với 再接続"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Banner 再接続しています, lưới mờ"
+   ],
+   [
+    10,
+    "Dialog ERR-008 với 再接続"
+   ]
+  ],
+  "u": "1.1",
+  "title": "Mất kết nối tạm thời",
+  "try": "Chờ 10 giây để thấy dialog, rồi bấm 再接続.",
+  "n": [
+   [
+    "p",
+    "10 giây đầu chỉ hiện banner không chặn, lưới mờ và giữ vị trí. Mạng di động chập chờn 2 đến 3 giây là chuyện thường, không nên bật dialog ngay."
+   ],
+   [
+    "s",
+    "Quá ngưỡng: dialog ネットワークエラー ERR-008 với 再接続.",
+    "UI-35, UI-36, FR-16"
+   ],
+   [
+    "s",
+    "App tự vào lại phòng, xin quyền phát mới nếu quyền cũ hết hạn.",
+    "BR-007"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "一時的な接続断",
+  "ja_try": "10秒待つとダイアログが表示されます。「再接続」を押してください。"
+ },
+ {
+  "id": "e2",
+  "j": {
+   "ja": [
+    "接続が完全に切れた",
+    "ネットワークが切断された",
+    "ERR-007、OKで一覧へ戻る。外側をタップしても閉じない"
+   ],
+   "en": [
+    "The connection is lost",
+    "The network is disconnected",
+    "ERR-007; OK returns to the list; it does not close on outside tap"
+   ],
+   "sp": "UI-37, UI-38, FR-16",
+   "vi": [
+    "Mất kết nối hẳn",
+    "Mạng ngắt hẳn",
+    "ERR-007; OK về danh sách; không đóng khi chạm ra ngoài"
+   ]
+  },
+  "try": "Chạm ra ngoài dialog: không đóng. Bấm OK để rời màn phát và về danh sách.",
+  "u": "1.1",
+  "title": "Mất kết nối hẳn",
+  "n": [
+   [
+    "s",
+    "Mất mạng hẳn: ERR-007, OK để rời màn hình phát và về danh sách. Không đóng khi chạm ra ngoài.",
+    "UI-37, UI-38, FR-16"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "接続が完全に切れた",
+  "ja_try": "ダイアログの外をタップしても閉じません。「OK」で配信画面を出て一覧に戻ります。"
+ },
+ {
+  "id": "e3",
+  "j": {
+   "ja": [
+    "配信開始時のエラー",
+    "準備画面で「配信する」を押した",
+    "ERR-001、「再試行」「閉じる」、選んだ内容は保持される"
+   ],
+   "en": [
+    "Error when going live",
+    "Tapped Stream on the preparation screen",
+    "ERR-001 with Retry and Close; your choices are kept"
+   ],
+   "sp": "UI-32〜UI-34, FR-07",
+   "vi": [
+    "Lỗi khi lên sóng",
+    "Bấm 配信する ở màn chuẩn bị",
+    "ERR-001 với 再試行 và 閉じる; giữ các lựa chọn"
+   ]
+  },
+  "title": "Lỗi khi lên sóng",
+  "try": "Bấm 配信する, thấy lỗi, rồi bấm 再試行.",
+  "n": [
+   [
+    "s",
+    "Dialog lỗi chung ERR-001 với 再試行 và 閉じる; 閉じる thì ở lại màn hình chuẩn bị, giữ các lựa chọn.",
+    "UI-32, UI-33, UI-34, FR-07"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "配信開始時のエラー",
+  "ja_try": "「配信する」を押してエラーを確認し、「再試行」を押してください。"
+ },
+ {
+  "id": "e4",
+  "j": {
+   "ja": [
+    "古いバージョンのアプリ",
+    "マルチ配信に対応していないバージョン",
+    "ERR-004と「ストアを開く」ボタン"
+   ],
+   "en": [
+    "An old app version",
+    "The version does not support multi-host",
+    "ERR-004 with Open Store"
+   ],
+   "sp": "UI-42, UI-43, FR-01, FR-02",
+   "vi": [
+    "App bản cũ",
+    "Phiên bản không hỗ trợ multi-host",
+    "ERR-004 kèm nút mở cửa hàng ứng dụng"
+   ]
+  },
+  "title": "App bản cũ",
+  "try": "Bấm 入場する hoặc 配信を開始する.",
+  "n": [
+   [
+    "s",
+    "App bản cũ không hỗ trợ multi-host: ERR-004, 閉じる ở lại danh sách.",
+    "UI-42, UI-43, FR-01, FR-02"
+   ],
+   [
+    "p",
+    "Thêm nút mở App Store / Google Play bên cạnh 閉じる.",
+    "bổ sung UI-43"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "古いバージョンのアプリ",
+  "ja_try": "「入場する」または「配信を開始する」を押してください。"
+ },
+ {
+  "id": "e5",
+  "j": {
+   "ja": [
+    "ふた絵の読み込みに失敗した",
+    "動画を選んだが取得できない",
+    "ERR-006、準備画面に戻る"
+   ],
+   "en": [
+    "The cover video fails to load",
+    "A video was picked but could not be fetched",
+    "ERR-006, back to the preparation screen"
+   ],
+   "sp": "UI-55, FR-22",
+   "vi": [
+    "Không đọc được video chờ",
+    "Đã chọn video nhưng không tải được",
+    "ERR-006, quay về màn chuẩn bị"
+   ]
+  },
+  "title": "Không đọc được video chờ",
+  "try": "Bấm 設定する rồi chọn video.",
+  "n": [
+   [
+    "s",
+    "Không đọc được video: ERR-006, giữ trạng thái chưa có video chờ.",
+    "UI-55, FR-22"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "ふた絵を読み込めない",
+  "ja_try": "「設定する」を押して動画を選んでください。"
+ },
+ {
+  "id": "e6",
+  "j": {
+   "ja": [
+    "回線が不安定",
+    "自分またはほかの配信者の回線が弱い",
+    "タイルに「回線不安定」、自分の場合は画質を下げてバナーで通知"
+   ],
+   "en": [
+    "Weak connection",
+    "Your or another host’s network is weak",
+    "“Weak signal” on the tile; for yourself, lower quality with a banner"
+   ],
+   "sp": "FR-16",
+   "vi": [
+    "Mạng yếu",
+    "Mạng của mình hoặc người khác yếu",
+    "Nhãn 回線不安定 trên ô; mạng của mình yếu thì hạ chất lượng và báo bằng chip"
+   ]
+  },
+  "nw": true,
+  "title": "Mạng yếu",
+  "try": "Ô của Ren và của bạn có nhãn 回線不安定; sau 8 giây mạng của bạn hồi phục.",
+  "n": [
+   [
+    "n",
+    "Nhãn “回線不安定” trên ô của người mạng yếu: các nghệ sĩ khác hiểu vì sao tiếng người đó bị ngắt, không phải hỏi nhau trên sóng."
+   ],
+   [
+    "n",
+    "Mạng của chính mình yếu: app tự hạ chất lượng và báo bằng chip phía trên, không chặn màn hình."
+   ],
+   [
+    "s",
+    "Mất kết nối hẳn vẫn đi theo E1, E2.",
+    "FR-16"
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "回線が不安定",
+  "ja_try": "Renとあなたのタイルに「回線不安定」ラベル。8秒後にあなたの回線が回復します。"
+ },
+ {
+  "id": "e7",
+  "j": {
+   "ja": [
+    "共有できないファイルを選んだ",
+    "非対応形式または大きすぎる動画を選んだ",
+    "「このファイルは共有できません」と理由、「OK」でライブラリへ"
+   ],
+   "en": [
+    "A file that can’t be shared",
+    "Picked an unsupported or oversized video",
+    "“This file can’t be shared” with the reason; OK returns to the library"
+   ],
+   "vi": [
+    "Chọn file không chia sẻ được",
+    "Chọn video định dạng không hỗ trợ hoặc quá nặng",
+    "Thông báo lỗi kèm lý do; OK quay lại thư viện"
+   ],
+   "sp": "NEW-MED-06"
+  },
+  "u": "1.70",
+  "po": true,
+  "title": "File không chia sẻ được",
+  "try": "Bấm OK để quay lại thư viện và chọn file khác.",
+  "n": [
+   [
+    "p",
+    "Định dạng không hỗ trợ hoặc file quá nặng: báo lỗi ngay khi chọn, không lên sóng; OK quay lại thư viện. Bỏ giới hạn 3 phút vì video phát lặp."
+   ],
+   [
+    "n",
+    "Cần dev cho ngưỡng cụ thể (định dạng, dung lượng, độ phân giải) để ghi vào câu lỗi nếu cần."
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "共有できないファイル",
+  "ja_try": "「OK」で写真ライブラリに戻り、別のファイルを選んでください。"
+ },
+ {
+  "id": "e8",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "オフラインでライブ一覧を開く",
+    "端末がインターネットに接続されていない",
+    "ステータスバーに圏外、接続を確認する案内と「再読み込み」"
+   ],
+   "en": [
+    "Open the live list while offline",
+    "The device has no internet connection",
+    "A no-connection icon in the status bar; a message to check the connection, with Try again"
+   ],
+   "sp": "NEW-LS-03"
+  },
+  "title": "Danh sách live: không có mạng",
+  "try": "Bấm 再読み込み: mạng có lại và danh sách hiện ra.",
+  "n": [
+   [
+    "p",
+    "Báo rõ là mất mạng (khác với chưa có buổi live) và cho tải lại ngay, không dùng hộp thoại lỗi chặn màn hình."
+   ],
+   [
+    "n",
+    "Không cần BE: app tự biết trạng thái mạng."
+   ]
+  ],
+  "group": "Lỗi và kết nối",
+  "ja_title": "ライブ一覧：オフライン",
+  "ja_try": "「再読み込み」を押すと、接続が戻り一覧が表示されます。"
+ },
+ {
+  "id": "p1",
+  "j": {
+   "ja": [
+    "アーティストがスローモードをONにする",
+    "配信中にコメントをタップ",
+    "メニューにスローモードのスイッチ。ONにするとファンは5秒に1回までコメント可能"
+   ],
+   "en": [
+    "The artist turns on slow mode",
+    "Tap a comment while live",
+    "A slow mode switch in the menu; when on, fans can comment once every 5 s"
+   ],
+   "vi": [
+    "Nghệ sĩ bật slow mode",
+    "Chạm một bình luận khi đang phát",
+    "Menu có công tắc slow mode; bật thì fan chỉ bình luận được 5 giây một lần"
+   ],
+   "sp": "NEW-CMT-06"
+  },
+  "title": "Slow mode: nghệ sĩ bật",
+  "try": "Bật công tắc スローモード trong menu bình luận.",
+  "n": [
+   [
+    "n",
+    "Slow mode: mỗi fan chỉ gửi được 1 bình luận mỗi 5 giây, để giảm spam khi đông người. Nghệ sĩ bật hoặc tắt trong menu bình luận."
+   ],
+   [
+    "n",
+    "BE hiện chưa có (trao đổi với team 18/11). Chờ khách quyết định có làm không."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "スローモード：アーティストがONにする",
+  "ja_try": "コメントメニューの「スローモード」をONにしてください。"
+ },
+ {
+  "id": "p2",
+  "j": {
+   "ja": [
+    "スローモード中のファンのコメント",
+    "スローモードがON",
+    "入力欄に案内。送信後5秒は送信ボタンにカウントダウン"
+   ],
+   "en": [
+    "A fan commenting in slow mode",
+    "Slow mode is on",
+    "A hint in the input; after sending, the send button counts down 5 s"
+   ],
+   "vi": [
+    "Fan bình luận khi slow mode bật",
+    "Slow mode đang bật",
+    "Ô nhập có ghi chú; gửi xong thì nút gửi đếm ngược 5 giây"
+   ],
+   "sp": "NEW-CMT-06"
+  },
+  "title": "Slow mode: phía fan",
+  "try": "Gửi 1 bình luận rồi gõ tiếp: nút gửi hiện số giây còn lại.",
+  "n": [
+   [
+    "n",
+    "Ô nhập ghi “スローモード中（5秒に1回）”; vừa gửi xong thì nút gửi hiện số giây đếm ngược và tạm khoá."
+   ],
+   [
+    "n",
+    "BE hiện chưa có. Chờ khách quyết định."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "スローモード：ファン側",
+  "ja_try": "コメントを1件送ってから続けて入力すると、送信ボタンに残り秒数が表示されます。"
+ },
+ {
+  "id": "p3",
+  "j": {
+   "ja": [
+    "アーティストがファンをライブから退出させる",
+    "配信中にファンのコメントをタップ",
+    "メニューに「このライブから退出させる」。確認後、そのファンは再入室できない"
+   ],
+   "en": [
+    "The artist removes a fan from the live",
+    "Tap a fan’s comment while live",
+    "“Remove from this live” in the menu; after confirming, the fan can’t rejoin"
+   ],
+   "vi": [
+    "Nghệ sĩ đuổi một fan khỏi buổi live",
+    "Chạm bình luận của fan khi đang phát",
+    "Menu có このライブから退出させる; xác nhận xong fan không vào lại được"
+   ],
+   "sp": "NEW-MOD-04"
+  },
+  "title": "Đuổi fan khỏi live: phía nghệ sĩ",
+  "try": "Bấm このライブから退出させる rồi xác nhận.",
+  "n": [
+   [
+    "n",
+    "Dùng khi fan bình luận khiếm nhã: fan bị đưa ra khỏi buổi live đang diễn ra và không vào lại được buổi đó. Có hộp thoại xác nhận vì không hoàn tác được."
+   ],
+   [
+    "n",
+    "BE hiện chưa có. Chờ khách quyết định."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ライブから退出させる：アーティスト側",
+  "ja_try": "「このライブから退出させる」を押して確認してください。"
+ },
+ {
+  "id": "p4",
+  "j": {
+   "ja": [
+    "ライブから退出させられたファン",
+    "視聴中",
+    "「このライブを視聴できなくなりました」のダイアログ、「OK」で一覧へ"
+   ],
+   "en": [
+    "A fan who was removed from the live",
+    "Watching",
+    "A “You can no longer watch this live” dialog; OK returns to the list"
+   ],
+   "vi": [
+    "Fan bị đuổi khỏi buổi live",
+    "Đang xem",
+    "Hộp thoại “このライブを視聴できなくなりました”; OK về danh sách"
+   ],
+   "sp": "NEW-MOD-04"
+  },
+  "title": "Đuổi fan khỏi live: phía fan",
+  "try": "Chờ khoảng 2 giây: hộp thoại hiện ra, bấm OK để về danh sách.",
+  "n": [
+   [
+    "n",
+    "Câu chữ trung tính, không nêu lý do chi tiết, để không gây căng thẳng. Hộp thoại không đóng khi chạm ra ngoài."
+   ],
+   [
+    "n",
+    "BE hiện chưa có. Chờ khách quyết định."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ライブから退出させる：ファン側",
+  "ja_try": "約2秒待つとダイアログが表示されます。「OK」で一覧に戻ります。"
+ },
+ {
+  "id": "p5",
+  "j": {
+   "ja": [
+    "アーティストがファンをブロックする",
+    "配信中にファンのコメントをタップ",
+    "メニューに「ブロック」。確認後、今後のライブを視聴・コメントできない"
+   ],
+   "en": [
+    "The artist blocks a fan",
+    "Tap a fan’s comment while live",
+    "“Block” in the menu; after confirming, they can’t watch or comment on future lives"
+   ],
+   "vi": [
+    "Nghệ sĩ chặn một fan",
+    "Chạm bình luận của fan khi đang phát",
+    "Menu có ブロック; xác nhận xong người đó không xem, không bình luận được ở các buổi sau"
+   ],
+   "sp": "NEW-MOD-05"
+  },
+  "title": "Chặn fan",
+  "try": "Bấm ブロック rồi xác nhận.",
+  "n": [
+   [
+    "n",
+    "Dùng cho vi phạm nặng: người bị chặn không xem và không bình luận được ở các buổi live của nghệ sĩ từ nay về sau; bỏ chặn trong cài đặt. Khác với đuổi khỏi live (chỉ buổi đang diễn ra)."
+   ],
+   [
+    "n",
+    "BE hiện chưa có. Chờ khách quyết định; nếu làm cần thêm màn danh sách người bị chặn trong cài đặt."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ブロック",
+  "ja_try": "「ブロック」を押して確認してください。"
+ },
+ {
+  "id": "p6",
+  "j": {
+   "ja": [
+    "ファンがコメントを通報する",
+    "ほかの人のコメントをタップ",
+    "「通報する」（運営が確認）"
+   ],
+   "en": [
+    "A fan reports a comment",
+    "Tap someone else’s comment",
+    "Report (reviewed by the team)"
+   ],
+   "vi": [
+    "Fan báo cáo một bình luận",
+    "Chạm vào bình luận của người khác",
+    "通報する (vận hành xem xét)"
+   ],
+   "sp": "NEW-CMT-02"
+  },
+  "title": "Fan báo cáo bình luận",
+  "try": "Bấm 通報する. Bấm vào bình luận bất kỳ để mở lại menu.",
+  "n": [
+   [
+    "n",
+    "Trong luồng chính, fan chạm vào bình luận không mở menu nào (fan không được ẩn bình luận của người khác). Case này giữ lại phương án fan báo cáo bình luận để khách quyết định."
+   ],
+   [
+    "n",
+    "Lưu ý: App Store và Google Play yêu cầu app có nội dung do người dùng tạo phải có cách báo cáo nội dung xấu. Team cho biết hệ thống đã có “report comment”; cần xác nhận fan báo cáo ở đâu nếu bỏ khỏi màn live."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ファンによるコメント通報",
+  "ja_try": "「通報する」を押してください。任意のコメントをタップするとメニューが再度開きます。"
+ },
+ {
+  "id": "p7",
+  "j": {
+   "ja": [
+    "参加者シートでリクエストを管理する",
+    "配信中、リクエストの受付がオン",
+    "ステージ人数のバー、3つのタブ、受付スイッチ、リクエストから招待・拒否ができる"
+   ],
+   "en": [
+    "Manage join requests in the participants sheet",
+    "Live, with requests turned on",
+    "Stage seat bar, three tabs, the accept switch; invite or reject from the request list"
+   ],
+   "sp": "NEW-INV-01",
+   "vi": [
+    "Mời người xem từ bảng 参加者",
+    "Đang phát",
+    "Dòng ゲスト枠, 2 tab (出演中, 視聴者), ô tìm; mời từ tab 視聴者, mục 招待中"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Bấm 招待 cho một người rồi đóng bảng"
+   ],
+   [
+    3,
+    "Khách xuất hiện trên lưới"
+   ]
+  ],
+  "title": "Nghệ sĩ nhận và duyệt yêu cầu lên sân khấu",
+  "try": "Bấm 招待 cho một người rồi đóng bảng: khoảng 3 giây sau khách xuất hiện trên lưới. Thử tắt công tắc nhận yêu cầu, hoặc mời từ tab 視聴者.",
+  "n": [
+   [
+    "p",
+    "Giới hạn duy nhất: 12 người trên sân khấu (nghệ sĩ và fan dùng chung), hiện ở góc phải “ステージ x/12”. Đủ 12 thì tab 視聴者 hiện thông báo hết chỗ và nút 招待 bị khoá. Bỏ giới hạn riêng 4 khách và 2 chỗ giữ cho nghệ sĩ.",
+    "Phụ lục 6.2"
+   ],
+   [
+    "p",
+    "Ba tab: 出演中 (đang trên sân khấu, quản lý mic và mời rời), リクエスト, 視聴者 (mời trực tiếp người đang xem)."
+   ],
+   [
+    "p",
+    "Công tắc nhận yêu cầu mặc định tắt: phase đầu nghệ sĩ chủ động mời. Bật lên thì fan mới thấy nút xin lên sân khấu (phase 3)."
+   ],
+   [
+    "p",
+    "Dòng yêu cầu chỉ hiện tên và thời gian gửi, để chọn nhanh và công bằng theo thứ tự."
+   ],
+   [
+    "p",
+    "Lời mời chờ fan trả lời tối đa 30 giây, có nút 取り消す."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "アーティストが参加リクエストを確認・承認",
+  "ja_try": "1人に「招待」を押してシートを閉じると、約3秒後にゲストがグリッドに表示されます。受付スイッチのOFFや、「視聴者」タブからの招待も試してください。"
+ },
+ {
+  "id": "p8",
+  "j": {
+   "ja": [
+    "ステージ参加をリクエストする",
+    "リクエストの受付がオン",
+    "ボタンが「リクエスト中…」と「取り消す」に変わり、約4秒後に招待が届く"
+   ],
+   "en": [
+    "Ask to join the stage",
+    "Requests are turned on",
+    "The button becomes “Request sent…” with Withdraw; an invitation arrives after about 4 s"
+   ],
+   "sp": "NEW-INV-05",
+   "vi": [
+    "Xin lên sân khấu",
+    "Nghệ sĩ đang bật nhận yêu cầu",
+    "Nút thành リクエスト中… kèm 取り消す; khoảng 4 giây sau lời mời tới"
+   ]
+  },
+  "tl": [
+   [
+    0,
+    "Gửi yêu cầu, nút thành リクエスト中…"
+   ],
+   [
+    4,
+    "Nghệ sĩ gửi lời mời"
+   ]
+  ],
+  "title": "Xin lên sân khấu",
+  "try": "Chờ khoảng 4 giây, nghệ sĩ sẽ gửi lời mời. Có thể bấm 取り消す để huỷ yêu cầu.",
+  "n": [
+   [
+    "p",
+    "Sau khi gửi, nút đổi thành “リクエスト中…” kèm 取り消す; fan vẫn xem và bình luận bình thường."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ステージ参加をリクエスト",
+  "ja_try": "約4秒待つとアーティストから招待が届きます。「取り消す」でリクエストを取り消すこともできます。"
+ },
+ {
+  "id": "p9",
+  "j": {
+   "ja": [
+    "リクエスト中にアーティストが受付を終了した",
+    "ファンがリクエスト中",
+    "リクエストが取り消され、ボタンが消え、トーストで通知される"
+   ],
+   "en": [
+    "The artist stops taking requests while a fan waits",
+    "A fan has a pending request",
+    "The request is cancelled, the button disappears and a toast explains it"
+   ],
+   "sp": "NEW-INV-08",
+   "vi": [
+    "Nghệ sĩ tắt nhận yêu cầu khi fan đang chờ",
+    "Fan có yêu cầu đang chờ",
+    "Yêu cầu bị huỷ, nút biến mất, có thông báo"
+   ]
+  },
+  "title": "Nghệ sĩ tắt nhận yêu cầu khi fan đang chờ",
+  "try": "Sau 3 giây nghệ sĩ tắt nhận yêu cầu: nút xin lên biến mất và có thông báo.",
+  "n": [
+   [
+    "n",
+    "Yêu cầu đang chờ tự huỷ khi nghệ sĩ tắt nhận yêu cầu; fan được báo thay vì chờ mãi không có phản hồi."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "リクエスト中に受付が終了",
+  "ja_try": "3秒後にアーティストが受付をOFFにします：リクエストボタンが消え、通知が表示されます。"
+ },
+ {
+  "id": "p10",
+  "j": {
+   "ja": [
+    "満員のステージをファンが視聴中",
+    "ステージが12/12でリクエスト受付ON",
+    "「ステージ参加をリクエスト」は無効になり、満員である理由を表示"
+   ],
+   "en": [
+    "A fan watching a full stage",
+    "The stage is 12/12 and requests are on",
+    "Ask to join is disabled and explains that the stage is full"
+   ],
+   "vi": [
+    "Fan đang xem khi sân khấu đã đủ khách",
+    "Sân khấu 12/12, nghệ sĩ đang bật nhận yêu cầu",
+    "Nút xin lên sân khấu bị khoá và giải thích là đã đủ chỗ"
+   ],
+   "sp": "NEW-INV-02"
+  },
+  "title": "Xem khi sân khấu đã đủ 12 người",
+  "try": "Nút xin lên sân khấu ở dạng khoá kèm lý do. Hình ghép vẫn hiện đủ người.",
+  "n": [
+   [
+    "p",
+    "Khi sân khấu đủ 12 người, fan không gửi được yêu cầu: nút đổi thành “ステージが満員です” và bị khoá, để fan không chờ vô ích."
+   ],
+   [
+    "n",
+    "Phương án khác: vẫn cho gửi để xếp hàng chờ. Hiện chọn khoá cho đơn giản; đổi nếu khách muốn có hàng chờ."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "満員（12人）のステージを視聴（ファン）",
+  "ja_try": "「ステージ参加をリクエスト」は無効になり、理由が表示されます。合成映像には全員が表示されます。"
+ },
+ {
+  "id": "p11",
+  "j": {
+   "ja": [
+    "共有内容を大きく表示（第2段階）",
+    "若井滉斗が動画を共有中",
+    "共有内容を大きい枠に、配信者は下の小さな列に"
+   ],
+   "en": [
+    "Show shared content large (phase 2)",
+    "Hiloto is sharing a video",
+    "The content takes the large slot; hosts move to a small row below"
+   ],
+   "vi": [
+    "Nội dung chia sẻ hiện to (giai đoạn 2)",
+    "若井滉斗 đang chia sẻ video",
+    "Nội dung ở ô lớn, người phát thu thành dải nhỏ bên dưới"
+   ],
+   "sp": "NEW-MED-07"
+  },
+  "nw": true,
+  "po": true,
+  "title": "Giai đoạn 2: nội dung chia sẻ hiện to (fan)",
+  "try": "So với D21: nội dung đủ lớn để đọc chữ, xem chi tiết; người phát vẫn thấy ở dải nhỏ.",
+  "n": [
+   [
+    "n",
+    "Đẩy nội dung lên như một người tham gia riêng có thuộc tính screen-share; bố cục lưới của IVS đặt người này vào ô nổi bật (featured slot), mặc định hiện trọn không cắt. AWS hướng dẫn cách này cho chia sẻ màn hình."
+   ],
+   [
+    "n",
+    "Lợi ích thêm: camera và mic của nghệ sĩ vẫn là luồng riêng, nên có thể vừa chiếu video có tiếng vừa nói. Cần BE xác nhận số luồng mỗi máy, chi phí và thời gian đổi bố cục."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "第2段階：共有内容を大きく表示（ファン）",
+  "ja_try": "D21と比べて、文字や細部が読める大きさで表示されます。配信者は下の小さな列で確認できます。"
+ },
+ {
+  "id": "p12",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "ライブ一覧で配信中の番組と出演者を確認する",
+    "アーティスト権限でログインしている",
+    "ON AIRカードに出演者と人数、「入場する」「配信を開始する」が表示される"
+   ],
+   "en": [
+    "Check which shows are live and who is on",
+    "Signed in with artist permission",
+    "The ON AIR card shows the hosts, the head count, Join and Go live"
+   ],
+   "sp": "UI-01, UI-02, BR-001"
+  },
+  "title": "Danh sách live: avatar người đang phát và số người",
+  "try": "Bấm 配信を開始する để vào màn hình chuẩn bị, hoặc 入場する để vào xem với vai trò nghệ sĩ.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 001): API v2/artist_live_list trả thêm publishers (user_id, nickname, icon_url) và publisher_count. Luồng chính (A1, D1) chưa hiện avatar và “N人が出演中”."
+   ],
+   [
+    "p",
+    "Thumbnail do vận hành đặt trên CMS; người tạo chương trình (hoặc staff) đổi được ở màn chuẩn bị (A2)."
+   ],
+   [
+    "p",
+    "Avatar những người đang phát và “3人が出演中”: fan biết ai đang live trước khi vào, lý do lớn nhất để vào xem một buổi multi-host."
+   ],
+   [
+    "s",
+    "入場する và 配信を開始する theo vai trò; 配信を開始する chỉ hiện với tài khoản có quyền phát.",
+    "UI-01, UI-02, BR-001"
+   ],
+   [
+    "p",
+    "Nhãn ON AIR có chấm xanh nhấp nháy để thấy ngay buổi nào đang phát. Bỏ chip “マルチ配信” (không cần phân biệt loại live trên thẻ)."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ライブ一覧：配信者のアバターと人数",
+  "ja_try": "「配信を開始する」で配信準備画面へ、「入場する」でアーティストとして視聴できます。"
+ },
+ {
+  "id": "p13",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "配信中にほかのアーティストが配信を始めた",
+    "3人で配信中",
+    "3秒後にKaiのタイルが末尾に追加され、グリッドが並び直り、トーストが出る"
+   ],
+   "en": [
+    "Another artist starts streaming mid-show",
+    "3 hosts are live",
+    "After 3 s Sho’s tile is added at the end, the grid reflows and a toast appears"
+   ],
+   "sp": "FR-09, FR-11"
+  },
+  "tl": [
+   [
+    3,
+    "Sho bắt đầu phát: thêm ô ở cuối, lưới xếp lại, có toast"
+   ]
+  ],
+  "title": "Tên host khác trên ô video và trong thông báo",
+  "try": "Sau 3 giây Sho bắt đầu phát: ô mới thêm vào cuối, lưới xếp lại, trong bình luận có dòng hệ thống có tên.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 002): API ivs-stage/get-token trả thêm attributes.nickname. Có tên thì mới hiện tên trên ô video của host khác, hàng tên 出演中 phía fan và thông báo “Sho さんが配信を開始しました”. Luồng chính: ô của host khác không có tên, thông báo không có tên."
+   ],
+   [
+    "s",
+    "Người phát mới: thêm ô vào cuối thứ tự hiện tại, sắp xếp lại theo FR-11, nghe được tiếng người mới.",
+    "FR-09, FR-11"
+   ],
+   [
+    "n",
+    "Thông báo ngắn “Sho さんが配信を開始しました” để người đang nói biết vừa có người lên sóng."
+   ],
+   [
+    "p",
+    "Đã xác nhận (16/11): nhiều người vào cùng lúc thì ô thêm vào cuối theo thứ tự vào phòng."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ほかの配信者の名前（タイル・通知）",
+  "ja_try": "3秒後にKaiが配信を開始：新しいタイルが末尾に追加され、グリッドが並び直り、コメント欄に名前入りのシステム行が出ます。"
+ },
+ {
+  "id": "p14",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "1人で配信している画面",
+    "ほかに配信者がいない",
+    "自分のタイルが映像エリア全体に表示される"
+   ],
+   "en": [
+    "Streaming alone",
+    "No other host is live",
+    "Your tile fills the whole video area"
+   ],
+   "sp": "FR-11"
+  },
+  "title": "Đếm thời lượng phát cạnh END",
+  "try": "Gõ một bình luận, hoặc mở 参加者 để mời người đang xem lên sân khấu.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 003): API v2/artist_live_list trả thêm time_start_stage (giờ bắt đầu thực tế). Luồng chính: chip cạnh END chỉ ghi LIVE, không đếm giờ."
+   ],
+   [
+    "s",
+    "1 người phát: ô chiếm toàn bộ vùng video.",
+    "FR-11, Bảng 4.1"
+   ],
+   [
+    "p",
+    "Dải dưới video dành cho bình luận, không che mặt người phát."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "END横の配信時間",
+  "ja_try": "コメントを入力するか、「参加者」を開いて視聴者をステージに招待してください。"
+ },
+ {
+  "id": "p15",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "配信を終了し、まとめを見る",
+    "配信中にENDを押す",
+    "確認ダイアログ（ほかの人の配信は続く）を経て、配信時間・視聴者数などのまとめが表示される"
+   ],
+   "en": [
+    "End your stream and see the summary",
+    "Tap END while live",
+    "A confirmation (others keep streaming), then a summary with duration, viewers and more"
+   ],
+   "sp": "UI-31, FR-15, BR-002"
+  },
+  "title": "Kết thúc phát: màn tổng kết",
+  "try": "Bấm 配信を終了 để xem màn hình tổng kết.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 004): API mới live_summary (thời lượng, người xem cao nhất, số bình luận, số fan đã lên sân khấu). Luồng chính (A12): xác nhận kết thúc rồi về danh sách live, có thông báo 配信を終了しました."
+   ],
+   [
+    "s",
+    "Dialog xác nhận 配信を終了します。",
+    "UI-31, FR-15"
+   ],
+   [
+    "s",
+    "Một người phát rời không làm dừng các người phát khác.",
+    "BR-002"
+   ],
+   [
+    "p",
+    "Màn hình tổng kết: thời lượng, đỉnh người xem, bình luận, số fan đã lên sân khấu. Là “phần thưởng” cho nghệ sĩ và là số liệu vận hành cần."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "配信終了：まとめ画面",
+  "ja_try": "「配信を終了」を押してまとめ画面を確認してください。"
+ },
+ {
+  "id": "p16",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "参加者シートで視聴者を招待する",
+    "配信中",
+    "ステージ x/12、2つのタブ（出演中・視聴者）、検索。視聴者タブから招待、招待中の一覧"
+   ],
+   "en": [
+    "Invite viewers from the participants sheet",
+    "Live",
+    "Stage x/12, two tabs (On stage, Viewers), search; invite from Viewers; invited list"
+   ],
+   "sp": "NEW-INV-01"
+  },
+  "tl": [
+   [
+    0,
+    "Bấm 招待 cho một người rồi đóng bảng"
+   ],
+   [
+    3,
+    "Khách xuất hiện trên lưới"
+   ]
+  ],
+  "title": "Bảng 参加者: danh sách người xem để mời",
+  "try": "Ở tab 視聴者, bấm 招待 cho một người rồi đóng bảng: khoảng 3 giây sau khách xuất hiện trên lưới. Tab 出演中 để tắt mic hoặc mời khách rời.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 005): mở rộng API live_audience (danh sách người xem có phân trang, tổng số). Luồng chính: không có bảng 参加者; nghệ sĩ mời từ bình luận (C2), quản lý khách bằng cách chạm ô của khách (C3); số ステージ x/12 vẫn hiện ở hàng trên."
+   ],
+   [
+    "p",
+    "Giới hạn duy nhất: 12 người trên sân khấu (nghệ sĩ và fan dùng chung), hiện ở góc phải “ステージ x/12”. Đủ 12 thì tab 視聴者 hiện thông báo hết chỗ và nút 招待 bị khoá. Bỏ giới hạn riêng 4 khách và 2 chỗ giữ cho nghệ sĩ."
+   ],
+   [
+    "p",
+    "Hai tab: 出演中 (đang trên sân khấu: tắt mic, mời rời) và 視聴者 (mời người đang xem; có ô tìm, xem C6). Bỏ tab リクエスト: fan xin lên sân khấu chuyển vào tab Đề xuất thêm (P7 đến P10)."
+   ],
+   [
+    "p",
+    "Nghệ sĩ có 2 cách mời: từ bình luận (C2) và từ danh sách người xem (C1, C6). Người đang được mời hiện ở mục “招待中” đầu tab 視聴者, có nút rút lời mời."
+   ],
+   [
+    "p",
+    "Lời mời chờ fan trả lời tối đa 30 giây."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "参加者シート：視聴者リストから招待",
+  "ja_try": "「視聴者」タブで1人に「招待」を押してシートを閉じると、約3秒後にゲストがグリッドに表示されます。「出演中」タブではマイクOFFや退出ができます。"
+ },
+ {
+  "id": "p17",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "視聴者を名前で探して招待する",
+    "参加者シートの「視聴者」タブ",
+    "検索欄で絞り込み、一致部分を強調。新しく入室した順に表示。該当なしの案内"
+   ],
+   "en": [
+    "Find a viewer by name and invite them",
+    "The Viewers tab of the participants sheet",
+    "A search field filters the list and highlights matches; newest arrivals first; a no-results message"
+   ],
+   "vi": [
+    "Tìm người xem theo tên để mời",
+    "Tab 視聴者 trong bảng 参加者",
+    "Ô tìm lọc danh sách, tô đậm phần khớp; người mới vào ở trên; có trạng thái không tìm thấy"
+   ],
+   "sp": "NEW-INV-08"
+  },
+  "title": "Tìm người xem để mời",
+  "try": "Gõ vào ô tìm (ví dụ “ka”, “zz”), bấm × để xoá; bấm 招待 để mời.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 005): tìm và sắp xếp dựa trên danh sách người xem của API live_audience. Đi cùng P16."
+   ],
+   [
+    "p",
+    "Ô tìm theo tên luôn nằm trên cùng tab 視聴者 (cố định khi cuộn). Lọc ngay khi gõ, không cần bấm tìm; phần chữ khớp được tô màu; có nút × để xoá."
+   ],
+   [
+    "p",
+    "Khi chưa tìm: danh sách theo thời gian vào phòng, người mới vào ở trên (nhãn “新しく入室した順”). Đây là thứ tự BE trả về sẵn, không cần sắp xếp thêm; tìm người cụ thể thì dùng ô tìm. Tab hiện số người xem (ví dụ 1.4k)."
+   ],
+   [
+    "p",
+    "Không có kết quả: “「…」に一致する視聴者はいません” kèm gợi ý tìm bằng một phần tên."
+   ],
+   [
+    "n",
+    "Cần BE: API tìm người xem theo tên trong phòng (hàng nghìn người, không tải hết về máy), có phân trang."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "視聴者を検索して招待",
+  "ja_try": "検索欄に入力し（例：「ka」「zz」）、×で消去、「招待」で招待してください。"
+ },
+ {
+  "id": "p18",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "満員のステージをアーティストが視聴中",
+    "12人が配信中で、アーティストは視聴のみ",
+    "「配信に参加」は無効、理由を表示。誰かが抜けると参加できる"
+   ],
+   "en": [
+    "An artist watching a full stage",
+    "12 people are live; the artist is watching only",
+    "Go live is disabled with the reason; it becomes available when someone leaves"
+   ],
+   "vi": [
+    "Nghệ sĩ đang xem khi sân khấu đã đủ 12 người",
+    "12 người đang phát, nghệ sĩ chỉ xem",
+    "Nút 配信に参加 bị khoá kèm lý do; có người rời thì mới vào phát được"
+   ],
+   "sp": "Bảng 4.1, iOS OQ-005"
+  },
+  "title": "Xem khi đủ 12 người: nút báo khi có chỗ",
+  "try": "Bấm 空きが出たら通知 để đăng ký nhận báo; bấm lại để huỷ.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 006): API mới stage_slot_notify và push khi sân khấu có chỗ. Luồng chính (B3): nút 配信に参加 bị khoá kèm lý do, tự mở lại khi có người rời."
+   ],
+   [
+    "p",
+    "Sân khấu đủ 12 người: nút 配信に参加 bị khoá kèm câu “配信枠がいっぱいです。誰かが配信を終えると参加できます”. Khi có người rời, nút tự mở lại."
+   ],
+   [
+    "n",
+    "Có thể thêm “thông báo cho tôi khi có chỗ” nếu khách cần; hiện chưa làm để giữ gọn."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "満員時：空きが出たら通知",
+  "ja_try": "「空きが出たら通知」を押すと登録、もう一度押すと解除します。"
+ },
+ {
+  "id": "p19",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "不適切な表現を含むコメントを送ろうとした",
+    "NGワードを含む文章を入力した",
+    "入力欄が赤枠になり、すぐ上に理由を表示。文章は消えずに残り、修正すると表示が消える"
+   ],
+   "en": [
+    "Trying to send a comment with blocked words",
+    "Typed text containing a blocked word",
+    "The field turns red with the reason just above it; the text stays, and the message clears once you edit"
+   ],
+   "sp": "NEW-CMT-03"
+  },
+  "tl": [],
+  "title": "Bình luận bị chặn (NG word): báo đúng lý do",
+  "try": "Sửa chữ trong ô: thông báo đỏ biến mất. Gửi lại câu có “バカ” để thấy lại lỗi.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 007): IVS Chat trả lý do NG_WORD khi chặn bình luận. Phase 1: BE lọc sau khi gửi, bình luận dính từ cấm không hiện lên khung chat và không báo cho người gửi (không có màn riêng)."
+   ],
+   [
+    "n",
+    "Lỗi hiện ngay trên ô nhập, giữ nguyên chữ để fan sửa, không mất nội dung. Danh sách từ chặn do vận hành quản lý."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "NGワード：理由を表示",
+  "ja_try": "入力欄の文字を直すと赤いメッセージが消えます。「バカ」を含む文を再送信すると、もう一度表示されます。"
+ },
+ {
+  "id": "p20",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "終了した配信のシェアリンクを開いた",
+    "配信終了後にリンクをタップした",
+    "「この配信は終了しました」、番組名、次の配信予定。アーカイブはない"
+   ],
+   "en": [
+    "Opening a share link after the live has ended",
+    "Tapped the link after the stream ended",
+    "“This live stream has ended”, the show title and the next scheduled show; there is no replay"
+   ],
+   "sp": "NEW-VW-04"
+  },
+  "title": "Mở link khi buổi live đã kết thúc: trang riêng",
+  "try": "Trang thông báo buổi live đã kết thúc, có buổi tiếp theo; không có xem lại.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 008): API v2/live trả status = \"ended\" (HTTP 200) cho buổi đã kết thúc. Đi cùng chia sẻ link (P22): phase 1 không có chia sẻ link nên không có màn này."
+   ],
+   [
+    "n",
+    "Link vẫn sống sau khi buổi live kết thúc: dẫn tới trang này thay vì báo lỗi. Không có xem lại vì buổi live không được lưu."
+   ],
+   [
+    "p",
+    "Ảnh xem trước khi dán link lúc này đổi sang nhãn 配信終了 (máy chủ tạo theo trạng thái)."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "終了した配信のリンク：専用画面",
+  "ja_try": "配信終了の案内と次回の配信予定を表示します。見逃し配信はありません。"
+ },
+ {
+  "id": "p21",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "配信前にカメラ・マイク・回線を確認し、ふた絵を設定する",
+    "番組が配信中または配信予定、権限が許可済み",
+    "プレビュー、カメラ・マイクの状態、ふた絵の設定、「配信する」で配信が始まる"
+   ],
+   "en": [
+    "Check camera, mic and network before going live, and set a standby video",
+    "The show is live or scheduled; permissions are granted",
+    "Preview, camera and mic status, standby video; Stream starts the broadcast"
+   ],
+   "sp": "UI-06〜UI-12, FR-03, FR-07"
+  },
+  "title": "Màn chuẩn bị: đổi thumbnail và dòng người đang phát",
+  "try": "Bấm 変更する ở dòng thumbnail để thử đổi ảnh; xem dòng người đang phát phía trên nút 配信する.",
+  "n": [
+   [
+    "n",
+    "Cần BE: (1) đổi thumbnail cần API tải lên và lưu ảnh thumbnail của chương trình; (2) dòng “現在 2人が配信中: …” cần danh sách người phát kèm tên (mục 001, 002 của khách). Luồng chính (A2 đến A5, E3, E5) chưa có hai dòng này."
+   ],
+   [
+    "p",
+    "Đổi thumbnail: chỉ nghệ sĩ tạo chương trình (hoặc staff) thấy nút 変更する (chọn ảnh 16:9, có thể quay về ảnh mặc định); nghệ sĩ vào phát cùng (từ B1, B2) chỉ xem."
+   ],
+   [
+    "p",
+    "Dòng “đang có ai phát”: nghệ sĩ vào sau biết phòng đang có ai, tránh lên sóng nói chồng."
+   ],
+   [
+    "s",
+    "Xem trước camera; xin quyền camera, mic khi mở màn hình.",
+    "UI-06, FR-03"
+   ],
+   [
+    "s",
+    "配信する, bấm xong hiện loading ở giữa màn hình.",
+    "UI-12, UI-41, FR-07"
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "配信準備：サムネイル変更と配信中の人",
+  "ja_try": "サムネイルの「変更する」を試し、「配信する」の上の配信中の人の行を確認してください。"
+ },
+ {
+  "id": "p22",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "ライブをシェアする",
+    "視聴中にシェアボタンを押した",
+    "リンクのプレビュー、定型文、「リンクをコピー」（その場で「コピーしました」に変化）と「ほかのアプリ」（端末の共有メニュー）。右上の×で閉じる"
+   ],
+   "en": [
+    "Share the live",
+    "Tapped Share while watching",
+    "Link preview, ready-made text, Copy link (turns into “Copied” in place) and More apps (opens the device share menu); close with × at top right"
+   ],
+   "sp": "NEW-VW-03",
+   "vi": [
+    "Chia sẻ buổi live",
+    "Bấm nút chia sẻ khi đang xem",
+    "Thẻ xem trước link, chữ soạn sẵn, リンクをコピー (đổi thành “コピーしました” tại chỗ) và ほかのアプリ (mở menu chia sẻ của hệ điều hành); đóng bằng nút × góc phải"
+   ]
+  },
+  "title": "Chia sẻ buổi live (link, OGP, menu hệ điều hành)",
+  "try": "Bấm リンクをコピー: nút đổi thành “コピーしました”. Bấm ほかのアプリ để mở menu chia sẻ của hệ điều hành (hình minh hoạ). Đóng bằng nút × góc phải.",
+  "n": [
+   [
+    "n",
+    "Cần BE (mục 020 trong danh sách của khách): link /live/{mã chương trình} và deeplink mở đúng buổi live, ảnh xem trước OGP do máy chủ tạo theo trạng thái, trang cho buổi đã kết thúc (P20). Luồng chính phase 1 không có nút chia sẻ ở mọi vai trò (nghệ sĩ phát, nghệ sĩ xem, fan xem, fan trên sân khấu; dọc và ngang)."
+   ],
+   [
+    "p",
+    "Bảng chia sẻ chỉ còn 2 nút: リンクをコピー (nút chính, phản hồi ngay trên nút) và ほかのアプリ (mở menu chia sẻ của iOS hoặc Android, trong đó đã có LINE, X, tin nhắn… theo máy người dùng). Bỏ nút “メッセージで送る” và キャンセル; đóng bằng × ở góc phải, chạm ra ngoài hoặc kéo xuống."
+   ],
+   [
+    "n",
+    "Link dạng https://{tên miền}/live/{mã chương trình} (đang để ringojam.app); không chứa mã người dùng, thêm ?s=share để thống kê. Đã cài app: mở thẳng phòng (Universal Links / App Links); chưa cài: trang giới thiệu có nút tải app. Đang phát: vào phòng; chưa phát: trang chương trình; đã kết thúc: D19."
+   ],
+   [
+    "n",
+    "Ảnh xem trước (OGP) 1200 × 630: thumbnail từ CMS, nhãn LIVE hoặc 配信予定 kèm giờ, logo app; tiêu đề và mô tả theo trạng thái. Không dùng hình từ camera nghệ sĩ."
+   ],
+   [
+    "p",
+    "Định dạng link và ảnh xem trước khi dán vào mạng xã hội cần khách duyệt."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "ライブをシェア（リンク、OGP、端末の共有メニュー）",
+  "ja_try": "「リンクをコピー」を押すとボタンが「コピーしました」に変わります。「ほかのアプリ」で端末の共有メニュー（イメージ）が開きます。右上の×で閉じます。"
+ },
+ {
+  "id": "p23",
+  "nw": true,
+  "u": "1.75",
+  "j": {
+   "ja": [
+    "配信者がいない番組にファンが入場する",
+    "まだ誰も配信していない",
+    "待機画面、番組名、自動で表示される説明、配信予定"
+   ],
+   "en": [
+    "A fan enters a show with no one live",
+    "No one is streaming yet",
+    "Waiting screen, show title, a note that it appears automatically, upcoming shows"
+   ],
+   "sp": "UI-04, FR-14"
+  },
+  "title": "Chưa có người phát: màn chờ (fan)",
+  "try": "Chờ một lúc: sau 8 giây nghệ sĩ bắt đầu phát và màn hình tự chuyển sang hình ghép.",
+  "n": [
+   [
+    "n",
+    "Phase 2: fan vào được phòng khi chưa ai phát, thấy màn chờ (thumbnail mờ, OFF AIR, tên chương trình, buổi sắp tới) và tự chuyển sang hình ghép khi có người phát. Phase 1 (D7) chỉ báo bằng hộp thoại ở danh sách live."
+   ],
+   [
+    "s",
+    "Chưa có người phát: vùng video là màn chờ (thumbnail làm mờ, OFF AIR); có người phát thì tự chuyển sang hình ghép, fan không cần thao tác.",
+    "UI-04, FR-14"
+   ],
+   [
+    "n",
+    "Phần dưới vùng video không để trống: tên chương trình và lịch buổi tiếp theo."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "配信者がいない：待機画面（ファン）",
+  "ja_try": "8秒待つとアーティストが配信を開始し、自動で合成映像に切り替わります。"
+ },
+ {
+  "id": "p24",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "ファンがハートで反応する",
+    "視聴中",
+    "♡を押すとハートが浮かび上がる。ほかのファンのハートも流れる"
+   ],
+   "en": [
+    "Fans react with hearts",
+    "Watching a live",
+    "Tap the heart and it floats up; other fans’ hearts float too"
+   ],
+   "sp": "PROP-01"
+  },
+  "title": "Đề xuất: thả tim khi xem",
+  "try": "Bấm nút trái tim cạnh ô bình luận, bấm nhiều lần liên tiếp.",
+  "n": [
+   [
+    "p",
+    "Thả tim là tương tác phổ biến nhất trong app live (TikTok LIVE, Instagram Live, YouTube): fan bày tỏ cảm xúc không cần gõ chữ, nghệ sĩ cảm nhận được không khí buổi live."
+   ],
+   [
+    "n",
+    "Cần BE: gửi và nhận sự kiện reaction theo thời gian thực (gộp theo giây để không quá tải); có thể cộng tổng lượt thích vào màn tổng kết."
+   ],
+   [
+    "n",
+    "Máy bật giảm chuyển động thì tim không bay."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "提案：視聴中にハートで反応",
+  "ja_try": "コメント欄の横のハートを、続けて何度か押してください。"
+ },
+ {
+  "id": "p25",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "アプリを離れても小窓で視聴を続ける",
+    "視聴中にホーム画面に戻った",
+    "画面の隅に小窓で合成映像。タップでアプリに戻る、×で閉じる"
+   ],
+   "en": [
+    "Keep watching in a small window after leaving the app",
+    "Went to the home screen while watching",
+    "The composite video in a corner window; tap to return, × to close"
+   ],
+   "sp": "PROP-02"
+  },
+  "title": "Đề xuất: xem tiếp bằng cửa sổ nhỏ (PiP)",
+  "try": "Bấm vào cửa sổ nhỏ để quay lại app, hoặc × để đóng.",
+  "n": [
+   [
+    "p",
+    "Fan hay rời app một lúc (trả lời tin nhắn) rồi quay lại; cửa sổ nhỏ giữ hình và tiếng để không bỏ lỡ (chuẩn của YouTube, TikTok, Instagram)."
+   ],
+   [
+    "n",
+    "Cần dev xác nhận: iOS dùng Picture in Picture của AVKit với luồng hình ghép, Android dùng chế độ PiP; cần xem SDK phát video hiện tại có hỗ trợ không."
+   ],
+   [
+    "n",
+    "Chỉ cho fan đang xem. Người đang phát hoặc đang trên sân khấu theo luồng xuống nền hiện có (A11)."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "提案：小窓（PiP）で視聴を続ける",
+  "ja_try": "小窓を押すとアプリに戻り、×で閉じます。"
+ },
+ {
+  "id": "p26",
+  "nw": true,
+  "u": "1.99",
+  "j": {
+   "ja": [
+    "コメントにアイコンを表示する",
+    "視聴中",
+    "名前の前に小さなアイコン"
+   ],
+   "en": [
+    "Show avatars in comments",
+    "Watching a live",
+    "A small avatar before each name"
+   ],
+   "sp": "PROP-03"
+  },
+  "title": "Đề xuất: avatar trong bình luận",
+  "try": "Xem bình luận mới chạy lên.",
+  "n": [
+   [
+    "p",
+    "Avatar giúp nhận ra người quen nhanh hơn chỉ đọc tên, nhất là khi nghệ sĩ chọn fan để mời lên sân khấu."
+   ],
+   [
+    "n",
+    "Cần BE: API bình luận trả thêm icon_url của người gửi."
+   ]
+  ],
+  "group": "Đề xuất thêm (phase sau)",
+  "ja_title": "提案：コメントにアイコンを表示",
+  "ja_try": "新しいコメントが流れてくるのを見てください。"
+ },
+ {
+  "id": "f1",
+  "title": "Các quyết định đã chốt",
+  "doc": true,
+  "group": "Quyết định",
+  "ja_title": "決定事項",
+  "ja_try": null
+ },
+ {
+  "id": "f2",
+  "title": "Nhật ký thay đổi",
+  "doc": "log",
+  "group": "Quyết định",
+  "ja_title": "変更履歴",
+  "ja_try": null
+ },
+ {
+  "id": "f3",
+  "title": "Bản đồ luồng",
+  "doc": "map",
+  "group": "Quyết định",
+  "ja_title": "画面フロー図",
+  "ja_try": null
+ },
+ {
+  "id": "f4",
+  "title": "Hai máy cạnh nhau",
+  "doc": "pair",
+  "group": "Quyết định",
+  "ja_title": "2台を並べて表示",
+  "ja_try": null
+ }
+]

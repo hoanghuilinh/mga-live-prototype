@@ -1,0 +1,9 @@
+# Thêm vào .gitignore do create-next-app tạo
+.env*.local
+.env
+!.env.example
+test-results/
+playwright-report/
+blob-report/
+.vercel
+.claude/settings.local.json
