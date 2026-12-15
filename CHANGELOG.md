@@ -5,6 +5,8 @@ Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
 ## v3.00 (chưa phát hành)
 
+Tiến độ: Đợt 0 (khung repo) và Đợt 1 (khung trình bày, khung máy, link giữ trạng thái) xong 15/12/2026.
+
 - **Phạm vi:** toàn bộ prototype
 - **Vấn đề:** bản HTML một file khó chia sẻ an toàn (ai có link cũng xem và sao chép được, không có mật khẩu), khó làm nhiều người, tốn công kiểm tra tay.
 - **Thay đổi:** chuyển sang Next.js, deploy Vercel (mật khẩu Basic Auth sẵn trong `src/proxy.ts`, tạm để mở theo quyết định của Linh 15/12/2026); giữ nguyên giao diện và hành vi của v2.29; thêm kiểm tra tự động.

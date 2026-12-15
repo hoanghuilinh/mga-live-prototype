@@ -2,6 +2,14 @@
 
 Nguyên tắc: làm từng đợt nhỏ, mỗi đợt có link preview trên Vercel để Linh duyệt. Bản HTML v2.29 vẫn là bản đối chiếu: màn nào port xong phải trông và chạy giống bản cũ (trừ khi Linh duyệt thay đổi).
 
+## Tiến độ
+
+| Đợt | Trạng thái |
+|---|---|
+| 0 | Xong 15/12/2026 |
+| 1 | Xong 15/12/2026 (trừ nút chụp màn hình và bàn phím mô phỏng: xem BACKLOG) |
+| 2 đến 8 | Chưa làm |
+
 ## Đợt 0: Khung repo (1 phiên)
 
 - Tạo app Next.js 16 + TypeScript + Tailwind v4 + pnpm; khởi tạo shadcn preset b2pjIZwOW; cài `lucide-react`, `zustand`, Playwright.

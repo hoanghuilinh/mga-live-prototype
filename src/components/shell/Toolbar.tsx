@@ -1,0 +1,124 @@
+'use client'
+
+import { Eye, EyeOff, Languages, PanelLeft, RotateCcw, Ruler, Smartphone } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Toggle } from '@/components/ui/toggle'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ui, type UiLang } from '@/i18n/ui'
+import type { ViewState } from '@/lib/url-state'
+
+type Props = {
+  view: ViewState
+  lang: UiLang
+  landscape: boolean
+  zoomPct: number
+  onChange: (patch: Partial<ViewState>) => void
+  onReset: () => void
+  onToggleSide: () => void
+}
+
+/** Thanh công cụ (toolbar của v2.29, trừ nút chụp màn hình: làm sau). */
+export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide }: Props) {
+  const one = <T,>(v: T[], f: (x: T) => void) => v.length && f(v[0])
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="toolbar">
+      <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ui(lang, 'caseList')} onClick={onToggleSide}>
+        <PanelLeft />
+      </Button>
+      <h1 className="me-auto basis-[calc(100%-3rem)] text-xl font-semibold tracking-tight whitespace-nowrap md:basis-full 2xl:basis-auto">
+        {ui(lang, 'title')}
+      </h1>
+
+      <ToggleGroup
+        variant="outline"
+        size="sm"
+        spacing={0}
+        aria-label={ui(lang, 'appLang')}
+        value={[view.lang]}
+        onValueChange={(v: string[]) => one(v, (x) => onChange({ lang: x as ViewState['lang'] }))}
+      >
+        <ToggleGroupItem value="ja" data-testid="lang-ja">
+          <Languages data-icon="inline-start" />
+          日本語
+        </ToggleGroupItem>
+        <ToggleGroupItem value="en" data-testid="lang-en">
+          English
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      <Tooltip disabled={landscape}>
+        <TooltipTrigger render={<span />}>
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            spacing={0}
+            aria-label={ui(lang, 'orient')}
+            disabled={!landscape}
+            value={[landscape ? view.or : 'port']}
+            onValueChange={(v: string[]) => one(v, (x) => onChange({ or: x as ViewState['or'] }))}
+          >
+            <ToggleGroupItem value="port" data-testid="or-port">
+              <Smartphone data-icon="inline-start" />
+              {ui(lang, 'dir')}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="land" data-testid="or-land">
+              <Smartphone data-icon="inline-start" className="rotate-90" />
+              {ui(lang, 'land')}
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </TooltipTrigger>
+        <TooltipContent>{ui(lang, 'portOnly')}</TooltipContent>
+      </Tooltip>
+
+      <ToggleGroup
+        variant="outline"
+        size="sm"
+        spacing={0}
+        aria-label={ui(lang, 'device')}
+        value={[view.dev]}
+        onValueChange={(v: string[]) => one(v, (x) => onChange({ dev: x as ViewState['dev'] }))}
+      >
+        <ToggleGroupItem value="ios" data-testid="dev-ios">
+          iPhone
+        </ToggleGroupItem>
+        <ToggleGroupItem value="android" data-testid="dev-android">
+          Android
+        </ToggleGroupItem>
+      </ToggleGroup>
+
+      <Toggle variant="outline" size="sm" pressed={view.notes} onPressedChange={(p) => onChange({ notes: p })} data-testid="notes-toggle">
+        {view.notes ? <EyeOff data-icon="inline-start" /> : <Eye data-icon="inline-start" />}
+        {ui(lang, view.notes ? 'hideN' : 'showN')}
+      </Toggle>
+
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Toggle
+              variant="outline"
+              size="sm"
+              pressed={view.zoom === 'real'}
+              onPressedChange={(p) => onChange({ zoom: p ? 'real' : 'fit' })}
+              data-testid="zoom-toggle"
+            />
+          }
+        >
+          <Ruler data-icon="inline-start" />
+          {ui(lang, 'real')}
+          <span className="text-muted-foreground tabular-nums" data-testid="zoom-pct">
+            {zoomPct}%
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" align="end" className="max-w-80">
+          {ui(lang, 'realTip')}
+        </TooltipContent>
+      </Tooltip>
+
+      <Button variant="outline" size="sm" onClick={onReset} data-testid="reset">
+        <RotateCcw data-icon="inline-start" />
+        {ui(lang, 'reset')}
+      </Button>
+    </div>
+  )
+}

@@ -1,0 +1,114 @@
+'use client'
+
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DeviceFrame } from '@/components/device/DeviceFrame'
+import { PlaceholderScreen } from '@/components/phone/PlaceholderScreen'
+import { caseForPhase, getCase, memberNames, resolveCase } from '@/cases/registry'
+import { ui, type UiLang } from '@/i18n/ui'
+import { caseHref, parseView, type Phase, type ViewState } from '@/lib/url-state'
+import { cn } from '@/lib/utils'
+import { NotesPanel } from './NotesPanel'
+import { Sidebar } from './Sidebar'
+import { Toolbar } from './Toolbar'
+
+export function Shell({ id }: { id: string }) {
+  const router = useRouter()
+  const params = useSearchParams()
+  const view = parseView(params)
+  const lang: UiLang = view.lang === 'ja' ? 'ja' : 'vi'
+  const [sideOpen, setSideOpen] = useState(false)
+  const [run, setRun] = useState(0)
+
+  // Phase 2 thay case (a1 → p12...), case P luôn ở phase 2: sửa link cho đúng như loadCase của v2.29.
+  const resolved = resolveCase(id, view.phase)
+  const needsFix = resolved.id !== id || resolved.phase !== view.phase
+  useEffect(() => {
+    if (needsFix) router.replace(caseHref(resolved.id, { ...view, phase: resolved.phase }), { scroll: false })
+  })
+
+  const c = getCase(resolved.id)!
+  const landscape = !c.doc && c.landscape
+  const or = landscape ? view.or : 'port'
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
+  const go = useCallback(
+    (patch: Partial<ViewState>, target = resolved.id) => router.replace(caseHref(target, { ...view, ...patch }), { scroll: false }),
+    [router, view, resolved.id],
+  )
+  const setPhase = (p: Phase) => go({ phase: p }, caseForPhase(resolved.id, p))
+
+  // Vừa màn (mặc định): thu nhỏ cả khung bằng CSS zoom, không phóng to quá 100%, tối thiểu 50% (applyZoom của v2.29).
+  const mainRef = useRef<HTMLElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [zoom, setZoom] = useState(1)
+  useLayoutEffect(() => {
+    const main = mainRef.current
+    const wrap = wrapRef.current
+    if (!main || !wrap) return
+    const fit = () => {
+      const dev = wrap.firstElementChild as HTMLElement | null
+      if (!dev) return
+      const cs = getComputedStyle(main)
+      const availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16
+      const top = wrap.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
+      const availH = main.clientHeight - top - 20
+      let z = Math.min(1, availW / dev.offsetWidth)
+      if (view.zoom !== 'real') z = Math.min(z, availH / dev.offsetHeight)
+      z = Math.max(0.5, z)
+      setZoom(z < 0.999 ? z : 1)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(main)
+    return () => ro.disconnect()
+  }, [view.zoom, view.dev, or, c.doc, view.notes])
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <aside
+        data-testid="sidebar"
+        aria-label={ui(lang, 'sideLabel')}
+        className={cn(
+          'z-40 w-[300px] shrink-0 border-r bg-sidebar text-sidebar-foreground max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:shadow-lg max-md:transition-transform',
+          !sideOpen && 'max-md:-translate-x-full',
+        )}
+      >
+        <Sidebar current={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} onPhase={setPhase} onNavigate={() => setSideOpen(false)} />
+      </aside>
+      {sideOpen && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setSideOpen(false)} aria-hidden />}
+
+      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-auto px-4 pt-5 pb-8 md:px-8">
+        <Toolbar
+          view={view}
+          lang={lang}
+          landscape={landscape}
+          zoomPct={Math.round(zoom * 100)}
+          onChange={(p) => go(p)}
+          onReset={() => setRun((n) => n + 1)}
+          onToggleSide={() => setSideOpen((o) => !o)}
+        />
+        <div className="flex flex-1 flex-col pt-3">
+          {c.doc ? (
+            <section data-testid="doc" className="max-w-prose py-2">
+              <h2 className="mb-3 text-2xl font-semibold tracking-tight">{memberNames(lang === 'ja' ? c.title.ja : c.title.vi, lang === 'ja')}</h2>
+              <p className="text-muted-foreground">{ui(lang, 'docPending')}</p>
+            </section>
+          ) : (
+            <div className="my-auto flex flex-wrap items-start justify-center gap-x-12 gap-y-9 py-2">
+              <div ref={wrapRef} className="flex-none" style={{ zoom }} data-testid="phwrap">
+                <DeviceFrame dev={view.dev} or={or} lang={view.lang}>
+                  <PlaceholderScreen key={run} id={resolved.id} lang={view.lang} />
+                </DeviceFrame>
+              </div>
+              {view.notes && <NotesPanel c={c} phase={resolved.phase} lang={lang} />}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
