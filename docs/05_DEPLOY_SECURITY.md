@@ -1,5 +1,7 @@
 # Deploy Vercel và bảo vệ link
 
+**Trạng thái (15/12/2026):** Linh quyết định tạm để link mở, chưa đặt `SITE_PASSWORD`, để mọi người xem. `src/proxy.ts` đã cài và đã thử (không mật khẩu 401, đúng mật khẩu 200, mật khẩu có dấu vẫn đúng): khi cần khoá chỉ thêm biến môi trường trên Vercel rồi redeploy. `noindex` và `robots.txt` vẫn bật. Lưu ý: ảnh thành viên đang công khai theo link.
+
 Kiểm tra lại giá và tên tính năng trên trang Vercel trước khi chọn, vì Vercel thay đổi thường xuyên (thông tin dưới đây đọc ngày 15/12/2026).
 
 ## 1. Các cách khoá link
