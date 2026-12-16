@@ -100,7 +100,8 @@ export function liveActions(s: Sim, lang: Lang) {
    */
   const invite = (name: string) => {
     if (slotsLeft(s.get()) <= 0) return s.showToast(tr(lang, 'stageFull12'), { icon: 'warn' })
-    s.set((x) => ({ pending: [...x.pending, { name, left: 30 }] }))
+    // P7: mời từ danh sách yêu cầu thì yêu cầu đó chuyển sang lời mời đang chờ.
+    s.set((x) => ({ pending: [...x.pending, { name, left: 30 }], requests: x.requests.filter((r) => r.name !== name) }))
     s.showToast(tr(lang, 'inviteSent', name), { icon: 'send' })
     s.later(3200, () => {
       const x = s.get()
@@ -112,6 +113,11 @@ export function liveActions(s: Sim, lang: Lang) {
       }
       s.set({ pending, hosts: [...x.hosts, host(name, { guest: true })], guestsTotal: x.guestsTotal + 1, comments: sysMsg(x, 'joined', name, 'users') })
     })
+  }
+  const modOk = (key: 'kickedT' | 'blockedT', icon: 'kick' | 'ban') => {
+    const c = ovComment(s.get())
+    s.set((x) => ({ overlay: null, ...(c?.name && { mutedUsers: [...x.mutedUsers, c.name] }) }))
+    if (c?.name) s.showToast(tr(lang, key, c.name), { icon })
   }
   const p = prepActions(s)
   const coverLive = () => s.get().screen === 'live' && s.get().mode === 'cover'
@@ -169,7 +175,7 @@ export function liveActions(s: Sim, lang: Lang) {
     /** P16: mời từ tab 視聴者 của bảng 参加者 (bảng vẫn mở). */
     invite: (name: string) => invite(name),
     withdraw: (name: string) => s.set((x) => ({ pending: x.pending.filter((p) => p.name !== name) })),
-    parts: () => s.get().p2 && s.set({ overlay: 'parts' }),
+    parts: () => s.get().p2 && s.set((x) => ({ overlay: 'parts', ...(x.tab === 'req' && x.prop !== 'req' && { tab: 'view' }) })),
     tab: (v: SimState['tab']) => s.set({ tab: v }),
     setVq: (v: string) => s.set({ vq: v }),
     muteGuestId: (id: string) => s.set((x) => ({ hosts: x.hosts.map((h) => (h.id === id ? { ...h, mic: false } : h)) })),
@@ -231,6 +237,17 @@ export function liveActions(s: Sim, lang: Lang) {
     },
     /** P18: bật/tắt nhận thông báo khi có chỗ (nút tự đổi trạng thái, không toast). */
     slotNotify: () => s.set((x) => ({ slotOn: !x.slotOn })),
+    /** P3, P5: đuổi khỏi buổi live, chặn: hỏi xác nhận trước. */
+    kickC: () => s.set({ overlay: 'kickQ' }),
+    blockC: () => s.set({ overlay: 'blockQ' }),
+    /** Người bị đuổi, chặn biến khỏi bình luận; toast vì trên màn không còn dấu vết (docs/01 3c.10). */
+    kickOk: () => modOk('kickedT', 'kick'),
+    blockOk: () => modOk('blockedT', 'ban'),
+    /** P1: công tắc slow mode trong menu bình luận (công tắc tự đổi, không toast). */
+    slow: () => s.set((x) => ({ slow: !x.slow })),
+    /** P7: bật/tắt nhận yêu cầu lên sân khấu; từ chối một yêu cầu. */
+    toggleReq: () => s.set((x) => ({ requestsOpen: !x.requestsOpen })),
+    reject: (name: string) => s.set((x) => ({ requests: x.requests.filter((r) => r.name !== name) })),
     /** Ẩn bình luận: toast có nút 元に戻す trong 5 giây (docs/01 3c.10). */
     hide: () => {
       const id = s.get().ov?.id as number
@@ -246,6 +263,7 @@ export function liveActions(s: Sim, lang: Lang) {
 }
 
 
+export const SLOW_MS = 5000
 const NG = ['バカ', 'ばか', '死ね', 'きもい', 'idiot', 'stupid', 'kill']
 
 /** Ô bình luận và bàn phím mô phỏng (submit, syncSend, pinToggle của v2.29). */
@@ -257,9 +275,11 @@ export function commentActions(s: Sim, lang: Lang) {
     // Từ không phù hợp: phase 1 xoá lặng lẽ (chưa có BE kiểm tra); phase 2 báo lỗi ngay trên ô nhập (P19).
     if (NG.some((w) => v.toLowerCase().includes(w))) return s.set(x.p2 ? { cmtErr: tr(lang, 'ngT') } : { cmtErr: null, draft: '' })
     const artist = x.role === 'artist'
+    // P2: slow mode, fan gửi tiếp chưa đủ 5 giây thì nút gửi đang đếm, không gửi.
+    if (!artist && x.slow && x.lastSent && Date.now() - x.lastSent < SLOW_MS) return
     const comments = addComment(x, { name: artist ? x.me : x.fanMe, text: v, artist, guest: x.screen === 'fanStage' })
     const pin = artist && x.pinNext
-    s.set({ comments, cnt: x.cnt + 1, draft: '', cmtErr: null, ...(pin && { pinned: comments.at(-1)!, pinNext: false }) })
+    s.set({ comments, cnt: x.cnt + 1, draft: '', cmtErr: null, lastSent: Date.now(), ...(pin && { pinned: comments.at(-1)!, pinNext: false }) })
   }
   return {
     submit,

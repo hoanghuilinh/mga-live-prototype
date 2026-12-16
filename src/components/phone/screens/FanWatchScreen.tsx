@@ -3,7 +3,7 @@
 // Dọc: lưới đều như màn nghệ sĩ. Ngang: người nổi bật 60% và lưới nhỏ bên phải (composite).
 // Phase 2: hàng tên người phát (P13), nút chia sẻ (P22). Đề xuất: thả tim (P24), avatar bình luận (P26), nội dung chia sẻ to (P11).
 import { useState } from 'react'
-import { Heart, Image as ImageIcon, LoaderCircle, VolumeOff } from 'lucide-react'
+import { Hand, Heart, Image as ImageIcon, LoaderCircle, Users, VolumeOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { displayName, tr, type AppKey } from '@/i18n/app'
@@ -13,7 +13,8 @@ import { cn } from '@/lib/utils'
 import { kbHeight } from '@/components/device/Keyboard'
 import { CommentInput, KB_MOVE } from '../live/CommentInput'
 import { CommentList } from '../live/CommentList'
-import { composite, K, place, VP, type Box } from '../live/geometry'
+import { composite, K, LAND_INSET, place, VP, type Box } from '../live/geometry'
+import { geometry } from '@/components/device/geometry'
 import { Tile } from '../live/Tile'
 import { GlassButton } from '../parts/GlassButton'
 import { BackIcon, ShareIcon } from '../parts/icons'
@@ -41,6 +42,8 @@ export function FanWatchScreen() {
   const joining = useSim((x) => x.joining)
   const react = useSim((x) => x.react)
   const [hearts, setHearts] = useState<{ id: number; dx: number }[]>([])
+  const report = useSim((x) => x.prop === 'fanReport')
+  const req = useSim((x) => x.prop === 'req' && x.requestsOpen)
 
   if (!n) return <FanEmpty />
   if (joining && !land) return <FanJoining />
@@ -103,10 +106,16 @@ export function FanWatchScreen() {
         </div>
         <Composite box={pt(BOX_LAND, true)} />
         <CommentList
-          style={{ right: 21.83, width: 245.63, top: 21.83, bottom: 58 * K, transform: lift }}
+          style={{ right: 21.83, width: 245.63, top: 21.83, bottom: (req ? 102 : 58) * K, transform: lift }}
           className={cn(KB_MOVE, 'z-5', kb && 'z-11')}
           onScrollUp={a.cmPause}
+          onComment={report ? a.cmenu : undefined}
         />
+        {req && (
+          <div className="absolute z-6 w-[251.08px]" style={{ right: 19.1, bottom: 76.42 }}>
+            <ReqButton />
+          </div>
+        )}
         <CommentInput extra={extra} />
         {flying}
       </div>
@@ -120,20 +129,57 @@ export function FanWatchScreen() {
       {p2 && <OnRow />}
       <Composite box={pt(p2 ? BOX_P2 : BOX_P1, false)} />
       <CommentList
-        style={{ left: 16, right: 16, top: 398 * K + VP, bottom: 64 * K, transform: lift }}
+        style={{ left: 16, right: 16, top: 398 * K + VP, bottom: (req ? 112 : 64) * K, transform: lift }}
         className={cn(KB_MOVE, kb && 'z-11')}
         onScrollUp={a.cmPause}
+        onComment={report ? a.cmenu : undefined}
       />
-      <NewPill onResume={a.cmResume} />
+      {req && (
+        <div className="absolute inset-x-4 z-6" style={{ bottom: 64 * K }}>
+          <ReqButton />
+        </div>
+      )}
+      <NewPill onResume={a.cmResume} bottom={(req ? 118 : 70) * K} />
       <CommentInput extra={extra} />
       {flying}
     </div>
   )
 }
 
+/**
+ * P8 đến P10: xin lên sân khấu khi nghệ sĩ đang nhận yêu cầu. Đang chờ: “リクエスト中… 取り消す” (bấm để huỷ);
+ * sân khấu đủ 12 người: nút khoá ghi lý do để fan không chờ vô ích.
+ */
+function ReqButton() {
+  const { lang } = usePhoneEnv()
+  const a = fanActions(useSimApi(), lang)
+  const full = useSim((x) => x.hosts.length >= 12)
+  const on = useSim((x) => x.fanReq)
+  if (full && !on)
+    return (
+      <Button variant="outline" className="w-full" disabled data-testid="req-btn">
+        <Users data-icon="inline-start" />
+        {tr(lang, 'reqFull')}
+      </Button>
+    )
+  return (
+    <Button variant="outline" className="w-full" onClick={a.request} data-testid="req-btn" data-on={on || undefined}>
+      {on ? <LoaderCircle data-icon="inline-start" className="animate-spin" /> : <Hand data-icon="inline-start" />}
+      {tr(lang, on ? 'requested' : 'reqJoin')}
+      {on && <u className="ml-1 font-normal">{tr(lang, 'withdraw')}</u>}
+    </Button>
+  )
+}
+
 /** Hình ghép: lưới tĩnh (dọc) hoặc người nổi bật và lưới nhỏ (ngang); P11 nội dung chia sẻ ở ô lớn; D12 lớp 読み込み中…. */
+/** Mép trái cột bình luận màn ngang (tính từ mép vùng phát), trừ khoảng hở 8,19 pt: lưới nhỏ không được vượt qua. */
+function landGridRight(dev: 'ios' | 'android') {
+  const g = geometry(dev, 'land')
+  return (g.w * g.s - LAND_INSET[dev] - 10.92 - 267.46 - 8.19) / K
+}
+
 function Composite({ box }: { box: Box }) {
-  const { lang, land } = usePhoneEnv()
+  const { lang, land, dev } = usePhoneEnv()
   const hosts = useSim((x) => x.hosts)
   const feat = useSim((x) => (x.share?.feat ? x.share : null))
   const buffering = useSim((x) => x.buffering)
@@ -154,7 +200,7 @@ function Composite({ box }: { box: Box }) {
       </>
     )
   } else {
-    const tiles = land ? composite(hosts, g288) : place(hosts, g288)
+    const tiles = land ? composite(hosts, g288, landGridRight(dev)) : place(hosts, g288)
     body = tiles.map((x) => <Tile key={x.h.id} {...x} still square={land} />)
   }
   return (
@@ -235,13 +281,13 @@ function OnRow() {
 }
 
 /** D16: đang đọc bình luận cũ, có bình luận mới: nút 新着コメント n件 (bấm về mới nhất). */
-function NewPill({ onResume }: { onResume: () => void }) {
+function NewPill({ onResume, bottom }: { onResume: () => void; bottom: number }) {
   const { lang } = usePhoneEnv()
   const cnt = useSim((x) => (x.cmFreeze == null ? 0 : x.comments.filter((c) => c.id > x.cmFreeze! && !c.sys).length))
   if (!cnt) return null
   // Nút của kit có position: relative nên đặt vị trí ở khối bọc (v2.29 đặt thẳng trên nút nên nút trôi ra ngoài màn, y = -71).
   return (
-    <div className="absolute inset-x-0 z-7 flex justify-center" style={{ bottom: 70 * K }}>
+    <div className="absolute inset-x-0 z-7 flex justify-center" style={{ bottom }}>
       <Button variant="secondary" className="rounded-full" onClick={onResume} data-testid="new-pill">
         {tr(lang, 'newCmts', cnt)}
       </Button>

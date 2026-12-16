@@ -1,5 +1,5 @@
 'use client'
-import { LoaderCircle, Clock, TriangleAlert, Image as ImageIcon, Check, EyeOff, Info, Mic, MicOff, SendHorizontal, Video, VideoOff, Wifi, X } from 'lucide-react'
+import { Ban, Flag, Hand, UserX, LoaderCircle, Clock, TriangleAlert, Image as ImageIcon, Check, EyeOff, Info, Mic, MicOff, SendHorizontal, Video, VideoOff, Wifi, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSim, usePhoneEnv } from '@/lib/sim/context'
 import type { ToastIcon } from '@/lib/sim/types'
@@ -19,6 +19,10 @@ const ICONS: Record<ToastIcon, typeof Check> = {
   image: ImageIcon,
   clock: Clock,
   warn: TriangleAlert,
+  kick: UserX,
+  ban: Ban,
+  flag: Flag,
+  hand: Hand,
 }
 
 /** Toast ở trên cùng, ngay dưới thanh trạng thái (v2.00; nội dung theo docs/01 mục 3c.10). Có thể kèm dòng phụ và nút (元に戻す). */

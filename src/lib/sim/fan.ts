@@ -33,9 +33,10 @@ export function fanActions(s: Sim, lang: Lang) {
         screen: 'fanStage',
         focus: null,
         kb: false,
+        fanReq: false,
       })),
     /** 今回は辞退する, hoặc hết 30 giây. */
-    decline: () => s.set({ overlay: null }),
+    decline: () => s.set({ overlay: null, fanReq: false }),
     /** D14: hộp thoại quyền của hệ điều hành. */
     permAllow: () => s.set({ camDenied: false, cam: true, overlay: 'fanInvite' }),
     permDeny: () => s.set({ camDenied: true, cam: false, overlay: 'fanInvite' }),
@@ -47,6 +48,30 @@ export function fanActions(s: Sim, lang: Lang) {
     /** Rời sân khấu: về màn xem, camera và mic của fan tắt ngay (mic trở về mặc định cho lần sau). */
     leaveOk: () => s.set((x) => ({ overlay: null, hosts: x.hosts.filter((h) => !h.self), screen: 'fanWatch', focus: null, mic: true })),
     tile: (id: string) => s.set((x) => ({ focus: x.focus === id ? null : id })),
+
+    // Đề xuất phase 2: báo cáo bình luận (P6), xin lên sân khấu (P8 đến P10)
+    /** P6: chạm bình luận của người khác mở menu 通報する. */
+    cmenu: (id: number) => {
+      const x = s.get()
+      const c = x.comments.find((y) => y.id === id)
+      if (x.prop !== 'fanReport' || !c || c.sys || c.name === x.fanMe) return
+      s.set({ overlay: 'fmenu', ov: { id } })
+    },
+    /** 通報する: vận hành xem xét; trên màn không có dấu vết nên báo bằng toast. */
+    reportC: () => {
+      s.set({ overlay: null })
+      s.showToast(tr(lang, 'reportedT'), { icon: 'flag' })
+    },
+    /** リクエスト: nút thành リクエスト中… 取り消す; khoảng 4 giây sau nghệ sĩ gửi lời mời (prototype). */
+    request: () => {
+      const on = !s.get().fanReq
+      s.set({ fanReq: on })
+      if (on)
+        s.later(4000, () => {
+          const x = s.get()
+          if (x.fanReq && x.screen === 'fanWatch' && !x.overlay) s.set({ overlay: 'fanInvite', fanInvLeft: 30 })
+        })
+    },
 
     // Chia sẻ buổi live (P22, phase 2)
     share: () => s.get().p2 && s.set({ overlay: 'share' }),

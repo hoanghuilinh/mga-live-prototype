@@ -49,7 +49,7 @@ export const MEDIA: Media[] = [
   { kind: 'photo', c: 'ph-ren' },
 ]
 
-export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image' | 'clock' | 'warn'
+export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image' | 'clock' | 'warn' | 'kick' | 'ban' | 'flag' | 'hand'
 /** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
 /** tk: chuỗi dịch lúc vẽ (toast do nhịp nền tạo ra, nơi chưa biết ngôn ngữ). */
 export type Toast = { id: number; text: string; tk?: { key: string; arg?: string }; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
@@ -131,7 +131,7 @@ export type SimState = {
   /** Fan sẽ từ chối khi được mời (C4). */
   declineNames: string[]
   /** Tab của bảng 参加者 (phase 2): đang lên sóng, người xem. */
-  tab: 'on' | 'view'
+  tab: 'on' | 'req' | 'view'
   /** Chữ tìm người xem trong bảng 参加者 (P17). */
   vq: string
   // Màn fan (Đợt 6)
@@ -155,6 +155,19 @@ export type SimState = {
   linkEnded: boolean
   /** P25: cửa sổ nhỏ đã đóng. */
   pipGone: boolean
+  // Đề xuất phase 2 (Đợt 7)
+  /** Đề xuất đang bật của case (prop của v2.29): slow mode, đuổi, chặn, fan báo cáo, yêu cầu lên sân khấu. */
+  prop: Prop | null
+  /** P1, P2: slow mode, mỗi fan 5 giây một bình luận. */
+  slow: boolean
+  /** P2: lúc fan gửi bình luận gần nhất (đếm 5 giây trên nút gửi). */
+  lastSent: number | null
+  /** P7 đến P10: nghệ sĩ đang nhận yêu cầu lên sân khấu. */
+  requestsOpen: boolean
+  /** P7: yêu cầu đang chờ (m: số phút trước). */
+  requests: { name: string; m: number }[]
+  /** P8, P9: fan đã gửi yêu cầu, đang chờ. */
+  fanReq: boolean
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -223,8 +236,22 @@ export const fresh = (p2: boolean): SimState => ({
   copied: false,
   linkEnded: false,
   pipGone: false,
+  prop: null,
+  slow: false,
+  lastSent: null,
+  requestsOpen: false,
+  requests: [],
+  fanReq: false,
   now: Date.now(),
 })
+
+export type Prop = 'slow' | 'kick' | 'block' | 'fanReport' | 'req'
+/** P7: ba yêu cầu mẫu (REQ của v2.29). */
+export const REQ = [
+  { name: 'ringo', m: 1 },
+  { name: 'mga_fan_07', m: 3 },
+  { name: 'nao', m: 4 },
+]
 
 /** Chia sẻ của chính mình (myShare của v2.29). */
 export const myShare = (x: SimState) => (x.share && !x.share.feat && x.role === 'artist' && x.share.by === x.me ? x.share : null)

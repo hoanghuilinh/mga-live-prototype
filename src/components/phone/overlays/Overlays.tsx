@@ -1,6 +1,6 @@
 'use client'
 // Overlay theo S.overlay (overlayHTML của v2.29). Thêm dần theo từng đợt; tên chưa port thì không vẽ gì.
-import { EyeOff, Film, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Volume2, VolumeOff, X } from 'lucide-react'
+import { Ban, EyeOff, Film, Flag, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Volume2, VolumeOff, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,7 @@ import { SheetItem } from '../parts/SheetItem'
 import { SwitchMark } from '../parts/SwitchMark'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { fmt } from '@/lib/format'
-import { MEDIA, myShare, slotsLeft } from '@/lib/sim/types'
+import { MEDIA, myShare, slotsLeft, type Comment } from '@/lib/sim/types'
 import { Lines } from '../parts/Lines'
 import { AlertBox } from './AlertBox'
 import { Sheet } from './Sheet'
@@ -30,6 +30,8 @@ export function Overlays() {
   const t = (k: Parameters<typeof tr>[1], ...v: (string | number)[]) => tr(lang, k, ...v)
 
   const thumbMine = useSim((x) => x.thumbMine)
+  // Tên người bị đuổi, chặn (P3, P5) cho câu hỏi xác nhận.
+  const modName = useSim((x) => displayName(x.comments.find((c) => c.id === x.ov?.id)?.name ?? 'mika', lang))
 
   /** Sheet chọn nguồn (pick của v2.29): tiêu đề 17, gợi ý 14, nút chính và キャンセル. */
   const pick = (title: string, hint: string, acts: React.ReactNode) => (
@@ -169,6 +171,24 @@ export function Overlays() {
       return <TileMenu a={a} />
     case 'cmenu':
       return <CommentMenu a={a} />
+    case 'fmenu':
+      return <FanMenu />
+    case 'kickQ':
+    case 'blockQ': {
+      const kick = overlay === 'kickQ'
+      return (
+        <AlertBox
+          title={t(kick ? 'kickQ' : 'blockQ', modName)}
+          message={t(kick ? 'kickQS' : 'blockQS')}
+          buttons={[
+            { label: t('cancel'), onClick: a.close, kind: 'outline' },
+            { label: t(kick ? 'kickBtn' : 'blockBtn'), onClick: kick ? a.kickOk : a.blockOk, kind: 'destructive' },
+          ]}
+        />
+      )
+    }
+    case 'kickedFan':
+      return <AlertBox title={t('kickedFanT')} message={t('kickedFanS')} buttons={[{ label: 'OK', onClick: a.toList }]} />
     default:
       return null
   }
@@ -238,6 +258,8 @@ function CommentMenu({ a }: { a: Acts }) {
   const me = useSim((x) => x.me)
   const pinned = useSim((x) => x.pinned)
   const left = useSim(slotsLeft)
+  const prop = useSim((x) => x.prop)
+  const slow = useSim((x) => x.slow)
   if (!c) return null
   const name = displayName(c.name ?? '', lang)
   const own = c.name === me
@@ -245,17 +267,7 @@ function CommentMenu({ a }: { a: Acts }) {
   const isPinned = pinned?.id === c.id
   return (
     <Sheet label={name} onClose={a.close} testId="cmenu">
-      <div className="flex w-full items-start gap-3.5 border-y border-transparent px-4 py-3.5" data-testid="cm-head">
-        <Initial name={name} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-center gap-1 text-base leading-[22px] font-medium">
-            {name}
-            {c.artist ? <Badge variant="outline">ARTIST</Badge> : c.guest ? <Badge>GUEST</Badge> : null}
-          </span>
-          <p className="text-sm leading-5 text-muted-foreground">{commentText(c, lang)}</p>
-        </div>
-      </div>
-      <hr className="border-border" />
+      <CmHead c={c} />
       {own && (
         <SheetItem
           icon={<Pin />}
@@ -277,6 +289,56 @@ function CommentMenu({ a }: { a: Acts }) {
         />
       )}
       {!own && <SheetItem icon={<EyeOff />} title={tr(lang, 'hideC')} onClick={a.hide} testId="cm-hide" />}
+      {/* P3, P5: đuổi khỏi buổi live, chặn (mọi đề xuất trừ slow mode, như v2.29). */}
+      {fan && prop && prop !== 'slow' && (
+        <>
+          <hr className="mx-4 border-border" />
+          <SheetItem icon={<UserX />} title={tr(lang, 'kickC')} desc={tr(lang, 'kickSub')} onClick={a.kickC} destructive testId="cm-kick" />
+          <SheetItem icon={<Ban />} title={tr(lang, 'blockC')} desc={tr(lang, 'blockSub')} onClick={a.blockC} destructive testId="cm-block" />
+        </>
+      )}
+      {/* P1: công tắc slow mode. */}
+      {prop === 'slow' && (
+        <>
+          <hr className="mx-4 border-border" />
+          <SheetItem title={tr(lang, 'slow')} desc={tr(lang, 'slowSub')} checked={slow} onClick={a.slow} end={<SwitchMark on={slow} />} testId="cm-slow" />
+        </>
+      )}
+    </Sheet>
+  )
+}
+
+/** Đầu menu bình luận (cmHead của v2.29): chữ cái đầu, tên, nhãn, nội dung; đường kẻ hết bề ngang. */
+function CmHead({ c }: { c: Comment }) {
+  const { lang } = usePhoneEnv()
+  const name = displayName(c.name ?? '', lang)
+  return (
+    <>
+      <div className="flex w-full items-start gap-3.5 border-y border-transparent px-4 py-3.5" data-testid="cm-head">
+        <Initial name={name} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-center gap-1 text-base leading-[22px] font-medium">
+            {name}
+            {c.artist ? <Badge variant="outline">ARTIST</Badge> : c.guest ? <Badge>GUEST</Badge> : null}
+          </span>
+          <p className="text-sm leading-5 text-muted-foreground">{commentText(c, lang)}</p>
+        </div>
+      </div>
+      <hr className="border-border" />
+    </>
+  )
+}
+
+/** P6: fan chạm bình luận của người khác: chỉ có 通報する. */
+function FanMenu() {
+  const { lang } = usePhoneEnv()
+  const f = fanActions(useSimApi(), lang)
+  const c = useSim((x) => x.comments.find((y) => y.id === x.ov?.id))
+  if (!c) return null
+  return (
+    <Sheet label={displayName(c.name ?? '', lang)} onClose={f.close} testId="fmenu">
+      <CmHead c={c} />
+      <SheetItem icon={<Flag />} title={tr(lang, 'report')} desc={tr(lang, 'reportSub')} onClick={f.reportC} testId="fm-report" />
     </Sheet>
   )
 }

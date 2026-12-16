@@ -7,7 +7,7 @@ import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { kbHeight } from '@/components/device/Keyboard'
 import { tr } from '@/i18n/app'
-import { commentActions } from '@/lib/sim/actions'
+import { commentActions, SLOW_MS } from '@/lib/sim/actions'
 import { usePhoneEnv, useSim, useSimApi } from '@/lib/sim/context'
 import { cn } from '@/lib/utils'
 import { GlassButton } from '../parts/GlassButton'
@@ -22,6 +22,9 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
   const kb = useSim((x) => x.kb)
   const err = useSim((x) => x.cmtErr)
   const pinNext = useSim((x) => x.pinNext)
+  // P2: slow mode, fan vừa gửi thì nút gửi hiện số giây còn lại (đồng hồ của store nhảy mỗi giây).
+  const slowFan = useSim((x) => x.role === 'fan' && x.slow)
+  const cool = useSim((x) => (x.role === 'fan' && x.slow && x.lastSent ? Math.max(0, Math.ceil((SLOW_MS - (x.now - x.lastSent)) / 1000)) : 0))
   const ref = useRef<HTMLInputElement>(null)
   const has = !!draft.trim()
 
@@ -73,7 +76,7 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
       <input
         ref={ref}
         className="h-11 min-w-0 flex-1 rounded-[22px] border border-transparent bg-white/7.5 px-3 py-1 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 aria-invalid:border-destructive"
-        placeholder={tr(lang, pin && pinNext ? 'pinPh' : 'comment')}
+        placeholder={tr(lang, pin && pinNext ? 'pinPh' : slowFan ? 'slowPh' : 'comment')}
         aria-label={tr(lang, 'comment')}
         aria-invalid={!!err || undefined}
         autoComplete="off"
@@ -102,8 +105,16 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
         </GlassButton>
       )}
       {has && (
-        <Button type="submit" size="icon" className="rounded-full motion-safe:animate-[send-in_.16s_ease-out]" aria-label={tr(lang, 'sendL')} data-testid="send">
-          <SendHorizontal />
+        <Button
+          type="submit"
+          size="icon"
+          disabled={cool > 0}
+          className={cn('rounded-full motion-safe:animate-[send-in_.16s_ease-out]', cool > 0 && 'bg-foreground/20 text-base font-bold text-foreground disabled:opacity-100')}
+          aria-label={cool > 0 ? tr(lang, 'slowT', cool) : tr(lang, 'sendL')}
+          data-testid="send"
+          data-cd={cool || undefined}
+        >
+          {cool > 0 ? cool : <SendHorizontal />}
         </Button>
       )}
       {!kb && extra}

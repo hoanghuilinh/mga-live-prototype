@@ -30,6 +30,7 @@ export function LiveScreen() {
   const kbh = kbHeight(land)
   const lift = kb ? `translateY(${-kbh}px)` : undefined
 
+  const reqN = useSim((x) => (x.prop === 'req' && x.requestsOpen ? x.requests.length : 0))
   const media = <MediaButton a={a} />
   const share = p2 && (
     <GlassButton aria-label={t('share')}>
@@ -37,8 +38,14 @@ export function LiveScreen() {
     </GlassButton>
   )
   const parts = p2 && (
-    <GlassButton aria-label={t('participants')} onClick={a.parts} data-testid="parts-btn">
+    <GlassButton aria-label={reqN ? `${t('participants')} ${t('tabReq')} ${reqN}` : t('participants')} onClick={a.parts} data-testid="parts-btn">
       <Users />
+      {/* P7: số yêu cầu lên sân khấu đang chờ. */}
+      {reqN > 0 && (
+        <Badge aria-hidden className="pointer-events-none absolute -top-[4.5px] -right-[4.4px]" data-testid="req-badge">
+          {reqN}
+        </Badge>
+      )}
     </GlassButton>
   )
   const kbScrim = kb && (

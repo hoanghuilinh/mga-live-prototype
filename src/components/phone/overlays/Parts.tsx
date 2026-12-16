@@ -11,7 +11,10 @@ import { FANS } from '@/data/live-sample'
 import { displayName, tr, type AppKey } from '@/i18n/app'
 import { liveActions } from '@/lib/sim/actions'
 import { usePhoneEnv, useSim } from '@/lib/sim/context'
-import { slotsLeft } from '@/lib/sim/types'
+import { slotsLeft, type SimState } from '@/lib/sim/types'
+import { SwitchMark } from '../parts/SwitchMark'
+
+type SimTab = SimState['tab']
 import { cn } from '@/lib/utils'
 import { Sheet } from './Sheet'
 
@@ -57,6 +60,9 @@ export function PartsSheet({ a }: { a: Acts }) {
   const vq = useSim((x) => x.vq)
   const viewers = useSim((x) => x.viewers)
   const left = useSim(slotsLeft)
+  const reqOn = useSim((x) => x.prop === 'req')
+  const requestsOpen = useSim((x) => x.requestsOpen)
+  const requests = useSim((x) => x.requests)
   const full = left <= 0
   const n = hosts.length
 
@@ -81,8 +87,78 @@ export function PartsSheet({ a }: { a: Acts }) {
   )
   const viewerRow = (f: string) => <Row key={f} name={f} title={<span className="truncate">{mark(displayName(f, lang))}</span>} end={inviteBtn(f)} testId="viewer-row" />
 
+  const pendingRows = pending.map((p) => (
+    <Row
+      key={p.name}
+      name={p.name}
+      title={<span className="truncate">{displayName(p.name, lang)}</span>}
+      desc={t('inviting', p.left)}
+      testId="pending-row"
+      end={
+        <Button variant="secondary" size="sm" onClick={() => a.withdraw(p.name)} data-testid="withdraw">
+          {t('withdraw')}
+        </Button>
+      }
+    />
+  ))
+  const fullAlert = full && (
+    <div className="mx-4 mt-2">
+      <Alert role="status" className="w-auto">
+        <Info />
+        <AlertTitle className="text-base leading-[22px]">{t('stageFull12')}</AlertTitle>
+      </Alert>
+    </div>
+  )
+
   let body: ReactNode
-  if (tab === 'on')
+  if (tab === 'req' && reqOn)
+    // P7: công tắc nhận yêu cầu (Item muted), lời mời đang chờ, rồi các yêu cầu: × từ chối, 招待 mời.
+    body = (
+      <>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={requestsOpen}
+          onClick={a.toggleReq}
+          className="mx-4 flex w-[calc(100%-32px)] items-center gap-3.5 rounded-[18px] border border-transparent bg-muted/50 px-4 py-3.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          data-testid="req-toggle"
+        >
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-base leading-[22px] font-medium">{t('acceptReq')}</span>
+            <span className="text-sm leading-5 text-muted-foreground">{t('acceptReqSub')}</span>
+          </span>
+          <SwitchMark on={requestsOpen} />
+        </button>
+        {fullAlert}
+        {pendingRows}
+        {!requestsOpen ? (
+          <p className="p-6 text-center text-sm leading-5 text-muted-foreground">{t('reqOff')}</p>
+        ) : !requests.length && !pending.length ? (
+          <p className="p-6 text-center text-sm leading-5 text-muted-foreground">{t('noReq')}</p>
+        ) : (
+          requests.map((r) => (
+            <Row
+              key={r.name}
+              name={r.name}
+              title={<span className="truncate">{displayName(r.name, lang)}</span>}
+              desc={t('ago', r.m)}
+              testId="req-row"
+              end={
+                <>
+                  <Button variant="outline" size="icon" className="rounded-full" aria-label={lang === 'ja' ? '見送る' : 'Decline'} onClick={() => a.reject(r.name)} data-testid="reject">
+                    <X />
+                  </Button>
+                  <Button size="sm" disabled={full} onClick={() => a.invite(r.name)} data-testid="req-invite">
+                    {t('invite')}
+                  </Button>
+                </>
+              }
+            />
+          ))
+        )}
+      </>
+    )
+  else if (tab === 'on')
     body = hosts.map((h) => (
       <Row
         key={h.id}
@@ -153,31 +229,11 @@ export function PartsSheet({ a }: { a: Acts }) {
           )
         ) : (
           <>
-            {full && (
-              <div className="mx-4 mt-2">
-                <Alert role="status" className="w-auto">
-                  <Info />
-                  <AlertTitle className="text-base leading-[22px]">{t('stageFull12')}</AlertTitle>
-                </Alert>
-              </div>
-            )}
+            {fullAlert}
             {pending.length > 0 && (
               <>
                 <Sec>{t('invitingSec')}</Sec>
-                {pending.map((p) => (
-                  <Row
-                    key={p.name}
-                    name={p.name}
-                    title={<span className="truncate">{displayName(p.name, lang)}</span>}
-                    desc={t('inviting', p.left)}
-                    testId="pending-row"
-                    end={
-                      <Button variant="secondary" size="sm" onClick={() => a.withdraw(p.name)} data-testid="withdraw">
-                        {t('withdraw')}
-                      </Button>
-                    }
-                  />
-                ))}
+                {pendingRows}
               </>
             )}
             <Sec>{t('vSortNew')}</Sec>
@@ -188,7 +244,7 @@ export function PartsSheet({ a }: { a: Acts }) {
     )
   }
 
-  const tabBtn = (v: 'on' | 'view', label: ReactNode) => (
+  const tabBtn = (v: SimTab, label: ReactNode) => (
     <button
       type="button"
       role="tab"
@@ -221,6 +277,7 @@ export function PartsSheet({ a }: { a: Acts }) {
       <div className="mx-4 flex-none">
         <nav role="tablist" aria-label={t('participants')} className="flex w-full rounded-full bg-muted p-1">
           {tabBtn('on', `${t('tabOn')} ${n}`)}
+          {reqOn && tabBtn('req', `${t('tabReq')} ${requestsOpen ? requests.length : 0}`)}
           {tabBtn(
             'view',
             <>
