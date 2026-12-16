@@ -10,7 +10,18 @@ import type { Box } from './geometry'
 
 const ICON = { width: 30.02, height: 30.02 }
 
-export function Tile({ h, box, w288 }: { h: Host; box: Box; w288: number }) {
+type TileProps = {
+  h: Host
+  box?: Box
+  w288: number
+  onTap?: () => void
+  /** Ô nhỏ trong dải của chế độ phóng to (65.5 pt): on là ô đang phóng to. */
+  strip?: { on: boolean }
+  /** Nút ⋯ góc dưới phải (quản lý khách, chỉ ô đang phóng to). */
+  more?: ReactNode
+}
+
+export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
   const { lang } = usePhoneEnv()
   const p2 = useSim((s) => s.p2)
   const selfCam = useSim((s) => s.cam)
@@ -68,20 +79,38 @@ export function Tile({ h, box, w288 }: { h: Host; box: Box; w288: number }) {
   const speaking = talk && micOn
   return (
     <div
-      role="img"
+      role={strip ? 'option' : onTap ? 'button' : 'img'}
+      aria-selected={strip ? strip.on : undefined}
+      tabIndex={onTap ? 0 : undefined}
+      onClick={onTap}
+      onKeyDown={
+        onTap &&
+        ((e) => {
+          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
+            onTap()
+          }
+        })
+      }
       aria-label={label}
-      data-tile={h.id}
+      data-tile={strip ? 's' + h.id : h.id}
+      data-testid={strip ? 'strip-tile' : 'tile'}
       data-kind={kind}
       data-talk={speaking ? '' : undefined}
       className={cn(
-        'absolute overflow-hidden rounded-[8px] bg-black transition-shadow duration-200',
+        'overflow-hidden rounded-[8px] bg-black transition-shadow duration-200',
+        strip ? 'relative size-[65.5px] flex-none snap-start' : 'absolute',
+        onTap && 'cursor-pointer',
+        strip && !strip.on && 'opacity-82',
         bg && 'ph-fill bg-contain! bg-no-repeat',
         kind === 'cover' && 'bg-cover!',
         kind === 'blk' && 'grid place-items-center text-white/55',
         kind === 'nick' && 'grid place-items-center font-bold text-white',
-        speaking && 'shadow-[inset_0_0_0_3.41px_var(--ring)]',
+        speaking && !strip && 'shadow-[inset_0_0_0_3.41px_var(--ring)]',
+        strip?.on && (speaking ? 'shadow-[inset_0_0_0_2.73px_white,inset_0_0_0_5.46px_var(--ring)]' : 'shadow-[inset_0_0_0_2.73px_white]'),
+        strip && !strip.on && speaking && 'shadow-[inset_0_0_0_3.41px_var(--ring)]',
       )}
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h, backgroundImage: bg ? `url(/assets/${bg}.webp)` : undefined }}
+      style={{ ...(box && { left: box.x, top: box.y, width: box.w, height: box.h }), backgroundImage: bg ? `url(/assets/${bg}.webp)` : undefined }}
     >
       {kind === 'cover' && (
         <>
@@ -92,6 +121,7 @@ export function Tile({ h, box, w288 }: { h: Host; box: Box; w288: number }) {
         </>
       )}
       {body}
+      {more}
     </div>
   )
 }

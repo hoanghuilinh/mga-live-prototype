@@ -10,7 +10,7 @@ export type Sim = SimState & {
   later: (ms: number, fn: () => void) => void
   /** Trạng thái mới nhất (dùng trong hẹn giờ, nơi biến của lần vẽ trước đã cũ). */
   get: () => Sim
-  showToast: (text: string, o?: { icon?: Toast['icon']; ms?: number }) => void
+  showToast: (text: string, o?: Omit<Toast, 'id' | 'text'> & { ms?: number }) => void
   /** Bắt đầu các nhịp chạy nền (gọi trong effect của Phone, để store tạo thừa không chạy hẹn giờ). */
   start: () => void
   dispose: () => void
@@ -35,10 +35,10 @@ export function createSim(p2: boolean, def?: CaseSetup) {
       }, ms)
       timers.add(id)
     },
-    showToast: (text, o = {}) => {
-      const t: Toast = { id: ++toastSeq, text, icon: o.icon }
+    showToast: (text, { ms, ...o } = {}) => {
+      const t: Toast = { id: ++toastSeq, text, ...o }
       setState({ toast: t })
-      get().later(o.ms ?? 2800, () => {
+      get().later(ms ?? 2800, () => {
         if (get().toast?.id === t.id) setState({ toast: null })
       })
     },

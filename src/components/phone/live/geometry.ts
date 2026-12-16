@@ -32,3 +32,17 @@ export function place(list: Host[], a: Box, gap = 4): { h: Host; box: Box; w288:
     return out(h, rx + c * (s + gap), oy + r * (s + gap), s, s)
   })
 }
+
+/**
+ * Chế độ phóng to (focusView của v2.29): ô được chọn vuông lớn nhất còn chừa 58 (hệ 288) cho dải ô nhỏ;
+ * dải cao 52, cách ô lớn 8. Màn dọc: dải nằm ngang bên dưới.
+ */
+export function focusPlace(list: Host[], a: Box, id: string) {
+  const f = list.find((h) => h.id === id)
+  if (!f) return null
+  const s = Math.min(a.w, a.h - 58)
+  return {
+    main: { h: f, w288: s, box: { x: (a.x + (a.w - s) / 2) * K, y: a.y * K + VP, w: s * K, h: s * K } },
+    strip: { x: a.x * K, y: (a.y + s + 8) * K + VP, w: a.w * K, h: 52 * K },
+  }
+}

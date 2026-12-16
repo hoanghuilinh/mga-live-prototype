@@ -41,13 +41,16 @@ export async function hit44(page: Page) {
         cy = r.y + r.height / 2
       const top = document.elementFromPoint(cx, cy)
       if (!top || !b.contains(top)) continue // nút bị lớp phủ che: không bấm được, bỏ qua
+      // Dòng bình luận live cao khoảng 30 pt là ngoại lệ có chủ đích (docs/01 3c.1, v2.11).
+      if (b.dataset.hit === 'row') continue
       const name = b.getAttribute('aria-label') || b.textContent || '?'
       // Thanh nắm của sheet được nhỏ hơn về hình (docs/01 3c.1), vùng kéo vẫn 44.
       if (r.height < 43.5 && b.dataset.testid !== 'grab') out.push(`${name} cao ${r.height.toFixed(1)}`)
       const d = 21
       const pts =
         r.width >= 44 && r.height >= 44
-          ? [[r.x + 2, r.y + 2], [r.right - 2, r.bottom - 2], [r.x + 2, r.bottom - 2], [r.right - 2, r.y + 2]]
+          ? // Lùi 6 pt vào trong: góc bo (ô video 8, thẻ ghim 18) không tính là vùng bấm.
+            [[r.x + 6, r.y + 6], [r.right - 6, r.bottom - 6], [r.x + 6, r.bottom - 6], [r.right - 6, r.y + 6]]
           : [[cx - d, cy - d], [cx + d, cy + d], [cx - d, cy + d], [cx + d, cy - d]]
       for (const [x, y] of pts) {
         const h = document.elementFromPoint(x, y)

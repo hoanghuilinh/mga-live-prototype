@@ -179,3 +179,10 @@
 .hatch {
   background: repeating-linear-gradient(135deg, var(--muted) 0 9.552px, var(--border) 9.552px 19.104px);
 }
+
+@keyframes send-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}

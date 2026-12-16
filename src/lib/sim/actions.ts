@@ -1,7 +1,9 @@
 'use client'
 // Hành động của điện thoại (A của v2.29). Mỗi hàm đọc/ghi qua set() và hẹn giờ qua later() của store.
 import { tr } from '@/i18n/app'
+import { addComment, seed, sysMsg } from './live'
 import type { Sim } from './store'
+import { host, type Comment, type SimState } from './types'
 import type { Lang } from '@/lib/url-state'
 
 export function listActions(s: Sim, lang: Lang) {
@@ -27,12 +29,21 @@ export function listActions(s: Sim, lang: Lang) {
 
 /** Lên sóng (goLiveNow của v2.29): thêm mình vào danh sách người phát, sang màn live (Đợt 3). */
 function goLiveNow(s: Sim) {
-  s.set((x) => ({
-    hosts: [...x.hosts.filter((h) => !h.self), { id: 'a_' + x.me.toLowerCase(), name: x.me, mic: x.mic, cam: x.cam, self: true }],
-    mode: x.cover ? 'cover' : 'camera',
-    screen: 'live',
-    overlay: null,
-  }))
+  const now = Date.now()
+  s.set((x) => {
+    const y: SimState = { ...x, comments: x.comments }
+    if (!y.comments.length) seed(y, 4)
+    return {
+      hosts: [...x.hosts.filter((h) => !h.self), { ...host(x.me), mic: x.mic, cam: x.cam, self: true, cover: x.cover }],
+      mode: x.cover ? 'cover' : 'camera',
+      screen: 'live',
+      overlay: null,
+      focus: null,
+      liveStart: now,
+      coverStart: now,
+      comments: y.comments,
+    }
+  })
 }
 
 export function prepActions(s: Sim) {
@@ -69,5 +80,113 @@ export function prepActions(s: Sim) {
     thumbReset: () => s.set({ thumbMine: false, overlay: null }),
     prepToggle: () => s.set((x) => ({ prepMin: !x.prepMin })),
     setPrepMin: (v: boolean) => s.set({ prepMin: v }),
+  }
+}
+
+/** Bình luận đang mở menu (cũng có thể là bình luận đang ghim). */
+const ovComment = (x: SimState): Comment | undefined =>
+  x.comments.find((c) => c.id === x.ov?.id) ?? (x.pinned && x.pinned.id === x.ov?.id ? x.pinned : undefined)
+
+/** Hành động trên màn live của nghệ sĩ (Đợt 3b). */
+export function liveActions(s: Sim, lang: Lang) {
+  const p = prepActions(s)
+  const coverLive = () => s.get().screen === 'live' && s.get().mode === 'cover'
+  return {
+    ...p,
+    /** Video chờ đang phát: camera, mic chỉ đổi khi chuyển sang camera, báo bằng toast. */
+    cam: () => {
+      if (!coverLive()) return p.cam()
+      const v = !s.get().cam
+      s.set({ cam: v })
+      s.showToast(tr(lang, 'applyLaterCam', v ? 1 : 0), { icon: v ? 'cam' : 'camoff', ms: 2600 })
+    },
+    mic: () => {
+      if (!coverLive()) return p.mic()
+      const v = !s.get().mic
+      s.set({ mic: v })
+      s.showToast(tr(lang, 'applyLaterMic', v ? 1 : 0), { icon: v ? 'mic' : 'micoff', ms: 2600 })
+    },
+    end: () => s.set({ overlay: 'endConfirm' }),
+    /** Phase 1 về danh sách; phase 2 sang màn tổng kết (P15). */
+    endOk: () =>
+      s.set((x) =>
+        x.p2
+          ? { overlay: null, peak: Math.max(x.peak, x.viewers), screen: 'summary', endAt: Date.now() }
+          : { overlay: null, peak: Math.max(x.peak, x.viewers), screen: 'list', hosts: x.hosts.filter((h) => !h.self && !h.guest) },
+      ),
+    toCamera: () => s.set({ overlay: 'countdown', cd: 3 }),
+    /** Bấm ô: phóng to ô đó và hiện dải ô nhỏ; bấm lại để thu về. */
+    tile: (id: string) => s.set((x) => ({ focus: x.focus === id ? null : id })),
+    tileMenu: (id: string) => s.set({ overlay: 'tileMenu', ov: { id } }),
+    muteGuest: () => s.set((x) => ({ overlay: null, hosts: x.hosts.map((h) => (h.id === x.ov?.id ? { ...h, mic: false } : h)) })),
+    removeGuest: () =>
+      s.set((x) => ({ overlay: null, hosts: x.hosts.filter((h) => h.id !== x.ov?.id), focus: x.focus === x.ov?.id ? null : x.focus })),
+    cmenu: (id: number) => {
+      if (s.get().role !== 'artist' || s.get().screen !== 'live') return
+      s.set({ overlay: 'cmenu', ov: { id } })
+    },
+    pinBar: () => {
+      if (s.get().role !== 'artist' || !s.get().pinned) return
+      s.set((x) => ({ overlay: 'cmenu', ov: { id: x.pinned!.id } }))
+    },
+    /** Ghim hoặc bỏ ghim bình luận của chính mình (kết quả hiện ngay trên màn, không toast). */
+    pin: () =>
+      s.set((x) => {
+        const c = ovComment(x)
+        if (!c || c.name !== x.me) return { overlay: null }
+        return { overlay: null, pinned: x.pinned?.id === c.id ? null : c }
+      }),
+    /** Mời fan lên sân khấu từ bình luận: toast đã gửi, khoảng 3,2 giây sau fan vào (dòng hệ thống). */
+    inviteC: () => {
+      const c = ovComment(s.get())
+      s.set({ overlay: null })
+      if (!c?.name) return
+      const name = c.name
+      s.showToast(tr(lang, 'inviteSent', name), { icon: 'send' })
+      s.later(3200, () =>
+        s.set((x) => ({
+          hosts: [...x.hosts, host(name, { guest: true })],
+          guestsTotal: x.guestsTotal + 1,
+          comments: sysMsg(x, 'joined', name, 'users'),
+        })),
+      )
+    },
+    /** Ẩn bình luận: toast có nút 元に戻す trong 5 giây (docs/01 3c.10). */
+    hide: () => {
+      const id = s.get().ov?.id as number
+      s.set((x) => ({ hidden: [...x.hidden, id], lastHidden: id, overlay: null }))
+      s.showToast(tr(lang, 'hiddenT'), {
+        sub: tr(lang, 'hiddenSubT'),
+        icon: 'eyeslash',
+        ms: 5000,
+        action: { label: tr(lang, 'undo'), run: () => s.set((x) => ({ hidden: x.hidden.filter((h) => h !== x.lastHidden), lastHidden: null, toast: null })) },
+      })
+    },
+  }
+}
+
+
+const NG = ['バカ', 'ばか', '死ね', 'きもい', 'idiot', 'stupid', 'kill']
+
+/** Ô bình luận và bàn phím mô phỏng (submit, syncSend, pinToggle của v2.29). */
+export function commentActions(s: Sim, lang: Lang) {
+  const submit = () => {
+    const x = s.get()
+    const v = x.draft.trim()
+    if (!v) return
+    // Từ không phù hợp: phase 1 xoá lặng lẽ (chưa có BE kiểm tra); phase 2 báo lỗi ngay trên ô nhập (P19).
+    if (NG.some((w) => v.toLowerCase().includes(w))) return s.set(x.p2 ? { cmtErr: tr(lang, 'ngT') } : { cmtErr: null, draft: '' })
+    const artist = x.role === 'artist'
+    const comments = addComment(x, { name: artist ? x.me : x.fanMe, text: v, artist, guest: x.screen === 'fanStage' })
+    const pin = artist && x.pinNext
+    s.set({ comments, cnt: x.cnt + 1, draft: '', cmtErr: null, ...(pin && { pinned: comments.at(-1)!, pinNext: false }) })
+  }
+  return {
+    submit,
+    setDraft: (v: string) => s.set((x) => ({ draft: v.slice(0, 100), cmtErr: x.cmtErr && null })),
+    key: (k: string) => s.set((x) => ({ draft: (k === 'bs' ? x.draft.slice(0, -1) : x.draft + k).slice(0, 100), cmtErr: null })),
+    openKb: () => s.set((x) => (x.overlay ? {} : { kb: true })),
+    closeKb: () => s.set({ kb: false }),
+    pinToggle: () => s.set((x) => ({ pinNext: !x.pinNext })),
   }
 }

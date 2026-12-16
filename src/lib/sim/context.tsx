@@ -15,3 +15,10 @@ export function useSim<T>(selector: (s: Sim) => T): T {
 }
 
 export const usePhoneEnv = () => useContext(PhoneEnv)
+
+/** Hàm của store (set, get, later, showToast) mà không đăng ký vẽ lại; trạng thái mới nhất đọc qua get(). */
+export function useSimApi(): Sim {
+  const store = useContext(SimContext)
+  if (!store) throw new Error('useSimApi ngoài SimContext')
+  return store.getState()
+}

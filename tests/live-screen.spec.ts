@@ -88,9 +88,9 @@ test('bình luận mới mỗi 2,3 giây; nhãn ô: mic tắt chỉ có icon, GU
 
 test('tắt camera, mic của mình: ô đổi theo', async ({ page }) => {
   const ph = await open(page, 'a8?zoom=real')
-  await ph.getByRole('button', { name: 'カメラ' }).click()
+  await ph.getByRole('button', { name: 'カメラ', exact: true }).click()
   await expect(ph.locator('[data-tile=a_haru]')).toHaveAttribute('data-kind', 'nick')
-  await ph.getByRole('button', { name: 'マイク' }).click()
+  await ph.getByRole('button', { name: 'マイク', exact: true }).click()
   await expect(ph.locator('[data-tile=a_haru]')).toHaveAttribute('aria-label', 'あなた、マイクOFF')
 })
 

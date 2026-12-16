@@ -16,10 +16,27 @@ const shoJoins: CaseSetup = {
     later(3000, () => set((x) => ({ hosts: [...x.hosts, art('Sho')], comments: sysMsg(x as SimState, 'hostJoined', 'Sho', 'cam') })))
   },
 }
+const endConfirm: CaseSetup = {
+  setup: (s) => {
+    live(s, [art('Ren'), art('Kai'), me()], 5)
+    s.overlay = 'endConfirm'
+    s.guestsTotal = 6
+  },
+}
 const solo: CaseSetup = { setup: (s) => live(s, [me()], 3) }
 
 export const liveCases: Record<string, CaseSetup> = {
+  a6: {
+    setup: (s) => {
+      live(s, [art('Ren'), art('Kai'), me({ cover: true })], 5)
+      s.cover = true
+      s.mode = 'cover'
+      s.coverStart = Date.now() - 134000
+    },
+  },
   a7: solo,
+  a12: endConfirm,
+  p15: endConfirm,
   p14: solo,
   a8: {
     setup: (s) => {

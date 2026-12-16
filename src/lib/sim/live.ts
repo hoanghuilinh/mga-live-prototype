@@ -34,15 +34,23 @@ export function liveLoops(get: () => SimState, set: (p: Partial<SimState>) => vo
   const r = rng(7)
   every(1000, () => {
     const s = get()
-    set({ now: Date.now(), viewers: Math.max(0, s.viewers + Math.round(r() * 11 - 3)) })
+    const viewers = Math.max(0, s.viewers + Math.round(r() * 11 - 3))
+    set({ now: Date.now(), viewers, peak: Math.max(s.peak, viewers) })
+    // Đếm ngược 3, 2, 1 rồi chuyển từ video chờ sang camera (A6).
+    if (s.overlay === 'countdown') {
+      if (s.cd <= 1) set({ overlay: null, cd: 3, mode: 'camera', hosts: s.hosts.map((h) => (h.self ? { ...h, cover: false } : h)) })
+      else set({ cd: s.cd - 1 })
+    }
   })
   every(2300, () => {
     const s = get()
     const ok = (s.screen === 'live' && s.mode !== 'cover') || s.screen === 'viewer' || s.screen === 'fanWatch' || s.screen === 'fanStage'
     if (!ok || !s.hosts.some((h) => !h.self || s.screen !== 'viewer') || s.overlay === 'progEnded' || s.net !== 'ok') return
     if (s.overlay && s.screen === 'fanWatch') return
-    if (s.overlay === 'cmenu') return
-    set({ comments: addComment(s, { name: FANS[Math.floor(r() * FANS.length)], k: Math.floor(r() * CMS.ja.length) }) })
+    // Menu bình luận đang mở: vẫn đếm nhưng không đổi danh sách (bản cũ không vẽ lại).
+    const cnt = s.cnt + Math.round(r() * 20 + 5)
+    if (s.overlay === 'cmenu') return set({ cnt })
+    set({ cnt, comments: addComment(s, { name: FANS[Math.floor(r() * FANS.length)], k: Math.floor(r() * CMS.ja.length) }) })
   })
   every(2600, () => {
     const s = get()

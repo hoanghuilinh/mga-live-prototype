@@ -1,13 +1,27 @@
 'use client'
-import { Check, X } from 'lucide-react'
+import { Check, EyeOff, Info, Mic, MicOff, SendHorizontal, Video, VideoOff, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useSim, usePhoneEnv } from '@/lib/sim/context'
+import type { ToastIcon } from '@/lib/sim/types'
 
-/** Toast ở trên cùng, ngay dưới thanh trạng thái (v2.00; nội dung theo docs/01 mục 3c.10). */
+const ICONS: Record<ToastIcon, typeof Check> = {
+  x: X,
+  check: Check,
+  cam: Video,
+  camoff: VideoOff,
+  mic: Mic,
+  micoff: MicOff,
+  eyeslash: EyeOff,
+  send: SendHorizontal,
+  info: Info,
+}
+
+/** Toast ở trên cùng, ngay dưới thanh trạng thái (v2.00; nội dung theo docs/01 mục 3c.10). Có thể kèm dòng phụ và nút (元に戻す). */
 export function ToastHost() {
   const toast = useSim((s) => s.toast)
   const { land } = usePhoneEnv()
   if (!toast) return null
-  const Icon = toast.icon === 'x' ? X : Check
+  const Icon = ICONS[toast.icon ?? 'check']
   return (
     <div className="pointer-events-none absolute inset-x-4 z-45" style={{ top: land ? 14 : 62.75 }}>
       <div
@@ -18,7 +32,15 @@ export function ToastHost() {
         className="flex items-center gap-3 rounded-[18px] border bg-popover p-4 text-popover-foreground shadow-lg motion-safe:animate-[toast-in_240ms_ease-out]"
       >
         <Icon className="size-4 shrink-0" />
-        <p className="flex-1 text-base leading-[22px] font-medium">{toast.text}</p>
+        <div className="flex-1">
+          <p className="text-base leading-[22px] font-medium">{toast.text}</p>
+          {toast.sub && <p className="text-xs leading-[22px] font-medium text-muted-foreground">{toast.sub}</p>}
+        </div>
+        {toast.action && (
+          <Button variant="outline" size="sm" className="pointer-events-auto shrink-0" onClick={toast.action.run} data-testid="toast-action">
+            {toast.action.label}
+          </Button>
+        )}
       </div>
     </div>
   )

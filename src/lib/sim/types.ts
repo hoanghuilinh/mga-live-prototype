@@ -28,14 +28,16 @@ export type Comment = {
   sys?: boolean
   key?: string
   arg?: string
-  icon?: 'exit' | 'cam' | 'info'
+  icon?: 'exit' | 'cam' | 'info' | 'users'
 }
 
 export type Screen = 'list' | 'prep' | 'live' | 'viewer' | 'fanWatch' | 'fanStage' | 'summary'
 export type ListState = null | 'loading' | 'empty' | 'offline'
 export type Net = 'ok' | 'off' | 'weak'
 
-export type Toast = { id: number; text: string; icon?: 'x' | 'check' }
+export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info'
+/** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
+export type Toast = { id: number; text: string; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
 
 export type SimState = {
   role: 'artist' | 'fan'
@@ -43,6 +45,8 @@ export type SimState = {
   p2: boolean
   hosts: Host[]
   me: string
+  /** Tên fan của người dùng khi ở vai fan. */
+  fanMe: string
   listState: ListState
   /** Trạng thái sau khi tải lại xong (D23: vẫn trống). */
   listAfter: ListState
@@ -79,6 +83,24 @@ export type SimState = {
   talk: string | null
   focus: string | null
   guestsTotal: number
+  /** Số liệu màn tổng kết (P15): người xem cao nhất, tổng bình luận. */
+  peak: number
+  cnt: number
+  /** Đếm ngược chuyển từ video chờ sang camera (A6). */
+  cd: number
+  /** Đối tượng của overlay đang mở (bình luận, ô video). */
+  ov: { id: number | string } | null
+  lastHidden: number | null
+  /** Bàn phím mô phỏng đang mở (bấm vào ô bình luận). */
+  kb: boolean
+  /** Chữ đang gõ trong ô bình luận. */
+  draft: string
+  /** Nút ghim cạnh ô nhập đang bật: bình luận gửi tiếp theo được ghim (v2.27). */
+  pinNext: boolean
+  /** Lỗi gửi bình luận (từ không phù hợp, phase 2). */
+  cmtErr: string | null
+  /** Lúc bấm kết thúc phát: thời lượng ở màn tổng kết đứng yên. */
+  endAt: number | null
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -89,6 +111,7 @@ export const fresh = (p2: boolean): SimState => ({
   p2,
   hosts: [],
   me: 'Haru',
+  fanMe: 'ringo',
   listState: null,
   listAfter: null,
   net: 'ok',
@@ -117,6 +140,16 @@ export const fresh = (p2: boolean): SimState => ({
   talk: null,
   focus: null,
   guestsTotal: 0,
+  peak: 3482,
+  cnt: 12904,
+  cd: 3,
+  ov: null,
+  lastHidden: null,
+  endAt: null,
+  kb: false,
+  draft: '',
+  pinNext: false,
+  cmtErr: null,
   now: Date.now(),
 })
 
