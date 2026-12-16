@@ -134,3 +134,55 @@ test('P25 cửa sổ nhỏ: 229 pt, nút đóng và mở rộng 44 pt; mở rộ
   await ph.getByTestId('pip-open').click()
   await expect(ph.getByTestId('screen-fanWatch')).toBeVisible()
 })
+
+// Đợt 8: so 81 trang với v2.29, các chỗ lệch ở chiều ngang và Android.
+test('Ngang: sheet cách mép trên 16 pt, nút cuối sheet luôn thấy (D4, P22)', async ({ page }) => {
+  for (const [id, btn] of [
+    ['d4', 'inv-decline'],
+    ['p22', 'os-share'],
+  ]) {
+    const ph = await open(page, `${id}?or=land&zoom=real`)
+    const sh = await rel(page, '[role=dialog]')
+    expect(sh[1]).toBeCloseTo(16, 0)
+    const b = await rel(page, `[data-testid=${btn}]`)
+    expect(b[1] + b[3]).toBeLessThanOrEqual(393 - 34)
+    await expect(ph.getByTestId(btn)).toBeInViewport()
+    expect(await hit44(page)).toEqual([])
+  }
+})
+
+test('D14 ngang: hộp xin quyền camera ở giữa màn', async ({ page }) => {
+  await open(page, 'd14?or=land&zoom=real')
+  const r = await rel(page, '[data-testid=os-perm]')
+  expect(r[1] + r[3] / 2).toBeCloseTo(393 / 2, 0)
+})
+
+test('P23 ngang: nút quay lại, ảnh chờ OFF AIR ở khung sân khấu, cột phải trống; P20 ngang nền tối', async ({ page }) => {
+  const ph = await open(page, 'p23?or=land&zoom=real')
+  await expect(ph.getByTestId('fan-back')).toBeVisible()
+  near(await rel(page, '[data-testid=wait-hero]'), [51.8, 62.8, 545.8, 307], 'ảnh chờ')
+  await expect(ph.getByTestId('comment-input')).toHaveCount(0)
+  expect(await hit44(page)).toEqual([])
+  const p20 = await open(page, 'p20?or=land&zoom=real')
+  await expect(p20.locator('[data-empty=ended]')).toHaveClass(/dark/)
+  expect((await rel(page, '[data-testid=fan-close]'))[1]).toBeCloseTo(41, 0)
+})
+
+test('D16 ngang: danh sách bình luận vẫn chạy (không có nút 新着コメント ở chiều ngang)', async ({ page }) => {
+  const ph = await open(page, 'd16?or=land&zoom=real')
+  await expect(ph.getByTestId('comment').last()).toContainText('ありがとう')
+  await expect(ph.getByTestId('new-pill')).toHaveCount(0)
+})
+
+test('D17 fan mở bàn phím: lớp tối phía trên bàn phím như màn live', async ({ page }) => {
+  for (const q of ['d17?zoom=real', 'd17?or=land&zoom=real']) {
+    const ph = await open(page, q)
+    await expect(ph.getByTestId('kb-scrim')).toHaveCount(1)
+  }
+})
+
+test('Sheet 参加者 trên Android cao 80% màn như v2.29', async ({ page }) => {
+  await open(page, 'p7?dev=android&zoom=real')
+  const r = await rel(page, '[data-testid=parts]')
+  expect(r[3]).toBeCloseTo(679, 0)
+})

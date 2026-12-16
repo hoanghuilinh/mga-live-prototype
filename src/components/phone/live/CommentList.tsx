@@ -43,13 +43,15 @@ type Props = {
 }
 
 export function CommentList({ style, className, onComment, onPinned, onScrollUp }: Props) {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const comments = useSim((s) => s.comments)
   const hidden = useSim((s) => s.hidden)
   const muted = useSim((s) => s.mutedUsers)
   const pinned = useSim((s) => s.pinned)
-  // D16: đang đọc bình luận cũ thì danh sách đứng yên ở bình luận cuối đã thấy.
-  const freeze = useSim((s) => s.cmFreeze)
+  // D16: đang đọc bình luận cũ thì danh sách đứng yên ở bình luận cuối đã thấy. Chỉ màn dọc (có nút 新着コメント);
+  // màn ngang không có nút đó nên luôn chạy như v2.29.
+  const freezeAt = useSim((s) => s.cmFreeze)
+  const freeze = land ? null : freezeAt
   const av = useSim((s) => s.cmAv)
   const list = comments
     .filter((c) => !hidden.includes(c.id) && !(c.name && muted.includes(c.name)) && (freeze == null || c.id <= freeze))
@@ -61,7 +63,7 @@ export function CommentList({ style, className, onComment, onPinned, onScrollUp 
       style={style}
       data-testid="comments"
       data-frozen={freeze != null || undefined}
-      onWheel={onScrollUp && ((e) => e.deltaY < 0 && onScrollUp())}
+      onWheel={onScrollUp && !land ? (e) => e.deltaY < 0 && onScrollUp() : undefined}
     >
       {pinned && (
         <div

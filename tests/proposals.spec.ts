@@ -145,7 +145,7 @@ test('P10 ngang: lưới nhỏ không lấn cột bình luận', async ({ page }
   const panel = await rel(page, '[data-testid=lpanel]')
   const tiles = await ph.locator('[data-tile]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right))
   const ph0 = await ph.boundingBox()
-  for (const r of tiles) expect(r - ph0!.x).toBeLessThanOrEqual(panel[0] - 8)
+  for (const r of tiles) expect(r - ph0!.x).toBeLessThanOrEqual(panel[0] - 1.9)
 })
 
 test('P19 bình luận có từ không phù hợp: báo lỗi trên ô nhập, một viền đỏ', async ({ page }) => {

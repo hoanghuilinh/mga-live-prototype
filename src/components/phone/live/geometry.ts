@@ -77,18 +77,24 @@ export function composite(list: Host[], a: Box, maxR = Infinity): { h: Host; box
   const f = list.find((h) => h.featured) ?? list[0]
   const rest = list.filter((h) => h !== f)
   const fw = Math.round(a.w * 0.6)
-  const ar = { x: a.x + fw + 3, y: a.y, w: Math.min(a.w - fw - 3, maxR - (a.x + fw + 3)), h: a.h }
   const n = rest.length
   const cols = n <= 2 ? 1 : n <= 6 ? 2 : 3
   const rows = Math.ceil(n / cols)
   const g = 3
-  const s = Math.min((ar.w - g * (cols - 1)) / cols, (ar.h - g * (rows - 1)) / rows)
-  const gw = cols * s + g * (cols - 1)
+  const fit = (w: number) => {
+    const s = Math.min((w - g * (cols - 1)) / cols, (a.h - g * (rows - 1)) / rows)
+    return { w, s, gw: cols * s + g * (cols - 1) }
+  }
+  // Lưới căn giữa vùng bên phải như v2.29; chỉ khi mép phải lưới vượt maxR mới thu vùng lại.
+  const x0 = a.x + fw + 3
+  let ar = fit(a.w - fw - 3)
+  if (x0 + (ar.w + ar.gw) / 2 > maxR) ar = fit(maxR - x0)
+  const { s, gw } = ar
   const gh = rows * s + g * (rows - 1)
   return [
     out(f, a.x, a.y, fw, a.h),
     ...rest.map((h, i) =>
-      out(h, ar.x + (ar.w - gw) / 2 + (i % cols) * (s + g), ar.y + (ar.h - gh) / 2 + Math.floor(i / cols) * (s + g), s, s),
+      out(h, x0 + (ar.w - gw) / 2 + (i % cols) * (s + g), a.y + (a.h - gh) / 2 + Math.floor(i / cols) * (s + g), s, s),
     ),
   ]
 }

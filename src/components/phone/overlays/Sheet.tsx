@@ -1,6 +1,7 @@
 'use client'
 // Sheet đáy sát mép (docs/01 3c.7): bo 2 góc trên, chừa vùng thanh home 34 pt, thanh nắm kéo xuống để đóng hoặc thu gọn.
 import { useRef, type ReactNode } from 'react'
+import { usePhoneEnv } from '@/lib/sim/context'
 import { cn } from '@/lib/utils'
 
 type Props = {
@@ -14,6 +15,8 @@ type Props = {
 }
 
 export function Sheet({ label, children, collapse, onClose, className, testId }: Props) {
+  // Ngang: sheet cách mép trên 16 pt (v2.16), phần thân tự cuộn, nút cuối sheet luôn thấy.
+  const { land } = usePhoneEnv()
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ y: number; dy: number; z: number } | null>(null)
 
@@ -68,7 +71,9 @@ export function Sheet({ label, children, collapse, onClose, className, testId }:
         aria-label={label}
         data-testid={testId}
         className={cn(
-          'absolute inset-x-0 bottom-0 flex max-h-full flex-col rounded-t-[26px] bg-background pt-4 pb-[34px] text-foreground',
+          'absolute inset-x-0 bottom-0 flex flex-col',
+          land ? 'max-h-[calc(100%-16px)]' : 'max-h-full',
+          ' rounded-t-[26px] bg-background pt-4 pb-[34px] text-foreground',
           collapse ? 'z-10' : 'z-31 motion-safe:animate-[sheet-in_.32s_cubic-bezier(.2,.8,.2,1)]',
           className,
         )}

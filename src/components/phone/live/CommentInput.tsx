@@ -76,7 +76,7 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
       <input
         ref={ref}
         className="h-11 min-w-0 flex-1 rounded-[22px] border border-transparent bg-white/7.5 px-3 py-1 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-white/40 aria-invalid:border-destructive"
-        placeholder={tr(lang, pin && pinNext ? 'pinPh' : slowFan ? 'slowPh' : 'comment')}
+        placeholder={tr(lang, pin && pinNext ? 'pinPh' : slowFan && !land ? 'slowPh' : 'comment')}
         aria-label={tr(lang, 'comment')}
         aria-invalid={!!err || undefined}
         autoComplete="off"

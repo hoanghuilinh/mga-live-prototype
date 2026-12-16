@@ -14,7 +14,7 @@ Nguyên tắc: làm từng đợt nhỏ, mỗi đợt có link preview trên Ver
 | 5 | Xong 16/12/2026. 5b: mời fan C2 đến C5, P16, P17 (sheet 参加者, tab, tìm, lời mời chờ, từ chối, không trả lời, sân khấu đầy). 5a: chia sẻ ảnh, video A17 đến A20, E7 (thư viện, xem trước, công tắc tiếng video, ô 共有中, viên ■ 00:19 và menu 変更 / 共有を停止, mic khoá). D21, P11 (fan xem khi nghệ sĩ chia sẻ) làm cùng màn fan ở Đợt 6 |
 | 6 | Xong 16/12/2026. 6a: màn xem của fan D2, D7, D8, D11, D12, D16, D17, D21, P11, P20, P23, P24, P26 (hình ghép tĩnh dọc và ngang, đang vào phòng, video dừng để tải, nút 新着コメント, nội dung chia sẻ, màn chờ, link đã kết thúc, thả tim, avatar bình luận). 6b: lên sân khấu D4, D5, D6, D13, D14 (lời mời đếm 30 giây, quyền camera iOS và Android, 退出 có hỏi, bị tắt mic, bị mời rời). 6c: chia sẻ buổi live P22 (thẻ link, sao chép, menu chia sẻ của máy) và cửa sổ nhỏ P25 |
 | 7 | Xong 16/12/2026. 7a: đề xuất phase 2 P1 đến P10, P19 (slow mode, đuổi, chặn, fan báo cáo, fan xin lên sân khấu và tab リクエスト, đóng nhận yêu cầu, sân khấu đầy, từ không phù hợp). 7b: tài liệu F1 đến F4 (F2 đọc `src/data/changelog.ts`, F4 dùng `/embed/[id]`) |
-| 8 | Chưa làm: so toàn bộ 81 trang, gắn tag v3.00 |
+| 8 | Xong 16/12/2026: so 77 case (208 ảnh) và 4 trang tài liệu với v2.29, sửa 7 chỗ lệch ở chiều ngang và Android, gắn tag v3.00 |
 
 ## Đợt 0: Khung repo (1 phiên)
 
@@ -65,6 +65,7 @@ Nguyên tắc: làm từng đợt nhỏ, mỗi đợt có link preview trên Ver
 - So toàn bộ 81 trang với bản cũ (ảnh chụp từng case, 日本語 và English, iPhone và Android, dọc và ngang).
 - Gắn tag `v3.00`, gửi link production cho team và khách.
 - Từ đây mọi feedback mới làm trên repo (v3.01, v3.02...).
+- Xong 16/12/2026.
 
 ## Khi Linh gửi feedback trong lúc chuyển
 

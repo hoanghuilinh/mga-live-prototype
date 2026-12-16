@@ -262,7 +262,7 @@ export function PartsSheet({ a }: { a: Acts }) {
   )
 
   return (
-    <Sheet label={t('participants')} onClose={a.close} testId="parts" className={land ? 'h-[calc(100%-16px)]' : 'h-[662px]'}>
+    <Sheet label={t('participants')} onClose={a.close} testId="parts" className={land ? 'h-[calc(100%-16px)]' : 'h-[calc((100%-24.5px)*0.8)]'}>
       <header className="flex flex-none flex-col items-center gap-1.5 px-4 py-4 text-center">
         <h2 className="text-[17px] leading-[22px] font-semibold">{t('participants')}</h2>
         <span className="text-sm leading-5 text-muted-foreground" data-testid="parts-count">

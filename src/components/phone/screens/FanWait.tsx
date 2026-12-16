@@ -70,14 +70,16 @@ function Upcoming({ t }: { t: (k: AppKey) => string }) {
 
 /** Chưa có người phát (P23) hoặc mở link của buổi đã kết thúc (P20): vùng video tối phía trên, thông tin chương trình bên dưới. */
 export function FanEmpty() {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const t = (k: AppKey) => tr(lang, k)
   const a = fanActions(useSimApi(), lang)
   const p2 = useSim((x) => x.p2)
   const ended = useSim((x) => x.linkEnded)
-  const box = { x: 0, y: 24 * K + VP, w: 393, h: 162 * K }
+  // Ngang (chỉ P20, scrLinkEnded của v2.29): cùng bố cục dọc, không có dải trạng thái nên không cộng VP, nền tối cả màn.
+  const vp = land ? 0 : VP
+  const box = { x: 0, y: 24 * K + vp, w: 393, h: 162 * K }
   return (
-    <div className="absolute inset-0 bg-background text-foreground" data-testid="screen-fanWatch" data-empty={ended ? 'ended' : 'wait'}>
+    <div className={cn('absolute inset-0 bg-background text-foreground', land && 'dark')} data-testid="screen-fanWatch" data-empty={ended ? 'ended' : 'wait'}>
       <div aria-hidden className="dark absolute inset-x-0 top-0 bg-background" style={{ height: box.y + box.h }} />
       {ended ? (
         <>
@@ -89,7 +91,7 @@ export function FanEmpty() {
       ) : (
         <WaitHero full={false} box={box} square />
       )}
-      <div className="dark absolute right-4 z-6 flex gap-[8.19px]" style={{ top: 65.5 }}>
+      <div className="dark absolute right-4 z-6 flex gap-[8.19px]" style={{ top: 65.5 - VP + vp }}>
         {p2 && !ended && (
           <GlassButton aria-label={t('share')} onClick={a.share} data-testid="share-btn">
             <ShareIcon />
@@ -100,7 +102,7 @@ export function FanEmpty() {
         </GlassButton>
       </div>
       {/* Lề 16 pt như mọi màn (v2.29 viết 14 ở hệ 288 nên lệch 19,1 pt). */}
-      <div className="absolute inset-x-4" style={{ top: 200 * K + VP }}>
+      <div className="absolute inset-x-4" style={{ top: 200 * K + vp }}>
         {ended ? (
           <>
             <h2 className="text-xl leading-7 font-medium">{t('linkEnded')}</h2>

@@ -16,6 +16,7 @@ import { CommentList } from '../live/CommentList'
 import { composite, K, LAND_INSET, place, VP, type Box } from '../live/geometry'
 import { geometry } from '@/components/device/geometry'
 import { Tile } from '../live/Tile'
+import { WaitHero } from '../live/WaitHero'
 import { GlassButton } from '../parts/GlassButton'
 import { BackIcon, ShareIcon } from '../parts/icons'
 import { LiveBadge, Viewers } from './LiveScreen'
@@ -44,11 +45,38 @@ export function FanWatchScreen() {
   const [hearts, setHearts] = useState<{ id: number; dx: number }[]>([])
   const report = useSim((x) => x.prop === 'fanReport')
   const req = useSim((x) => x.prop === 'req' && x.requestsOpen)
+  const ended = useSim((x) => x.linkEnded)
 
+  // Ngang và chưa ai phát (P23): khung ngang như v2.29 (landShell với composite rỗng): nút quay lại, ảnh chờ OFF AIR, cột phải trống.
+  if (!n && land && !ended)
+    return (
+      <div className="dark absolute inset-0 bg-background text-foreground" data-testid="screen-fanWatch" data-empty="wait">
+        <div
+          aria-hidden
+          className="absolute top-[10.92px] right-[10.92px] bottom-[10.92px] z-4 w-[267.46px] rounded-[14px] bg-white/6 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]"
+          data-testid="lpanel"
+        />
+        <div className="absolute top-[10.92px] left-[10.92px] z-6 flex h-[43.67px] items-center" data-testid="ltop">
+          <GlassButton aria-label={t('closeL')} onClick={a.toList} data-testid="fan-back">
+            <BackIcon />
+          </GlassButton>
+        </div>
+        <WaitHero full={false} box={pt(BOX_LAND, true)} square />
+      </div>
+    )
   if (!n) return <FanEmpty />
   if (joining && !land) return <FanJoining />
 
   const lift = kb ? `translateY(${-kbHeight(land)}px)` : undefined
+  // Bàn phím mở: lớp tối phía trên bàn phím để bình luận đọc được trên video (như màn live, v2.29 D17).
+  const kbScrim = kb && (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 z-9 bg-linear-to-b from-transparent via-black/88 via-38% to-black/94"
+      style={{ bottom: kbHeight(land), height: land ? 272.92 : 354.79 }}
+      data-testid="kb-scrim"
+    />
+  )
   const heart = react && (
     <GlassButton
       aria-label={t('likeL')}
@@ -116,6 +144,7 @@ export function FanWatchScreen() {
             <ReqButton />
           </div>
         )}
+        {kbScrim}
         <CommentInput extra={extra} />
         {flying}
       </div>
@@ -140,6 +169,7 @@ export function FanWatchScreen() {
         </div>
       )}
       <NewPill onResume={a.cmResume} bottom={(req ? 118 : 70) * K} />
+      {kbScrim}
       <CommentInput extra={extra} />
       {flying}
     </div>
@@ -171,12 +201,13 @@ function ReqButton() {
   )
 }
 
-/** Hình ghép: lưới tĩnh (dọc) hoặc người nổi bật và lưới nhỏ (ngang); P11 nội dung chia sẻ ở ô lớn; D12 lớp 読み込み中…. */
-/** Mép trái cột bình luận màn ngang (tính từ mép vùng phát), trừ khoảng hở 8,19 pt: lưới nhỏ không được vượt qua. */
+/** Mép trái cột bình luận màn ngang (tính từ mép vùng phát), chừa 2 pt: lưới nhỏ không được vượt qua. */
 function landGridRight(dev: 'ios' | 'android') {
   const g = geometry(dev, 'land')
-  return (g.w * g.s - LAND_INSET[dev] - 10.92 - 267.46 - 8.19) / K
+  return (g.w * g.s - LAND_INSET[dev] - 10.92 - 267.46 - 2) / K
 }
+
+/** Hình ghép: lưới tĩnh (dọc) hoặc người nổi bật và lưới nhỏ (ngang); P11 nội dung chia sẻ ở ô lớn; D12 lớp 読み込み中…. */
 
 function Composite({ box }: { box: Box }) {
   const { lang, land, dev } = usePhoneEnv()

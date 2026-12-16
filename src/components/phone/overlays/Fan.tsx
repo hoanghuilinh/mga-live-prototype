@@ -65,7 +65,7 @@ export function FanInvite() {
   const title = t('invitedBy', 'Haru')
   return (
     <Sheet label={title} testId="fan-invite">
-      <section className="flex flex-col px-4">
+      <section className="flex min-h-0 flex-col overflow-y-auto px-4 [scrollbar-width:none] *:flex-none">
         <div className="text-center">
           <div className="pointer-events-none relative mx-auto size-[81.9px]">
             {p2 ? (
@@ -149,7 +149,7 @@ export function FanInvite() {
           </Alert>
         )}
       </section>
-      <footer className="flex flex-col gap-2 px-4 py-4">
+      <footer className="flex flex-none flex-col gap-2 px-4 py-4">
         <Button size="lg" className="w-full" onClick={a.accept} data-testid="inv-accept">
           {t('agreeJoin')}
         </Button>
@@ -163,7 +163,7 @@ export function FanInvite() {
 
 /** D14: hộp thoại quyền camera của hệ điều hành (vẽ minh hoạ): iOS 2 nút một hàng, Android 2 nút xếp dọc. */
 export function OsPerm() {
-  const { lang, dev } = usePhoneEnv()
+  const { lang, dev, land } = usePhoneEnv()
   const t = useT()
   const a = fanActions(useSimApi(), lang)
   const and = dev === 'android'
@@ -175,7 +175,9 @@ export function OsPerm() {
         aria-modal
         aria-labelledby="os-perm-t"
         className={cn(
-          'absolute top-[calc(50%+12.25px)] left-1/2 z-45 -translate-1/2 overflow-hidden text-center text-popover-foreground',
+          'absolute left-1/2 z-45 -translate-1/2',
+          land ? 'top-1/2' : 'top-[calc(50%+12.25px)]',
+          'overflow-hidden text-center text-popover-foreground',
           and ? 'w-[322px] rounded-[22px] bg-popover pt-[24.56px] pb-[10.92px]' : 'w-[283.8px] rounded-[14px] bg-popover/97 backdrop-blur-[27.3px]',
         )}
         data-testid="os-perm"
@@ -224,8 +226,8 @@ export function ShareSheet() {
   return (
     <Sheet label={t('shareTitle')} onClose={a.close} testId="share-sheet">
       <SheetHead title={t('shareTitle')} onClose={a.close} />
-      <section className="flex flex-col px-4">
-        <div className="overflow-hidden rounded-[26px] pb-4 ring-1 ring-foreground/10" role="group" aria-label={t('previewLbl')} data-testid="og-card">
+      <section className="flex min-h-0 flex-col overflow-y-auto px-4 [scrollbar-width:none]">
+        <div className="flex-none overflow-hidden rounded-[26px] pb-4 ring-1 ring-foreground/10" role="group" aria-label={t('previewLbl')} data-testid="og-card">
           <div className="ph-fill relative h-[171.9px] bg-[url(/assets/ph-thumb1.webp)]">
             <Badge variant="destructive" className="absolute top-[10.92px] left-[10.92px]">
               <i aria-hidden className="block size-[8.19px] rounded-full bg-current" />
@@ -242,12 +244,12 @@ export function ShareSheet() {
             <p className="text-sm leading-5 text-muted-foreground">{t('ogLive')}</p>
           </header>
         </div>
-        <div className="mt-[13.65px] grid gap-0.5 rounded-[18px] border px-4 py-3" data-testid="share-text">
+        <div className="mt-[13.65px] grid flex-none gap-0.5 rounded-[18px] border px-4 py-3" data-testid="share-text">
           <p className="text-base leading-[22px] font-medium">{t('shareText')}</p>
           <p className="text-sm leading-5 text-primary">ringojam.app/live/20261110-mga</p>
         </div>
       </section>
-      <footer className="flex flex-col gap-2 px-4 py-4">
+      <footer className="flex flex-none flex-col gap-2 px-4 py-4">
         <Button className="w-full" onClick={a.copyLink} data-testid="copy-link">
           {copied ? <Check data-icon="inline-start" /> : <Link data-icon="inline-start" />}
           <span aria-live="polite">{t(copied ? 'copiedShort' : 'copyLink')}</span>
