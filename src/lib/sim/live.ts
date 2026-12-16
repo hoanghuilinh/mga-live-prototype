@@ -30,7 +30,12 @@ export function rng(seedNum = 1) {
 }
 
 /** Các nhịp của phiên live: người xem và đồng hồ mỗi giây, bình luận mới mỗi 2,3 giây, người đang nói mỗi 2,6 giây. */
-export function liveLoops(get: () => SimState, set: (p: Partial<SimState>) => void, every: (ms: number, fn: () => void) => void) {
+export function liveLoops(
+  get: () => SimState,
+  set: (p: Partial<SimState>) => void,
+  every: (ms: number, fn: () => void) => void,
+  onNoAnswer?: (name: string) => void,
+) {
   const r = rng(7)
   every(1000, () => {
     const s = get()
@@ -40,6 +45,12 @@ export function liveLoops(get: () => SimState, set: (p: Partial<SimState>) => vo
     if (s.overlay === 'countdown') {
       if (s.cd <= 1) set({ overlay: null, cd: 3, mode: 'camera', hosts: s.hosts.map((h) => (h.self ? { ...h, cover: false } : h)) })
       else set({ cd: s.cd - 1 })
+    }
+    // Lời mời đang chờ: đếm 30 giây, hết giờ thì huỷ và báo (C4).
+    if (s.pending.length) {
+      const gone = s.pending.filter((p) => p.left <= 1)
+      set({ pending: s.pending.filter((p) => p.left > 1).map((p) => ({ ...p, left: p.left - 1 })) })
+      gone.forEach((p) => onNoAnswer?.(p.name))
     }
     // Rớt mạng tạm (E1): đếm 10 giây trên toast; hết giờ thì báo ERR-008.
     if (s.net === 'temp' && !s.overlay) set(s.netLeft <= 1 ? { netLeft: 0, overlay: 'err008' } : { netLeft: s.netLeft - 1 })

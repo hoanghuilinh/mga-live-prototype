@@ -1,9 +1,9 @@
 'use client'
-import { LoaderCircle, Image as ImageIcon, Check, EyeOff, Info, Mic, MicOff, SendHorizontal, Video, VideoOff, Wifi, X } from 'lucide-react'
+import { LoaderCircle, Clock, TriangleAlert, Image as ImageIcon, Check, EyeOff, Info, Mic, MicOff, SendHorizontal, Video, VideoOff, Wifi, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useSim, usePhoneEnv } from '@/lib/sim/context'
 import type { ToastIcon } from '@/lib/sim/types'
-import { tr } from '@/i18n/app'
+import { tr, type AppKey } from '@/i18n/app'
 
 const ICONS: Record<ToastIcon, typeof Check> = {
   x: X,
@@ -17,6 +17,8 @@ const ICONS: Record<ToastIcon, typeof Check> = {
   info: Info,
   wifi: Wifi,
   image: ImageIcon,
+  clock: Clock,
+  warn: TriangleAlert,
 }
 
 /** Toast ở trên cùng, ngay dưới thanh trạng thái (v2.00; nội dung theo docs/01 mục 3c.10). Có thể kèm dòng phụ và nút (元に戻す). */
@@ -55,7 +57,7 @@ export function ToastHost() {
       >
         <Icon className="size-4 shrink-0" />
         <div className="flex-1">
-          <p className="text-base leading-[22px] font-medium">{toast.text}</p>
+          <p className="text-base leading-[22px] font-medium">{toast.tk ? tr(lang, toast.tk.key as AppKey, toast.tk.arg ?? '') : toast.text}</p>
           {toast.sub && <p className="text-xs leading-[22px] font-medium text-muted-foreground">{toast.sub}</p>}
         </div>
         {toast.action && (

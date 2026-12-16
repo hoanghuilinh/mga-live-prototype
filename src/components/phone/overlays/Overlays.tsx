@@ -13,10 +13,11 @@ import { SheetItem } from '../parts/SheetItem'
 import { SwitchMark } from '../parts/SwitchMark'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { fmt } from '@/lib/format'
-import { MEDIA, myShare } from '@/lib/sim/types'
+import { MEDIA, myShare, slotsLeft } from '@/lib/sim/types'
 import { Lines } from '../parts/Lines'
 import { AlertBox } from './AlertBox'
 import { Sheet } from './Sheet'
+import { PartsSheet } from './Parts'
 
 export function Overlays() {
   const { lang } = usePhoneEnv()
@@ -124,6 +125,8 @@ export function Overlays() {
           ]}
         />
       )
+    case 'parts':
+      return <PartsSheet a={a} />
     case 'mediaPick':
       return <MediaPick a={a} />
     case 'mediaPrev':
@@ -207,6 +210,7 @@ function CommentMenu({ a }: { a: Acts }) {
   const c = useSim((x) => x.comments.find((y) => y.id === x.ov?.id) ?? (x.pinned && x.pinned.id === x.ov?.id ? x.pinned : undefined))
   const me = useSim((x) => x.me)
   const pinned = useSim((x) => x.pinned)
+  const left = useSim(slotsLeft)
   if (!c) return null
   const name = displayName(c.name ?? '', lang)
   const own = c.name === me
@@ -234,7 +238,17 @@ function CommentMenu({ a }: { a: Acts }) {
           testId="cm-pin"
         />
       )}
-      {fan && <SheetItem icon={<Hand />} title={tr(lang, 'inviteStage')} onClick={a.inviteC} testId="cm-invite" />}
+      {fan && (
+        // Hết chỗ (tính cả lời mời đang chờ) thì mục mời mờ và ghi lý do; còn 1 đến 2 chỗ thì ghi số chỗ.
+        <SheetItem
+          icon={<Hand />}
+          title={tr(lang, 'inviteStage')}
+          desc={left <= 0 ? tr(lang, 'stageFullShort') : left <= 2 ? tr(lang, 'spotsLeft', left) : undefined}
+          disabled={left <= 0}
+          onClick={a.inviteC}
+          testId="cm-invite"
+        />
+      )}
       {!own && <SheetItem icon={<EyeOff />} title={tr(lang, 'hideC')} onClick={a.hide} testId="cm-hide" />}
     </Sheet>
   )
@@ -354,7 +368,7 @@ function ShareMenu({ a }: { a: Acts }) {
   const title = t(v ? 'sharingVideo' : 'sharingPhoto')
   return (
     <Sheet label={title} onClose={a.close} testId="share-menu">
-      <div className="flex w-full items-center gap-3.5 border border-transparent px-4 py-3.5">
+      <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
         <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black" style={{ backgroundImage: `url(/assets/${sh.c}.webp)` }} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-base leading-[22px] font-medium">{title}</span>

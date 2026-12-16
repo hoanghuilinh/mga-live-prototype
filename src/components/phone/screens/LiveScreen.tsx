@@ -37,7 +37,7 @@ export function LiveScreen() {
     </GlassButton>
   )
   const parts = p2 && (
-    <GlassButton aria-label={t('participants')}>
+    <GlassButton aria-label={t('participants')} onClick={a.parts} data-testid="parts-btn">
       <Users />
     </GlassButton>
   )
@@ -63,7 +63,7 @@ export function LiveScreen() {
           <EndButton onClick={a.end} />
           <LiveBadge />
           <Viewers />
-          <StageChip />
+          <StageChip onOpen={a.parts} />
         </div>
         <div className="absolute top-[10.92px] right-[292.02px] z-6 flex h-[43.67px] items-center gap-[8.19px]" data-testid="ltopr">
           <CtrlButtons a={a} />
@@ -115,7 +115,7 @@ export function LiveScreen() {
           <CoverChip />
         ) : (
           <>
-            <StageChip />
+            <StageChip onOpen={a.parts} />
             <Viewers />
           </>
         )}
@@ -328,9 +328,28 @@ function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
   )
 }
 
-function StageChip() {
+function StageChip({ onOpen }: { onOpen?: () => void }) {
   const { lang } = usePhoneEnv()
   const n = useSim((x) => x.hosts.length)
+  const p2 = useSim((x) => x.p2)
+  // Phase 2: chip mở bảng 参加者 (v2.29); hình 20 pt, vùng bấm 44 pt vô hình dịch xuống 5 pt để không lấn nút phía trên.
+  if (p2 && onOpen)
+    return (
+      <button
+        type="button"
+        className="relative h-5 shrink-0 rounded-full"
+        aria-label={`${tr(lang, 'participants')} ${n}/12`}
+        onClick={onOpen}
+        data-testid="stage-chip"
+        data-hit="chip"
+      >
+        <span aria-hidden className="absolute inset-x-0 -top-[7px] h-11" />
+        <Badge variant="secondary">
+          <Users data-icon="inline-start" />
+          {n}/12
+        </Badge>
+      </button>
+    )
   return (
     <Badge variant="secondary" className="shrink-0" aria-label={`${tr(lang, 'stage')} ${n}/12`} data-testid="stage-chip">
       <Users data-icon="inline-start" />

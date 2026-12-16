@@ -46,13 +46,21 @@ export async function hit44(page: Page) {
       // Ô video lớn: chỉ cần tâm bấm được (màn ngang 1 người, phần viền đen của ô nằm dưới cột bình luận như v2.29).
       if (b.dataset.hit === 'area') continue
       const name = b.getAttribute('aria-label') || b.textContent || '?'
+      // Chip bấm được (v2.29): hình 20 pt, vùng bấm 44 pt vô hình dịch xuống 5 pt; đo 2 đầu trên dưới của vùng đó.
+      if (b.dataset.hit === 'chip') {
+        for (const y of [cy + 5 - 20, cy + 5 + 20]) {
+          const h = document.elementFromPoint(cx, y)
+          if (!h || !b.contains(h)) out.push(`${name} chip hụt y${Math.round(y - r.y)} trúng ${h?.closest('button')?.textContent || h?.tagName}`)
+        }
+        continue
+      }
       // Thanh nắm của sheet được nhỏ hơn về hình (docs/01 3c.1), vùng kéo vẫn 44.
       if (r.height < 43.5 && b.dataset.testid !== 'grab') out.push(`${name} cao ${r.height.toFixed(1)}`)
       const d = 21
       const pts =
         r.width >= 44 && r.height >= 44
-          ? // Lùi 6 pt vào trong: góc bo (ô video 8, thẻ ghim 18) không tính là vùng bấm.
-            [[r.x + 6, r.y + 6], [r.right - 6, r.bottom - 6], [r.x + 6, r.bottom - 6], [r.right - 6, r.y + 6]]
+          ? // Lùi 7 pt vào trong: góc bo (ô video 8, thẻ ghim 18, nút và tab tròn hẳn 22) không tính là vùng bấm.
+            [[r.x + 7, r.y + 7], [r.right - 7, r.bottom - 7], [r.x + 7, r.bottom - 7], [r.right - 7, r.y + 7]]
           : [[cx - d, cy - d], [cx + d, cy + d], [cx - d, cy + d], [cx + d, cy - d]]
       for (const [x, y] of pts) {
         const h = document.elementFromPoint(x, y)

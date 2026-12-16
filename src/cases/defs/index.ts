@@ -6,5 +6,6 @@ import { liveCases } from './live'
 import { viewerCases } from './viewer'
 import { errorCases } from './errors'
 import { shareCases } from './share'
+import { inviteCases } from './invite'
 
-export const PORTED: Record<string, CaseSetup> = { ...listCases, ...prepCases, ...liveCases, ...viewerCases, ...errorCases, ...shareCases }
+export const PORTED: Record<string, CaseSetup> = { ...listCases, ...prepCases, ...liveCases, ...viewerCases, ...errorCases, ...shareCases, ...inviteCases }

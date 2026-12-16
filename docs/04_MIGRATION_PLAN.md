@@ -11,7 +11,7 @@ Nguyên tắc: làm từng đợt nhỏ, mỗi đợt có link preview trên Ver
 | 2 | Xong 16/12/2026: màn danh sách (A1, D1, D22, D23, E8, P12) và màn chuẩn bị (A2 đến A5, E3, E5, P21). Bấm 入場する và lên sóng thành công mở màn tạm (màn live, màn xem: Đợt 3, 5, 6) |
 | 3 | Xong 16/12/2026: 3a màn live dọc (A7 đến A11, A13 đến A16, P13, P14: lưới, thanh trên, bình luận, ô nhập) xong 16/12/2026; 3b kết thúc phát (A12, P15 và màn tổng kết), video chờ và đếm ngược (A6), phóng to ô và quản lý khách, menu bình luận (ghim, ẩn có hoàn tác, mời), bàn phím mô phỏng và gửi bình luận; 3c chiều ngang (sân khấu trái, cột bình luận phải, bàn phím ngang, phóng to ô có dải dọc; màn tổng kết tự về dọc như v2.29) |
 | 4 | Xong 16/12/2026 (đổi thứ tự, Linh duyệt): màn xem của nghệ sĩ B1, B2, B3, P18 (vào xem, 配信に参加 sang màn chuẩn bị, ảnh chờ khi chưa ai phát, sân khấu đầy có khung lý do và nút báo khi có chỗ), lỗi app cũ E4 (ERR-004, ストアを開く) và lỗi mạng trong buổi live E1 (toast 再接続しています đếm 10 giây, lưới xám, ERR-008, 再接続), E2 (ERR-007 về danh sách), E6 (nhãn 回線不安定, thông báo hạ chất lượng); dọc và ngang. Phần chia sẻ ảnh, video (Đợt 4 cũ) chuyển sang Đợt 5 |
-| 5 | 5a xong 16/12/2026: chia sẻ ảnh, video A17 đến A20, E7 (thư viện, xem trước, công tắc tiếng video, ô 共有中, viên ■ 00:19 và menu 変更 / 共有を停止, mic khoá). D21, P11 (fan xem khi nghệ sĩ chia sẻ) làm cùng màn fan ở Đợt 6 |
+| 5 | Xong 16/12/2026. 5b: mời fan C2 đến C5, P16, P17 (sheet 参加者, tab, tìm, lời mời chờ, từ chối, không trả lời, sân khấu đầy). 5a: chia sẻ ảnh, video A17 đến A20, E7 (thư viện, xem trước, công tắc tiếng video, ô 共有中, viên ■ 00:19 và menu 変更 / 共有を停止, mic khoá). D21, P11 (fan xem khi nghệ sĩ chia sẻ) làm cùng màn fan ở Đợt 6 |
 | 6 đến 8 | Chưa làm |
 
 ## Đợt 0: Khung repo (1 phiên)

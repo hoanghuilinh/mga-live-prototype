@@ -18,7 +18,7 @@ import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
 import type { Device, Lang, Orientation } from '@/lib/url-state'
 
-const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet', 'mediaPick', 'mediaPrev', 'shareMenu']
+const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet', 'mediaPick', 'mediaPrev', 'shareMenu', 'parts']
 const LAND_SCREENS = ['live', 'viewer', 'fanWatch', 'fanStage']
 
 /** Màn ngang: nội dung nằm trong vùng chừa cạnh có camera (.phone.land .vp của v2.29). */

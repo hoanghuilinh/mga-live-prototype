@@ -44,7 +44,12 @@ export function createSim(p2: boolean, def?: CaseSetup) {
     },
     start: () => {
       if (loops.size) return
-      liveLoops(get, (p) => setState(p), (ms, fn) => loops.add(setInterval(fn, ms)))
+      liveLoops(
+        get,
+        (p) => setState(p),
+        (ms, fn) => loops.add(setInterval(fn, ms)),
+        (name) => get().showToast('', { tk: { key: 'noAnswer', arg: name }, icon: 'clock' }),
+      )
     },
     dispose: () => {
       timers.forEach(clearTimeout)

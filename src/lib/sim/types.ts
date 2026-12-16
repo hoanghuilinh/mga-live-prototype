@@ -49,9 +49,10 @@ export const MEDIA: Media[] = [
   { kind: 'photo', c: 'ph-ren' },
 ]
 
-export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image'
+export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image' | 'clock' | 'warn'
 /** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
-export type Toast = { id: number; text: string; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
+/** tk: chuỗi dịch lúc vẽ (toast do nhịp nền tạo ra, nơi chưa biết ngôn ngữ). */
+export type Toast = { id: number; text: string; tk?: { key: string; arg?: string }; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
 
 export type SimState = {
   role: 'artist' | 'fan'
@@ -125,6 +126,14 @@ export type SimState = {
   share: Share | null
   /** Mục đang xem trước trước khi chia sẻ (A18). */
   pick: (Media & { audio: boolean }) | null
+  /** Lời mời lên sân khấu đang chờ fan trả lời (left: giây còn lại, 30 giây). */
+  pending: { name: string; left: number }[]
+  /** Fan sẽ từ chối khi được mời (C4). */
+  declineNames: string[]
+  /** Tab của bảng 参加者 (phase 2): đang lên sóng, người xem. */
+  tab: 'on' | 'view'
+  /** Chữ tìm người xem trong bảng 参加者 (P17). */
+  vq: string
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -179,6 +188,10 @@ export const fresh = (p2: boolean): SimState => ({
   slotOn: false,
   share: null,
   pick: null,
+  pending: [],
+  declineNames: [],
+  tab: 'view',
+  vq: '',
   now: Date.now(),
 })
 
@@ -189,6 +202,10 @@ export const micLocked = (x: SimState) => {
   const m = myShare(x)
   return !!(m && m.kind === 'video' && m.audio)
 }
+
+export const STAGE_MAX = 12
+/** Số chỗ còn trống trên sân khấu, trừ cả lời mời đang chờ (fanSlotsLeft của v2.29). */
+export const slotsLeft = (x: SimState) => STAGE_MAX - x.hosts.length - x.pending.length
 
 export const me = (o: Partial<Host> = {}): Host => ({ ...host('Haru'), self: true, ...o })
 export const gst = (name: string, o: Partial<Host> = {}): Host => host(name, { guest: true, ...o })

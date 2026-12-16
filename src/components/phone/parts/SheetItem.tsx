@@ -27,7 +27,7 @@ export function SheetItem({ icon, title, desc, onClick, destructive, disabled, t
       aria-checked={checked}
       data-testid={testId}
       className={cn(
-        'flex w-full items-center gap-3.5 border border-transparent px-4 py-3.5 text-left outline-none hover:bg-muted/50 focus-visible:bg-muted/50 disabled:pointer-events-none disabled:opacity-50',
+        'flex w-full items-center gap-3.5 px-4 py-[15px] text-left outline-none hover:bg-muted/50 focus-visible:bg-muted/50 disabled:pointer-events-none disabled:opacity-50',
         destructive && 'text-destructive',
       )}
     >

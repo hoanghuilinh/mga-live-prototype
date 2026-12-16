@@ -3,7 +3,7 @@
 import { tr } from '@/i18n/app'
 import { addComment, seed, sysMsg } from './live'
 import type { Sim } from './store'
-import { host, MEDIA, micLocked, myShare, type Comment, type SimState } from './types'
+import { host, MEDIA, micLocked, myShare, slotsLeft, type Comment, type SimState } from './types'
 import type { Lang } from '@/lib/url-state'
 
 export function listActions(s: Sim, lang: Lang) {
@@ -94,6 +94,25 @@ const ovComment = (x: SimState): Comment | undefined =>
 
 /** Hành động trên màn live của nghệ sĩ (Đợt 3b). */
 export function liveActions(s: Sim, lang: Lang) {
+  /**
+   * Mời fan (doInvite của v2.29): hết chỗ thì báo; gửi lời mời (toast), lời mời chờ 30 giây.
+   * Khoảng 3,2 giây sau fan nhận (dòng hệ thống) hoặc từ chối (toast, C4).
+   */
+  const invite = (name: string) => {
+    if (slotsLeft(s.get()) <= 0) return s.showToast(tr(lang, 'stageFull12'), { icon: 'warn' })
+    s.set((x) => ({ pending: [...x.pending, { name, left: 30 }] }))
+    s.showToast(tr(lang, 'inviteSent', name), { icon: 'send' })
+    s.later(3200, () => {
+      const x = s.get()
+      if (!x.pending.some((p) => p.name === name)) return
+      const pending = x.pending.filter((p) => p.name !== name)
+      if (x.declineNames.includes(name)) {
+        s.set({ pending })
+        return s.showToast(tr(lang, 'declinedBy', name), { icon: 'info' })
+      }
+      s.set({ pending, hosts: [...x.hosts, host(name, { guest: true })], guestsTotal: x.guestsTotal + 1, comments: sysMsg(x, 'joined', name, 'users') })
+    })
+  }
   const p = prepActions(s)
   const coverLive = () => s.get().screen === 'live' && s.get().mode === 'cover'
   return {
@@ -141,21 +160,20 @@ export function liveActions(s: Sim, lang: Lang) {
         if (!c || c.name !== x.me) return { overlay: null }
         return { overlay: null, pinned: x.pinned?.id === c.id ? null : c }
       }),
-    /** Mời fan lên sân khấu từ bình luận: toast đã gửi, khoảng 3,2 giây sau fan vào (dòng hệ thống). */
+    /** Mời fan lên sân khấu từ bình luận (C2). */
     inviteC: () => {
       const c = ovComment(s.get())
       s.set({ overlay: null })
-      if (!c?.name) return
-      const name = c.name
-      s.showToast(tr(lang, 'inviteSent', name), { icon: 'send' })
-      s.later(3200, () =>
-        s.set((x) => ({
-          hosts: [...x.hosts, host(name, { guest: true })],
-          guestsTotal: x.guestsTotal + 1,
-          comments: sysMsg(x, 'joined', name, 'users'),
-        })),
-      )
+      if (c?.name) invite(c.name)
     },
+    /** P16: mời từ tab 視聴者 của bảng 参加者 (bảng vẫn mở). */
+    invite: (name: string) => invite(name),
+    withdraw: (name: string) => s.set((x) => ({ pending: x.pending.filter((p) => p.name !== name) })),
+    parts: () => s.get().p2 && s.set({ overlay: 'parts' }),
+    tab: (v: SimState['tab']) => s.set({ tab: v }),
+    setVq: (v: string) => s.set({ vq: v }),
+    muteGuestId: (id: string) => s.set((x) => ({ hosts: x.hosts.map((h) => (h.id === id ? { ...h, mic: false } : h)) })),
+    removeGuestId: (id: string) => s.set((x) => ({ hosts: x.hosts.filter((h) => h.id !== id), focus: x.focus === id ? null : x.focus })),
     openStore: () => {
       s.set({ overlay: null })
       s.showToast(tr(lang, 'storeT'), { icon: 'info' })
