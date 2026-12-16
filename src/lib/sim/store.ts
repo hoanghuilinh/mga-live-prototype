@@ -4,6 +4,7 @@ import { createStore } from 'zustand/vanilla'
 import { strCtx } from '@/i18n/app-strings'
 import { liveLoops } from './live'
 import { fresh, type SimState, type Toast } from './types'
+import type { Lang } from '@/lib/url-state'
 
 export type Sim = SimState & {
   set: (patch: Partial<SimState> | ((s: SimState) => Partial<SimState>)) => void
@@ -16,9 +17,9 @@ export type Sim = SimState & {
   dispose: () => void
 }
 
-export type CaseSetup = { setup: (s: SimState, later: Sim['later'], set: Sim['set']) => void }
+export type CaseSetup = { setup: (s: SimState, later: Sim['later'], set: Sim['set'], lang: Lang) => void }
 
-export function createSim(p2: boolean, def?: CaseSetup) {
+export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
   // Một trang chỉ có một điện thoại (F4 dùng iframe riêng), nên chuỗi theo phase đọc từ case đang mở.
   strCtx.p2 = p2
   const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -61,7 +62,7 @@ export function createSim(p2: boolean, def?: CaseSetup) {
   if (def) {
     const s = { ...fresh(p2) }
     const { later, set } = store.getState()
-    def.setup(s, later, set)
+    def.setup(s, later, set, lang)
     store.setState(s)
   }
   return store

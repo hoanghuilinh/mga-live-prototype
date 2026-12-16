@@ -6,14 +6,14 @@ import { tr } from '@/i18n/app'
 import { usePhoneEnv } from '@/lib/sim/context'
 import { cn } from '@/lib/utils'
 
-export function WaitHero({ full, box }: { full: boolean; box: { x: number; y: number; w: number; h: number } }) {
+export function WaitHero({ full, box, square }: { full: boolean; box: { x: number; y: number; w: number; h: number }; square?: boolean }) {
   const { lang } = usePhoneEnv()
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
   return (
     <div
       role="img"
       aria-label={t('waitTitle')}
-      className={cn('dark absolute overflow-hidden bg-card text-foreground', full ? 'rounded-[22px]' : 'rounded-[18px]')}
+      className={cn('dark absolute overflow-hidden bg-card text-foreground', square ? '' : full ? 'rounded-[22px]' : 'rounded-[18px]')}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
       data-testid="wait-hero"
     >

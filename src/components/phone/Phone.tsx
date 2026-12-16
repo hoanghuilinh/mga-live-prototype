@@ -10,6 +10,7 @@ import { PrepScreen } from '@/components/phone/screens/PrepScreen'
 import { LiveScreen } from '@/components/phone/screens/LiveScreen'
 import { ViewerScreen } from '@/components/phone/screens/ViewerScreen'
 import { SummaryScreen } from '@/components/phone/screens/SummaryScreen'
+import { FanWatchScreen } from '@/components/phone/screens/FanWatchScreen'
 import { Overlays } from '@/components/phone/overlays/Overlays'
 import { KeyboardHost } from '@/components/phone/live/KeyboardHost'
 import { createSim } from '@/lib/sim/store'
@@ -44,7 +45,7 @@ type Props = {
 }
 
 export function Phone({ id, def, p2, dev, or, lang }: Props) {
-  const [store] = useState(() => createSim(p2, def))
+  const [store] = useState(() => createSim(p2, def, lang))
   useEffect(() => {
     store.getState().start()
     return () => store.getState().dispose()
@@ -52,7 +53,13 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   const screen = useStore(store, (s) => s.screen)
   const net = useStore(store, (s) => s.net)
   // Thanh home trắng trên nền tối của màn live; tối khi bàn phím hoặc sheet sáng che đáy màn.
-  const lightHome = useStore(store, (s) => (s.screen === 'live' || s.screen === 'viewer') && !s.kb && !SHEETS.includes(s.overlay ?? ''))
+  const lightHome = useStore(
+    store,
+    (s) =>
+      (s.screen === 'live' || s.screen === 'viewer' || s.screen === 'fanStage' || (s.screen === 'fanWatch' && s.hosts.length > 0)) &&
+      !s.kb &&
+      !SHEETS.includes(s.overlay ?? ''),
+  )
   // Chỉ màn live, màn xem mới xoay ngang; màn khác (danh sách, tổng kết) vẫn dọc (isLand của v2.29).
   // Đang chia sẻ ảnh/video thì luôn dọc (landable của v2.29).
   const sharing = useStore(store, (s) => !!s.share)
@@ -61,7 +68,7 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   return (
     <SimContext.Provider value={store}>
       <PhoneEnv.Provider value={{ lang, dev, land }}>
-        <DeviceFrame dev={dev} or={land ? 'land' : 'port'} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live' || screen === 'viewer'}
+        <DeviceFrame dev={dev} or={land ? 'land' : 'port'} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live' || screen === 'viewer' || screen === 'fanWatch' || screen === 'fanStage'}
           lightHome={lightHome}>
           <Viewport land={land} dev={dev}>
             {screen === 'list' ? (
@@ -72,6 +79,8 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
               <LiveScreen />
             ) : screen === 'viewer' ? (
               <ViewerScreen />
+            ) : screen === 'fanWatch' ? (
+              <FanWatchScreen />
             ) : screen === 'summary' ? (
               <SummaryScreen />
             ) : (

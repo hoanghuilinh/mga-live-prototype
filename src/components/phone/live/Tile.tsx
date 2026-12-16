@@ -19,9 +19,13 @@ type TileProps = {
   strip?: { on: boolean }
   /** Nút ⋯ góc dưới phải (quản lý khách, chỉ ô đang phóng to). */
   more?: ReactNode
+  /** Ô trong hình ghép fan xem (.fangrid của v2.29): không bấm, không tên, không icon mic, không viền đang nói, không nhãn 共有中. */
+  still?: boolean
+  /** Hình ghép ngang (tileStatic): ô vuông góc. */
+  square?: boolean
 }
 
-export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
+export function Tile({ h, box, w288, onTap, strip, more, still, square }: TileProps) {
   const { lang } = usePhoneEnv()
   const p2 = useSim((s) => s.p2)
   const selfCam = useSim((s) => s.cam)
@@ -69,7 +73,7 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
         ) : (
           <div aria-hidden className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(/assets/${share.c}.webp)` }} />
         )}
-        <span
+        {!still && <span
           className={cn(
             'absolute z-3 inline-flex items-center gap-[4.09px] rounded-full bg-primary text-xs leading-[17.4px] font-bold whitespace-nowrap text-primary-foreground [&_svg]:size-[13.65px]',
             size === 'sm' ? 'top-[4.09px] left-[4.09px] h-[20.47px] px-[5.46px]' : 'top-[6.82px] left-[6.82px] h-[24.56px] pr-[9.55px] pl-[8.19px]',
@@ -78,8 +82,8 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
         >
           <Ic aria-hidden />
           {size !== 'sm' && tr(lang, 'sharingTag')}
-        </span>
-        {(name || snd || !micOn) && (
+        </span>}
+        {!still && (name || snd || !micOn) && (
           <Label size={size}>
             {snd ? <Volume2 aria-hidden /> : !micOn && <MicOff aria-hidden />}
             {name}
@@ -87,18 +91,18 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
         )}
       </>
     )
-  } else if (h.nov) body = nameOk ? <Label size={size}>{displayName(h.name, lang)}</Label> : <Signal style={ICON} />
+  } else if (h.nov) body = nameOk && !still ? <Label size={size}>{displayName(h.name, lang)}</Label> : <Signal style={ICON} />
   else if (h.bg)
     body = (
       <>
         <VideoOff style={ICON} />
-        {nameOk && <Label size={size}>{displayName(h.name, lang)}</Label>}
+        {nameOk && !still && <Label size={size}>{displayName(h.name, lang)}</Label>}
       </>
     )
   else {
     if (kind === 'nick') body = p2 ? <span className="text-lg">{displayName(h.name, lang)}</span> : <VideoOff style={ICON} />
     const name = kind === 'nick' && p2 ? '' : h.self ? tr(lang, 'you') : nameOk ? displayName(h.name, lang) : ''
-    if (name || h.guest || !micOn)
+    if (!still && (name || h.guest || !micOn))
       body = (
         <>
           {body}
@@ -119,7 +123,7 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
 
   const label =
     (h.self ? tr(lang, 'you') : nameOk ? displayName(h.name, lang) : tr(lang, 'hostTile')) + (h.guest ? ' GUEST' : '') + (micOn ? '' : '、' + tr(lang, 'micOff'))
-  const speaking = talk && micOn
+  const speaking = talk && micOn && !still
   return (
     <div
       role={strip ? 'option' : onTap ? 'button' : 'img'}
@@ -138,11 +142,12 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
       aria-label={label}
       data-tile={strip ? 's' + h.id : h.id}
       data-testid={strip ? 'strip-tile' : 'tile'}
-      data-hit={strip ? undefined : 'area'}
+      data-hit={strip || still ? undefined : 'area'}
       data-kind={kind}
       data-talk={speaking ? '' : undefined}
       className={cn(
-        'overflow-hidden rounded-[8px] bg-black transition-shadow duration-200',
+        'overflow-hidden bg-black transition-shadow duration-200',
+        !square && 'rounded-[8px]',
         strip ? 'relative size-[65.5px] flex-none snap-start' : 'absolute',
         onTap && 'cursor-pointer',
         strip && !strip.on && 'opacity-82',

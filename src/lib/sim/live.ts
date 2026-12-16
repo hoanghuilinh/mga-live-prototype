@@ -58,7 +58,7 @@ export function liveLoops(
   every(2300, () => {
     const s = get()
     const ok = (s.screen === 'live' && s.mode !== 'cover') || s.screen === 'viewer' || s.screen === 'fanWatch' || s.screen === 'fanStage'
-    if (!ok || !s.hosts.some((h) => !h.self || s.screen !== 'viewer') || s.overlay === 'progEnded' || s.net !== 'ok') return
+    if (!ok || s.joining || !s.hosts.some((h) => !h.self || s.screen !== 'viewer') || s.overlay === 'progEnded' || s.net !== 'ok') return
     if (s.overlay && s.screen === 'fanWatch') return
     // Menu bình luận đang mở: vẫn đếm nhưng không đổi danh sách (bản cũ không vẽ lại).
     const cnt = s.cnt + Math.round(r() * 20 + 5)

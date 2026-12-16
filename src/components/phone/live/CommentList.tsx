@@ -33,18 +33,36 @@ const tap = (fn?: () => void) =>
     : {}
 const ROW = 'rounded-[8px] px-[4.09px] py-[5px] -mx-[4.09px] text-[15px] leading-5'
 
-type Props = { style: React.CSSProperties; className?: string; onComment?: (id: number) => void; onPinned?: () => void }
+type Props = {
+  style: React.CSSProperties
+  className?: string
+  onComment?: (id: number) => void
+  onPinned?: () => void
+  /** Lăn lên trong danh sách (D16): dừng tự cuộn, đếm bình luận mới. */
+  onScrollUp?: () => void
+}
 
-export function CommentList({ style, className, onComment, onPinned }: Props) {
+export function CommentList({ style, className, onComment, onPinned, onScrollUp }: Props) {
   const { lang } = usePhoneEnv()
   const comments = useSim((s) => s.comments)
   const hidden = useSim((s) => s.hidden)
   const muted = useSim((s) => s.mutedUsers)
   const pinned = useSim((s) => s.pinned)
-  const list = comments.filter((c) => !hidden.includes(c.id) && !(c.name && muted.includes(c.name))).slice(-12)
+  // D16: đang đọc bình luận cũ thì danh sách đứng yên ở bình luận cuối đã thấy.
+  const freeze = useSim((s) => s.cmFreeze)
+  const av = useSim((s) => s.cmAv)
+  const list = comments
+    .filter((c) => !hidden.includes(c.id) && !(c.name && muted.includes(c.name)) && (freeze == null || c.id <= freeze))
+    .slice(-12)
 
   return (
-    <div className={cn('absolute z-4 flex flex-col gap-[6.82px] overflow-hidden', className)} style={style} data-testid="comments">
+    <div
+      className={cn('absolute z-4 flex flex-col gap-[6.82px] overflow-hidden', className)}
+      style={style}
+      data-testid="comments"
+      data-frozen={freeze != null || undefined}
+      onWheel={onScrollUp && ((e) => e.deltaY < 0 && onScrollUp())}
+    >
       {pinned && (
         <div
           className={cn('mb-1.5 flex min-h-11 flex-none items-center gap-2 rounded-[18px] bg-white/12 px-3 py-2', onPinned && 'cursor-pointer')}
@@ -79,21 +97,45 @@ export function CommentList({ style, className, onComment, onPinned }: Props) {
               data-hit="row"
               {...tap(onComment && (() => onComment(c.id)))}
             >
-              {c.artist ? (
-                <span className="mr-[5.46px] inline-block rounded-[6px] bg-white px-[5.46px] align-[1px] text-xs font-bold text-black [text-shadow:none]">
-                  {tr(lang, 'artistTag')}
+              {av ? (
+                // P26: avatar trước tên (m-cav của v2.29), chữ xuống dòng thẳng hàng sau avatar.
+                <span className="flex items-start gap-1.5">
+                  <i
+                    aria-hidden
+                    className="ph-fill mt-px block size-[27.3px] flex-none rounded-full bg-muted"
+                    style={{ backgroundImage: `url(/assets/ph-av-${(c.name ?? '').toLowerCase()}.webp)` }}
+                    data-testid="cm-avatar"
+                  />
+                  <span>
+                    <Body c={c} lang={lang} />
+                  </span>
                 </span>
-              ) : c.guest ? (
-                <span className="mr-[5.46px] inline-block rounded-[6px] bg-primary px-[5.46px] align-[1px] text-xs font-bold text-primary-foreground [text-shadow:none]">
-                  GUEST
-                </span>
-              ) : null}
-              <b className="mr-[6.82px] font-bold opacity-72">{displayName(c.name ?? '', lang)}</b>
-              {commentText(c, lang)}
+              ) : (
+                <Body c={c} lang={lang} />
+              )}
             </div>
           )
         })}
       </div>
     </div>
+  )
+}
+
+/** Nhãn ARTIST / GUEST, tên và nội dung một bình luận. */
+function Body({ c, lang }: { c: Comment; lang: Lang }) {
+  return (
+    <>
+      {c.artist ? (
+        <span className="mr-[5.46px] inline-block rounded-[6px] bg-white px-[5.46px] align-[1px] text-xs font-bold text-black [text-shadow:none]">
+          {tr(lang, 'artistTag')}
+        </span>
+      ) : c.guest ? (
+        <span className="mr-[5.46px] inline-block rounded-[6px] bg-primary px-[5.46px] align-[1px] text-xs font-bold text-primary-foreground [text-shadow:none]">
+          GUEST
+        </span>
+      ) : null}
+      <b className="mr-[6.82px] font-bold opacity-72">{displayName(c.name ?? '', lang)}</b>
+      {commentText(c, lang)}
+    </>
   )
 }

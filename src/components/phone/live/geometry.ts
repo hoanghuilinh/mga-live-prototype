@@ -61,3 +61,30 @@ export function focusPlace(list: Host[], a: Box, id: string, land = false) {
     vertical: false,
   }
 }
+
+/**
+ * Hình ghép fan xem ở màn ngang (composite() của v2.29): người nổi bật (featured, hoặc người đầu) chiếm 60% bề ngang,
+ * những người còn lại xếp lưới vuông khe 3 bên phải. Hệ 288, không cộng dải trạng thái.
+ */
+export function composite(list: Host[], a: Box): { h: Host; box: Box; w288: number }[] {
+  const out = (h: Host, x: number, y: number, w: number, hh: number) => ({ h, w288: w, box: { x: x * K, y: y * K, w: w * K, h: hh * K } })
+  if (!list.length) return []
+  if (list.length === 1) return [out(list[0], a.x, a.y, a.w, a.h)]
+  const f = list.find((h) => h.featured) ?? list[0]
+  const rest = list.filter((h) => h !== f)
+  const fw = Math.round(a.w * 0.6)
+  const ar = { x: a.x + fw + 3, y: a.y, w: a.w - fw - 3, h: a.h }
+  const n = rest.length
+  const cols = n <= 2 ? 1 : n <= 6 ? 2 : 3
+  const rows = Math.ceil(n / cols)
+  const g = 3
+  const s = Math.min((ar.w - g * (cols - 1)) / cols, (ar.h - g * (rows - 1)) / rows)
+  const gw = cols * s + g * (cols - 1)
+  const gh = rows * s + g * (rows - 1)
+  return [
+    out(f, a.x, a.y, fw, a.h),
+    ...rest.map((h, i) =>
+      out(h, ar.x + (ar.w - gw) / 2 + (i % cols) * (s + g), ar.y + (ar.h - gh) / 2 + Math.floor(i / cols) * (s + g), s, s),
+    ),
+  ]
+}

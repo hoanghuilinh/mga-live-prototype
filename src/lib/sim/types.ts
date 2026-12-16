@@ -31,7 +31,7 @@ export type Comment = {
   icon?: 'exit' | 'cam' | 'info' | 'users'
 }
 
-export type Screen = 'list' | 'prep' | 'live' | 'viewer' | 'fanWatch' | 'fanStage' | 'summary'
+export type Screen = 'list' | 'prep' | 'live' | 'viewer' | 'fanWatch' | 'fanStage' | 'summary' | 'pip'
 export type ListState = null | 'loading' | 'empty' | 'offline'
 /** Mạng: off là máy không có mạng (E8); temp là rớt mạng tạm trong buổi live (E1); lost là mất hẳn (E2). */
 export type Net = 'ok' | 'off' | 'weak' | 'temp' | 'lost'
@@ -134,6 +134,27 @@ export type SimState = {
   tab: 'on' | 'view'
   /** Chữ tìm người xem trong bảng 参加者 (P17). */
   vq: string
+  // Màn fan (Đợt 6)
+  /** D11: đang vào phòng (khung xương, khoảng 2 giây). */
+  joining: boolean
+  /** D12: video dừng để tải (lớp 読み込み中…). */
+  buffering: boolean
+  /** D16: fan đang đọc bình luận cũ: id bình luận cuối còn hiện; bình luận mới hơn được đếm trên nút 新着コメント. */
+  cmFreeze: number | null
+  /** P24: có nút thả tim. */
+  react: boolean
+  /** P26: avatar trong bình luận. */
+  cmAv: boolean
+  /** Lời mời lên sân khấu (fan): số giây còn lại trước khi tự từ chối (D4). */
+  fanInvLeft: number
+  /** D14: fan từ chối quyền camera của hệ điều hành. */
+  camDenied: boolean
+  /** P22: nút リンクをコピー đang ở trạng thái コピーしました. */
+  copied: boolean
+  /** P20: mở link khi buổi live đã kết thúc. */
+  linkEnded: boolean
+  /** P25: cửa sổ nhỏ đã đóng. */
+  pipGone: boolean
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -192,6 +213,16 @@ export const fresh = (p2: boolean): SimState => ({
   declineNames: [],
   tab: 'view',
   vq: '',
+  joining: false,
+  buffering: false,
+  cmFreeze: null,
+  react: false,
+  cmAv: false,
+  fanInvLeft: 30,
+  camDenied: false,
+  copied: false,
+  linkEnded: false,
+  pipGone: false,
   now: Date.now(),
 })
 

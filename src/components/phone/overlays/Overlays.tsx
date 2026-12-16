@@ -112,6 +112,11 @@ export function Overlays() {
           ]}
         />
       )
+    // D7 (phase 1): chưa ai phát, chỉ báo ở danh sách live. D8: buổi live kết thúc, bấm ra ngoài không đóng.
+    case 'noLive':
+      return <AlertBox title={t('noLiveT')} message={t('noLiveS')} buttons={[{ label: t('ok'), onClick: a.close }]} />
+    case 'progEnded':
+      return <AlertBox message={t('progEnded')} buttons={[{ label: t('leaveRoom'), onClick: a.toList }]} />
     case 'err006':
       return <AlertBox message={t('err006')} buttons={[{ label: t('ok'), onClick: a.close }]} />
     case 'endConfirm':

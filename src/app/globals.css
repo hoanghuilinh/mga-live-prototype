@@ -186,3 +186,19 @@
     transform: scale(0.6);
   }
 }
+
+/* Tim bay lên khi fan bấm thả tim (P24, mheart của v2.29). Máy bật giảm chuyển động thì không vẽ tim. */
+@keyframes heart-up {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(0, -16.375px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -231.979px) scale(0.9);
+  }
+}

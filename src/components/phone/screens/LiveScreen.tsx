@@ -286,15 +286,15 @@ export function EndButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Nhãn LIVE kính mờ chấm đỏ (phase 2: đồng hồ). */
-export function LiveBadge() {
+/** Nhãn LIVE kính mờ chấm đỏ (phase 2: đồng hồ; plain: fan xem luôn ghi LIVE; text: chữ riêng như ステージ参加中). */
+export function LiveBadge({ plain, text }: { plain?: boolean; text?: string } = {}) {
   return (
     <span
       className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border border-white/22 bg-black/40 px-2 text-xs font-semibold tracking-[.02em] text-white tabular-nums backdrop-blur-[16px]"
       data-testid="live-badge"
     >
       <i aria-hidden className="block size-[8.19px] rounded-full" style={{ background: 'oklch(0.637 0.237 25.331)' }} />
-      <LiveTimer />
+      {text ?? (plain ? 'LIVE' : <LiveTimer />)}
     </span>
   )
 }
