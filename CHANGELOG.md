@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.04 (16/12/2026)
+- Phạm vi: trang mới Toàn cảnh luồng (/journey), link ở thanh bên và F3
+- Vấn đề: khách muốn hiểu toàn bộ luồng, mọi màn và các nhánh trạng thái, lỗi trên một trang (như ui-journey.bymona.dev); F3 chỉ có danh sách chữ, phải mở từng case.
+- Thay đổi: canvas kéo, phóng to (chuột, cuộn, chụm hai ngón, phím + − 0 1) với ảnh thật của 77 màn (日本語 và English), 5 làn theo vai trò (phase 1: nghệ sĩ, nghệ sĩ vào xem, fan; phase 1 + 2 thêm 2 làn đề xuất). Trục chính đi từ trái sang phải, đường nối có nhãn thao tác; nút dưới mỗi màn mở nhánh trạng thái khác, nhánh lỗi màu đỏ, nhánh không chồng nhau dùng chung hàng. Bấm một màn mở màn chi tiết: máy chạy thật (iframe), mục đích, điều kiện, kết quả, spec, cách thử, Trước/Sau, Mở trong prototype. Tìm màn (/ hoặc ⌘K), bản đồ thu nhỏ, hướng dẫn cách xem; link giữ trạng thái (?lang, ?phase, ?detail, ?node). Ảnh chụp bằng `pnpm journey:capture`. Cách trình bày học từ OffloopHQ/ui-journey-review (MIT), dựng lại bằng shadcn và Lucide, không thêm thư viện.
+- 範囲: 新しいページ「全体フロー」（/journey）、サイドバーとF3からのリンク
+- 課題: すべての流れ・画面・状態やエラーの分岐を1ページで把握したい（ui-journey.bymona.devのように）。F3は文字の一覧のみで、ケースを1つずつ開く必要がある。
+- 変更: ドラッグ・拡大縮小（マウス、スクロール、ピンチ、＋ − 0 1キー）できるキャンバスに77画面の実際の画像（日本語・English）を配置。役割別に5レーン（フェーズ1：アーティスト、視聴から参加、ファン。フェーズ1＋2で提案の2レーンを追加）。左から右へ進み、矢印に操作名。各画面の下のボタンで状態の分岐を展開、エラーは赤、重ならない分岐は同じ行に。画面を押すと詳細：実際に動く画面（iframe）、目的・前提・期待結果・仕様・試し方、前へ／次へ、プロトタイプで開く。画面検索（/ または ⌘K）、ミニマップ、見かたの説明。リンクで状態を共有（?lang、?phase、?detail、?node）。画像は `pnpm journey:capture` で撮影。表示方法はOffloopHQ/ui-journey-review（MIT）を参考に、shadcnとLucideで実装（ライブラリ追加なし）。
+
 ## v3.03 (16/12/2026)
 - Phạm vi: P20 (dọc và ngang), P23, P18, A12, P15 và mọi hộp thoại có nút đỏ, menu bình luận (C2, P1 đến P5), sheet khách C3 phase 2, thanh công cụ trên điện thoại
 - Vấn đề: 7 mục rà UX/UI Linh duyệt: P20 ngang cắt mất thẻ buổi tiếp theo, không cuộn được; GUEST 10 pt ở ô hẹp; nút 配信を終了 tương phản 3,97:1; avatar chữ cái mờ (4,35:1) và cùng người lúc ảnh lúc chữ; sheet khách không rõ là ai; thẻ buổi tiếp theo không trông như bấm được, không có lối về danh sách; thanh công cụ trên điện thoại 5 hàng.

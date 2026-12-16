@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useId, useMemo, useState } from 'react'
-import { ChevronsUpDown, Search } from 'lucide-react'
+import { ChevronsUpDown, Search, Workflow } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,6 +100,14 @@ export function Sidebar({ current, view, lang, onPhase, onNavigate }: Props) {
             autoComplete="off"
           />
         </InputGroup>
+        <Link
+          href={`/journey${view.lang === 'en' || view.phase === 2 ? `?${[view.lang === 'en' && 'lang=en', view.phase === 2 && 'phase=2'].filter(Boolean).join('&')}` : ''}`}
+          data-testid="journey-link"
+          className="flex min-h-9 items-center gap-2.5 rounded-xl px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30"
+        >
+          <Workflow className="size-4 text-muted-foreground" />
+          {ui(lang, 'journey')}
+        </Link>
       </header>
       <div className="flex-1 overflow-y-auto px-2 pb-6" data-testid="case-list">
         {visible.length === 0 && <p className="px-3 py-4 text-sm text-muted-foreground">{ui(lang, 'noResult')}</p>}

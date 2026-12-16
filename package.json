@@ -9,7 +9,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "test:e2e": "playwright test --trace off",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test:e2e"
+    "verify": "pnpm typecheck && pnpm lint && pnpm test:e2e",
+    "journey:capture": "node scripts/journey-capture.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

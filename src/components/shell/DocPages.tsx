@@ -3,7 +3,8 @@
 // Trang tài liệu F1 đến F4 (docHTML, logHTML, mapHTML, pairHTML của v2.29).
 import Link from 'next/link'
 import { useState } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Workflow } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
 import { getCase, groupOf, memberNames } from '@/cases/registry'
 import { CHANGELOG } from '@/data/changelog'
 import { DECISIONS } from '@/data/decisions'
@@ -188,6 +189,19 @@ export function FlowMapDoc(p: P) {
         title={J(lang, 'Bản đồ luồng', '画面フロー図')}
         lead={J(lang, 'Hành trình của từng vai trò, theo thứ tự thời gian. Bấm một ô để mở case.', '役割ごとの流れを時間順に並べています。ボックスを押すとケースを開きます。')}
       />
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-muted/60 p-4" data-testid="journey-cta">
+        <Workflow aria-hidden className="size-5 text-muted-foreground" />
+        <p className="min-w-0 flex-1 text-sm">
+          {J(
+            lang,
+            'Toàn cảnh luồng: mọi màn trên một sơ đồ lớn, có ảnh thật, nhánh trạng thái và lỗi, bấm để chạy thử.',
+            '全体フロー：すべての画面を1枚の図で表示します。実際の画面、状態やエラーの分岐を確認でき、押すと動作を試せます。',
+          )}
+        </p>
+        <Link href={`/journey${view.lang === 'en' ? '?lang=en' : ''}`} className={buttonVariants({ size: 'sm' })}>
+          {J(lang, 'Mở Toàn cảnh luồng', '全体フローを開く')}
+        </Link>
+      </div>
       {MAP.map(([who, steps]) => (
         <section key={who} className="mt-6" data-testid="flow-role">
           <h3 className="mb-2.5 text-base font-semibold">{mj(who)}</h3>

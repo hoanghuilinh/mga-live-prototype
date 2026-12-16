@@ -5,6 +5,7 @@ export type UiLang = 'vi' | 'ja'
 const UI = {
   sideLabel: ['Luồng và trường hợp', 'フローとケース'],
   caseList: ['Danh sách case', 'ケース一覧'],
+  journey: ['Toàn cảnh luồng', '全体フロー'],
   phMenuT: ['Phase', 'フェーズ'],
   ph1: ['Phase 1', 'フェーズ1'],
   ph2: ['Phase 2', 'フェーズ2'],
