@@ -8,6 +8,7 @@ import { ToastHost } from '@/components/phone/feedback/Toast'
 import { ListScreen } from '@/components/phone/screens/ListScreen'
 import { PrepScreen } from '@/components/phone/screens/PrepScreen'
 import { LiveScreen } from '@/components/phone/screens/LiveScreen'
+import { ViewerScreen } from '@/components/phone/screens/ViewerScreen'
 import { SummaryScreen } from '@/components/phone/screens/SummaryScreen'
 import { Overlays } from '@/components/phone/overlays/Overlays'
 import { KeyboardHost } from '@/components/phone/live/KeyboardHost'
@@ -51,14 +52,14 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   const screen = useStore(store, (s) => s.screen)
   const net = useStore(store, (s) => s.net)
   // Thanh home trắng trên nền tối của màn live; tối khi bàn phím hoặc sheet sáng che đáy màn.
-  const lightHome = useStore(store, (s) => s.screen === 'live' && !s.kb && !SHEETS.includes(s.overlay ?? ''))
+  const lightHome = useStore(store, (s) => (s.screen === 'live' || s.screen === 'viewer') && !s.kb && !SHEETS.includes(s.overlay ?? ''))
   // Chỉ màn live, màn xem mới xoay ngang; màn khác (danh sách, tổng kết) vẫn dọc (isLand của v2.29).
   const land = or === 'land' && LAND_SCREENS.includes(screen)
 
   return (
     <SimContext.Provider value={store}>
       <PhoneEnv.Provider value={{ lang, dev, land }}>
-        <DeviceFrame dev={dev} or={land ? 'land' : 'port'} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live'}
+        <DeviceFrame dev={dev} or={land ? 'land' : 'port'} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live' || screen === 'viewer'}
           lightHome={lightHome}>
           <Viewport land={land} dev={dev}>
             {screen === 'list' ? (
@@ -67,6 +68,8 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
               <PrepScreen />
             ) : screen === 'live' ? (
               <LiveScreen />
+            ) : screen === 'viewer' ? (
+              <ViewerScreen />
             ) : screen === 'summary' ? (
               <SummaryScreen />
             ) : (

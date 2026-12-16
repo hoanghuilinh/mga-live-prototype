@@ -18,7 +18,12 @@ export function listActions(s: Sim, lang: Lang) {
     join: () => {
       if (s.oldApp) return s.set({ overlay: 'err004' })
       if (!s.p2 && s.role === 'fan' && !s.hosts.length) return s.set({ overlay: 'noLive' })
-      s.set({ screen: s.role === 'artist' ? 'viewer' : 'fanWatch' })
+      // Vào xem: có sẵn bình luận (seed 6 của v2.29), lưới không phóng to ô nào.
+      s.set((x) => {
+        const y: SimState = { ...x }
+        if (!y.comments.length) seed(y, 6)
+        return { screen: x.role === 'artist' ? 'viewer' : 'fanWatch', focus: null, comments: y.comments }
+      })
     },
     golive: () => {
       if (s.oldApp) return s.set({ overlay: 'err004' })
@@ -52,7 +57,7 @@ export function prepActions(s: Sim) {
     s.later(1100, () => (s.get().failStream ? s.set({ overlay: 'err001' }) : goLiveNow(s)))
   }
   return {
-    toList: () => s.set((x) => ({ screen: 'list', overlay: null, net: 'ok', hosts: x.role === 'fan' ? x.hosts.filter((h) => !h.self) : x.hosts })),
+    toList: () => s.set((x) => ({ screen: 'list', overlay: null, focus: null, net: 'ok', hosts: x.role === 'fan' ? x.hosts.filter((h) => !h.self) : x.hosts })),
     stream,
     /** 再試行: lần thử lại thành công (E3). */
     retry: () => {
@@ -151,6 +156,22 @@ export function liveActions(s: Sim, lang: Lang) {
         })),
       )
     },
+    openStore: () => {
+      s.set({ overlay: null })
+      s.showToast(tr(lang, 'storeT'), { icon: 'info' })
+    },
+    /** ERR-008 再接続: có mạng lại, toast 再接続しました (E1). */
+    reconnect: () => {
+      s.set({ overlay: null, net: 'ok', netLeft: 10 })
+      s.showToast(tr(lang, 'reconnected'), { icon: 'wifi' })
+    },
+    /** Màn xem (B1 đến B3): 配信に参加 sang màn chuẩn bị (vào phát cùng, không đổi được thumbnail); đủ 12 người thì báo lý do. */
+    viewerGoLive: () => {
+      if (s.get().hosts.length >= 12) return s.showToast(tr(lang, 'stageFullHint'), { icon: 'info' })
+      s.set({ screen: 'prep', focus: null, owner: false })
+    },
+    /** P18: bật/tắt nhận thông báo khi có chỗ (nút tự đổi trạng thái, không toast). */
+    slotNotify: () => s.set((x) => ({ slotOn: !x.slotOn })),
     /** Ẩn bình luận: toast có nút 元に戻す trong 5 giây (docs/01 3c.10). */
     hide: () => {
       const id = s.get().ov?.id as number

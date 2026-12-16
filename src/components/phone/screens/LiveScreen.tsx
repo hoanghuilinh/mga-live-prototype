@@ -1,7 +1,8 @@
 'use client'
 // Màn live của nghệ sĩ (scrLive của v2.29), chiều dọc.
 // Số đo theo v2.29: thanh trên top 62.75; chip top 114.6; sân khấu từ 161, cao 395.7; bình luận từ 567.6 đến cách đáy 87.3; ô nhập đáy cao 84.6.
-import { Eye, ImagePlus, Mic, MicOff, RefreshCcw, Repeat, Users, Video, VideoOff, X } from 'lucide-react'
+import { Eye, ImagePlus, Mic, MicOff, RefreshCcw, Repeat, Signal, Users, Video, VideoOff, X } from 'lucide-react'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { tr, type AppKey } from '@/i18n/app'
@@ -12,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { kbHeight } from '@/components/device/Keyboard'
 import { CommentInput, KB_MOVE } from '../live/CommentInput'
 import { CommentList } from '../live/CommentList'
-import { focusPlace, K, place, STAGE_LAND, STAGE_PORT, VP } from '../live/geometry'
+import { focusPlace, K, place, STAGE_LAND, STAGE_PORT, VP, type Box } from '../live/geometry'
 import { Tile } from '../live/Tile'
 import { GlassButton } from '../parts/GlassButton'
 import { DotsIcon, ShareIcon } from '../parts/icons'
@@ -24,6 +25,7 @@ export function LiveScreen() {
   const p2 = useSim((x) => x.p2)
   const cover = useSim((x) => x.mode === 'cover')
   const kb = useSim((x) => x.kb)
+  const selfWeak = useSim((x) => x.selfWeak)
   const kbh = kbHeight(land)
   const lift = kb ? `translateY(${-kbh}px)` : undefined
 
@@ -132,12 +134,19 @@ export function LiveScreen() {
         </div>
       ) : (
         <>
+          {selfWeak && (
+            // E6: mạng của mình yếu, báo hạ chất lượng; bình luận lùi xuống dưới thông báo.
+            <Alert className="absolute inset-x-4 z-6 w-auto" style={{ top: 396 * K + VP }} role="status" data-testid="self-weak">
+              <Signal />
+              <AlertTitle className="text-base leading-[22px]">{t('selfWeak')}</AlertTitle>
+            </Alert>
+          )}
           {kbScrim}
           <CommentList
             style={{
               left: 16,
               right: 16,
-              top: 398 * K + VP,
+              top: (selfWeak ? 440 : 398) * K + VP,
               bottom: 64 * K,
               transform: lift,
             }}
@@ -162,27 +171,45 @@ export function LiveScreen() {
 }
 
 /** Sân khấu: lưới ô vuông, hoặc chế độ phóng to (ô lớn và dải ô nhỏ cuộn ngang). */
-function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string) => void; onMore: (id: string) => void }) {
+export function Stage({
+  cover = false,
+  box,
+  self = true,
+  onTile,
+  onMore,
+}: {
+  cover?: boolean
+  /** Vùng sân khấu (hệ 288); mặc định vùng của màn live. */
+  box?: Box
+  /** false: màn xem, không có ô của mình. */
+  self?: boolean
+  onTile: (id: string) => void
+  onMore?: (id: string) => void
+}) {
   const { lang, land } = usePhoneEnv()
-  const hosts = useSim((x) => x.hosts)
+  const all = useSim((x) => x.hosts)
+  const hosts = self ? all : all.filter((h) => !h.self)
   const focus = useSim((x) => x.focus)
-  const area = land ? STAGE_LAND : STAGE_PORT(cover)
+  const area = box ?? (land ? STAGE_LAND : STAGE_PORT(cover))
+  // E1: rớt mạng tạm thì lưới xám và mờ (netDim của v2.29).
+  const dim = useSim((x) => x.net === 'temp')
+  const style = dim ? { filter: 'grayscale(1)', opacity: 0.4 } : undefined
   const f = focus ? focusPlace(hosts, area, focus, land) : null
   if (!f)
     return (
-      <div data-testid="stage">
+      <div data-testid="stage" data-dim={dim || undefined} style={style}>
         {place(hosts, area, land).map((x) => (
           <Tile key={x.h.id} {...x} onTap={() => onTile(x.h.id)} />
         ))}
       </div>
     )
-  const more = f.main.h.guest ? (
+  const more = f.main.h.guest && onMore ? (
     <GlassButton
       aria-label="menu"
       className="absolute right-[8.19px] bottom-[8.19px]"
       onClick={(e) => {
         e.stopPropagation()
-        onMore(f.main.h.id)
+        onMore?.(f.main.h.id)
       }}
       data-testid="tile-more"
     >
@@ -190,7 +217,7 @@ function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string)
     </GlassButton>
   ) : undefined
   return (
-    <div data-testid="stage" data-focus={focus}>
+    <div data-testid="stage" data-focus={focus} data-dim={dim || undefined} style={style}>
       <Tile {...f.main} onTap={() => onTile(f.main.h.id)} more={more} />
       <div
         role="listbox"
@@ -227,7 +254,7 @@ function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string)
 }
 
 /** Nút X kết thúc phát (v2.14): kính mờ, vẫn hỏi xác nhận. */
-function EndButton({ onClick }: { onClick: () => void }) {
+export function EndButton({ onClick }: { onClick: () => void }) {
   const { lang } = usePhoneEnv()
   return (
     <GlassButton aria-label={tr(lang, 'endConfirm')} data-testid="end" onClick={onClick}>
@@ -237,7 +264,7 @@ function EndButton({ onClick }: { onClick: () => void }) {
 }
 
 /** Nhãn LIVE kính mờ chấm đỏ (phase 2: đồng hồ). */
-function LiveBadge() {
+export function LiveBadge() {
   return (
     <span
       className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border border-white/22 bg-black/40 px-2 text-xs font-semibold tracking-[.02em] text-white tabular-nums backdrop-blur-[16px]"
@@ -281,7 +308,7 @@ function StageChip() {
   )
 }
 
-function Viewers() {
+export function Viewers() {
   const viewers = useSim((s) => s.viewers)
   return (
     <Badge variant="secondary" className="shrink-0" data-testid="viewers">
@@ -292,7 +319,7 @@ function Viewers() {
 }
 
 /** Phase 2: đồng hồ phiên live thay chữ LIVE (phase 1 không đếm giờ, cần BE). */
-function LiveTimer() {
+export function LiveTimer() {
   const v = useSim((x) => (x.p2 ? fmt(x.now - x.liveStart) : 'LIVE'))
   return <>{v}</>
 }

@@ -91,6 +91,22 @@ export function Overlays() {
           ]}
         />
       )
+    // E1: hết 10 giây vẫn chưa có mạng. E2: mất mạng hẳn, OK về danh sách. Bấm ra ngoài không đóng.
+    case 'err008':
+      return <AlertBox title={t('netErr')} message={t('err008')} buttons={[{ label: t('reconnect'), onClick: a.reconnect }]} />
+    case 'err007':
+      return <AlertBox title={t('netErr')} message={t('err007')} buttons={[{ label: t('ok'), onClick: a.toList }]} />
+    // E4: app cũ không hỗ trợ phát nhiều người; ストアを開く là chỗ prototype thay app thật (toast).
+    case 'err004':
+      return (
+        <AlertBox
+          message={t('err004')}
+          buttons={[
+            { label: t('close'), onClick: a.close, kind: 'outline' },
+            { label: t('openStore'), onClick: a.openStore },
+          ]}
+        />
+      )
     case 'err006':
       return <AlertBox message={t('err006')} buttons={[{ label: t('ok'), onClick: a.close }]} />
     case 'endConfirm':

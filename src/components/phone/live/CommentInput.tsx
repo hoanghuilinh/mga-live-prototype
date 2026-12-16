@@ -67,7 +67,7 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
       {err && (
         <Alert variant="destructive" className={cn('absolute bottom-full mb-[8.19px] w-auto', land ? 'inset-x-0' : 'inset-x-4')} data-testid="comment-error">
           <TriangleAlert style={{ width: 17.74, height: 17.74 }} />
-          <AlertTitle>{err}</AlertTitle>
+          <AlertTitle className="text-base leading-[22px]">{err}</AlertTitle>
         </Alert>
       )}
       <input

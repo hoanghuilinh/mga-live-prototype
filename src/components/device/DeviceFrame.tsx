@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BatteryFull, Signal, WifiOff } from 'lucide-react'
 import type { Device, Orientation } from '@/lib/url-state'
+import type { Net } from '@/lib/sim/types'
 import { cn } from '@/lib/utils'
 import { geometry, HOME_INDICATOR, STATUS_BAR } from './geometry'
 
@@ -13,7 +14,7 @@ type Props = {
   lightHome?: boolean
   lang: 'ja' | 'en'
   /** Mạng của máy mô phỏng: 'off' thì thanh trạng thái hiện WifiOff (E8). */
-  net?: 'ok' | 'off' | 'weak'
+  net?: Net
   children: ReactNode
 }
 
@@ -64,7 +65,8 @@ export function DeviceFrame({ dev, or, darkStatus, lightHome, lang, net = 'ok', 
 }
 
 function StatusBar({ dev, net, dark }: { dev: Device; net: Props['net']; dark?: boolean }) {
-  const Net = net === 'off' ? WifiOff : Signal
+  // Mọi trạng thái khác ok (rớt tạm, mất hẳn, offline) hiện icon mất wifi như sbar() của v2.29.
+  const NetIcon = net === 'ok' ? Signal : WifiOff
   if (dev === 'ios') {
     const sb = STATUS_BAR.ios
     return (
@@ -76,7 +78,7 @@ function StatusBar({ dev, net, dark }: { dev: Device; net: Props['net']; dark?: 
       >
         <span className="justify-self-center tabular-nums">21:02</span>
         <span className="col-start-3 flex items-center justify-self-center" style={{ gap: 6.82 }}>
-          <Net data-net={net} style={{ width: sb.signal, height: sb.signal }} />
+          <NetIcon data-net={net} style={{ width: sb.signal, height: sb.signal }} />
           <BatteryFull style={{ width: sb.battery, height: sb.battery }} />
         </span>
       </div>
@@ -92,7 +94,7 @@ function StatusBar({ dev, net, dark }: { dev: Device; net: Props['net']; dark?: 
     >
       <span className="tabular-nums">21:02</span>
       <span className="flex items-center" style={{ gap: 6.82 }}>
-        <Net data-net={net} style={{ width: sb.signal, height: sb.signal }} />
+        <NetIcon data-net={net} style={{ width: sb.signal, height: sb.signal }} />
         <BatteryFull style={{ width: sb.battery, height: sb.battery }} />
       </span>
     </div>

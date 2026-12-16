@@ -29,6 +29,7 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
   const front = useSim((s) => s.front)
   const coverLive = useSim((s) => s.mode === 'cover' && s.screen === 'live')
   const talk = useSim((s) => s.talk === h.id)
+  const weak = useSim((s) => !!h.weak || (!!h.self && s.selfWeak))
   // Phase 1 chưa hiện tên người khác (cần BE); chỉ ô của mình ghi あなた.
   const nameOk = !!h.self || p2
   const size = w288 < 110 ? 'sm' : w288 >= 200 ? 'lg' : 'md'
@@ -120,6 +121,15 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
             {tr(lang, 'coverBadge')}
           </span>
         </>
+      )}
+      {weak && (
+        <span
+          className="absolute top-[5.46px] left-[5.46px] z-2 flex h-[21.83px] items-center gap-[4.09px] rounded-[6px] bg-black/60 px-[6.82px] text-xs font-bold text-white [&_svg]:size-[13.65px]"
+          data-testid="weak"
+        >
+          <Signal />
+          {tr(lang, 'weak')}
+        </span>
       )}
       {body}
       {more}

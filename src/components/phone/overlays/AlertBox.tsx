@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { Lines } from '../parts/Lines'
 
 export type AlertBtn = { label: string; onClick: () => void; kind?: 'primary' | 'outline' | 'destructive' }
 
@@ -30,7 +31,7 @@ export function AlertBox({ title, message, buttons }: { title?: string; message:
             </h2>
           )}
           <p id={`${id}m`} className={cn(title ? 'text-sm leading-5 text-muted-foreground' : 'text-base leading-[22px]')}>
-            {message}
+            <Lines text={message} />
           </p>
         </header>
         <footer className="mt-6 grid gap-2" style={{ gridTemplateColumns: `repeat(${buttons.length > 2 ? 1 : buttons.length}, 1fr)` }}>

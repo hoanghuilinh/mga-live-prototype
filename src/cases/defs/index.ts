@@ -3,5 +3,7 @@ import type { CaseSetup } from '@/lib/sim/store'
 import { listCases } from './list'
 import { prepCases } from './prep'
 import { liveCases } from './live'
+import { viewerCases } from './viewer'
+import { errorCases } from './errors'
 
-export const PORTED: Record<string, CaseSetup> = { ...listCases, ...prepCases, ...liveCases }
+export const PORTED: Record<string, CaseSetup> = { ...listCases, ...prepCases, ...liveCases, ...viewerCases, ...errorCases }

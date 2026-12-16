@@ -41,6 +41,8 @@ export function liveLoops(get: () => SimState, set: (p: Partial<SimState>) => vo
       if (s.cd <= 1) set({ overlay: null, cd: 3, mode: 'camera', hosts: s.hosts.map((h) => (h.self ? { ...h, cover: false } : h)) })
       else set({ cd: s.cd - 1 })
     }
+    // Rớt mạng tạm (E1): đếm 10 giây trên toast; hết giờ thì báo ERR-008.
+    if (s.net === 'temp' && !s.overlay) set(s.netLeft <= 1 ? { netLeft: 0, overlay: 'err008' } : { netLeft: s.netLeft - 1 })
   })
   every(2300, () => {
     const s = get()

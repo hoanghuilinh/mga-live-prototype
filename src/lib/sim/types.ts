@@ -33,9 +33,10 @@ export type Comment = {
 
 export type Screen = 'list' | 'prep' | 'live' | 'viewer' | 'fanWatch' | 'fanStage' | 'summary'
 export type ListState = null | 'loading' | 'empty' | 'offline'
-export type Net = 'ok' | 'off' | 'weak'
+/** Mạng: off là máy không có mạng (E8); temp là rớt mạng tạm trong buổi live (E1); lost là mất hẳn (E2). */
+export type Net = 'ok' | 'off' | 'weak' | 'temp' | 'lost'
 
-export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info'
+export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi'
 /** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
 export type Toast = { id: number; text: string; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
 
@@ -101,6 +102,12 @@ export type SimState = {
   cmtErr: string | null
   /** Lúc bấm kết thúc phát: thời lượng ở màn tổng kết đứng yên. */
   endAt: number | null
+  /** Số giây còn lại trước khi báo ERR-008 khi rớt mạng tạm (E1). */
+  netLeft: number
+  /** Mạng của chính mình yếu: hạ chất lượng, hiện thông báo (E6). */
+  selfWeak: boolean
+  /** Phase 2: đã bật nhận thông báo khi sân khấu có chỗ (P18). */
+  slotOn: boolean
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -150,6 +157,9 @@ export const fresh = (p2: boolean): SimState => ({
   draft: '',
   pinNext: false,
   cmtErr: null,
+  netLeft: 10,
+  selfWeak: false,
+  slotOn: false,
   now: Date.now(),
 })
 
