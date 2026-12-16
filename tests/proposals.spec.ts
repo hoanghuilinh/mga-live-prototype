@@ -119,7 +119,7 @@ test('P8 fan xin lên sân khấu: nút dưới bình luận, đang chờ có xo
 })
 
 test('P8 ngang: nút ở cột bình luận', async ({ page }) => {
-  const ph = await open(page, 'p8?or=land&zoom=real')
+  await open(page, 'p8?or=land&zoom=real')
   near(await rel(page, '[data-testid=req-btn]'), [581.8, 272.6, 251.1, 44], 'nút リクエスト')
   expect(await hit44(page)).toEqual([])
 })

@@ -6,10 +6,11 @@ import { DeviceFrame } from '@/components/device/DeviceFrame'
 import { PlaceholderScreen } from '@/components/phone/PlaceholderScreen'
 import { Phone } from '@/components/phone/Phone'
 import { PORTED } from '@/cases/defs'
-import { caseForPhase, getCase, memberNames, resolveCase } from '@/cases/registry'
+import { caseForPhase, getCase, resolveCase } from '@/cases/registry'
 import { ui, type UiLang } from '@/i18n/ui'
 import { caseHref, parseView, type Phase, type ViewState } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
+import { DocPage } from './DocPages'
 import { NotesPanel } from './NotesPanel'
 import { Sidebar } from './Sidebar'
 import { Toolbar } from './Toolbar'
@@ -97,10 +98,7 @@ export function Shell({ id }: { id: string }) {
         />
         <div className="flex flex-1 flex-col pt-3">
           {c.doc ? (
-            <section data-testid="doc" className="max-w-prose py-2">
-              <h2 className="mb-3 text-2xl font-semibold tracking-tight">{memberNames(lang === 'ja' ? c.title.ja : c.title.vi, lang === 'ja')}</h2>
-              <p className="text-muted-foreground">{ui(lang, 'docPending')}</p>
-            </section>
+            <DocPage kind={c.doc} id={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} />
           ) : (
             <div className="my-auto flex flex-wrap items-start justify-center gap-x-12 gap-y-9 py-2">
               <div ref={wrapRef} className="flex-none" style={{ zoom }} data-testid="phwrap">

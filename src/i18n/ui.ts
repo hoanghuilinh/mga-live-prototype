@@ -38,10 +38,6 @@ const UI = {
   sumL1: ['Điều kiện', '前提'],
   sumL2: ['Kết quả mong đợi', '期待結果'],
   sumL3: ['Spec', '仕様'],
-  docPending: [
-    'Trang tài liệu này sẽ được chuyển sang ở Đợt 7. Trong lúc chờ, xem bản v2.29.',
-    'この資料ページは移行の第7段階で移します。それまでは v2.29 をご覧ください。',
-  ],
   foot: [
     'Ghi chú <b>SRS</b> bám theo SRS Android v2.17.0 và test case iOS 2.0.0 / Android 1.2.0. Ghi chú <b>Đã chốt</b> là phần mới hoặc thay đổi so với SRS, khách đã đồng ý; cần cập nhật vào SRS. Ghi chú <b>Đề xuất mới</b> là phần bổ sung sau rà soát, chờ khách duyệt. UI trong điện thoại theo shadcn preset b2pjIZwOW (Luma, Neutral, Green), icon Lucide.',
     '<b>SRS</b>はSRS Android v2.17.0とテストケースiOS 2.0.0／Android 1.2.0に基づく記載です。<b>決定済み</b>はSRSからの追加・変更でご承認済みのもの（SRSへの反映が必要）です。<b>新しい提案</b>はレビュー後の追加で、ご確認待ちです。端末内のUIはshadcnプリセットb2pjIZwOW（Luma、Neutral、Green）、アイコンはLucide。',

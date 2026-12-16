@@ -14,7 +14,6 @@ import { SwitchMark } from '../parts/SwitchMark'
 import { SheetHead } from './Overlays'
 import { Sheet } from './Sheet'
 
-type Acts = ReturnType<typeof fanActions>
 const useT = () => {
   const { lang } = usePhoneEnv()
   return (k: AppKey, ...v: (string | number)[]) => tr(lang, k, ...v).replace('<wbr>', '​')
