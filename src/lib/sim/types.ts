@@ -30,6 +30,14 @@ export type SimState = {
   failStream: boolean
   failVideo: boolean
   oldApp: boolean
+  /** Bảng của màn chuẩn bị đang thu gọn (kéo thanh nắm xuống). */
+  prepMin: boolean
+  /** P21: nghệ sĩ đã tự đổi thumbnail. */
+  thumbMine: boolean
+  /** P21: nghệ sĩ tạo chương trình (thấy nút đổi thumbnail); false khi vào phát cùng. */
+  owner: boolean
+  /** Cách lên sóng: camera hoặc video chờ (goLiveNow). */
+  mode: 'camera' | 'cover' | null
 }
 
 export const fresh = (p2: boolean): SimState => ({
@@ -53,6 +61,10 @@ export const fresh = (p2: boolean): SimState => ({
   failStream: false,
   failVideo: false,
   oldApp: false,
+  prepMin: false,
+  thumbMine: false,
+  owner: true,
+  mode: null,
 })
 
 export const host = (name: string, o: Partial<Host> = {}): Host => ({

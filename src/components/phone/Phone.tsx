@@ -6,6 +6,8 @@ import { DeviceFrame } from '@/components/device/DeviceFrame'
 import { PlaceholderScreen } from '@/components/phone/PlaceholderScreen'
 import { ToastHost } from '@/components/phone/feedback/Toast'
 import { ListScreen } from '@/components/phone/screens/ListScreen'
+import { PrepScreen } from '@/components/phone/screens/PrepScreen'
+import { Overlays } from '@/components/phone/overlays/Overlays'
 import { createSim } from '@/lib/sim/store'
 import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
@@ -23,8 +25,9 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   return (
     <SimContext.Provider value={store}>
       <PhoneEnv.Provider value={{ lang, dev, land }}>
-        <DeviceFrame dev={dev} or={or} lang={lang} net={net}>
-          {screen === 'list' ? <ListScreen /> : <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />}
+        <DeviceFrame dev={dev} or={or} lang={lang} net={net} darkStatus={screen === 'prep'}>
+          {screen === 'list' ? <ListScreen /> : screen === 'prep' ? <PrepScreen /> : <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />}
+          <Overlays />
           <ToastHost />
         </DeviceFrame>
       </PhoneEnv.Provider>

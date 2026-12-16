@@ -134,6 +134,7 @@
   word-break: auto-phrase;
   text-wrap: wrap;
 }
+.phone :is(p, h2, h3, b),
 .phone [data-slot="empty-title"] {
   text-wrap: pretty;
 }
@@ -168,4 +169,13 @@
     opacity: 0;
     transform: translateY(-11px) scale(0.98);
   }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+/* Vân chéo cho ô video chờ chưa đặt (hatchL của v2.29). */
+.hatch {
+  background: repeating-linear-gradient(135deg, var(--muted) 0 9.552px, var(--border) 9.552px 19.104px);
 }

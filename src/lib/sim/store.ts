@@ -7,6 +7,8 @@ import { fresh, type SimState, type Toast } from './types'
 export type Sim = SimState & {
   set: (patch: Partial<SimState> | ((s: SimState) => Partial<SimState>)) => void
   later: (ms: number, fn: () => void) => void
+  /** Trạng thái mới nhất (dùng trong hẹn giờ, nơi biến của lần vẽ trước đã cũ). */
+  get: () => Sim
   showToast: (text: string, o?: { icon?: Toast['icon']; ms?: number }) => void
   dispose: () => void
 }
@@ -20,6 +22,7 @@ export function createSim(p2: boolean, def?: CaseSetup) {
   let toastSeq = 0
   const store = createStore<Sim>()((setState, get) => ({
     ...fresh(p2),
+    get,
     set: (patch) => setState((s) => (typeof patch === 'function' ? patch(s) : patch)),
     later: (ms, fn) => {
       const id = setTimeout(() => {

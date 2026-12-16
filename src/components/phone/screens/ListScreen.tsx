@@ -11,6 +11,7 @@ import { tr } from '@/i18n/app'
 import { useSim, usePhoneEnv } from '@/lib/sim/context'
 import { listActions } from '@/lib/sim/actions'
 import { cn } from '@/lib/utils'
+import { Avatars } from '../parts/Avatars'
 
 const num = (n: number) => n.toLocaleString('en-US')
 
@@ -78,14 +79,7 @@ export function ListScreen() {
             <OnAir />
             {n > 0 && s.p2 && (
               <div className="absolute bottom-2 left-2 flex items-center" data-testid="hosts-on">
-                {s.hosts.slice(0, 3).map((h, i) => (
-                  <i
-                    key={h.id}
-                    aria-hidden
-                    className="ph-fill inline-block size-[27.29px] shrink-0 rounded-full border-[2.73px] border-background bg-muted"
-                    style={{ marginLeft: i ? -10.91 : 0, backgroundImage: `url(/assets/ph-av-${h.name.toLowerCase()}.webp)` }}
-                  />
-                ))}
+                <Avatars names={s.hosts.slice(0, 3).map((h) => h.name)} step={16.38} border={2.73} />
                 <Badge variant="secondary" className="ml-1.5">
                   {tr(lang, 'hostsOn', n)}
                 </Badge>

@@ -1,25 +1,8 @@
 // Màn danh sách live (A1, D1, D22, D23, E8, P12): số đo theo v2.29 và các luồng bấm.
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
+import { hit44, near, openCase, rel } from './helpers'
 
-const TOL = 0.6
-const open = async (page: Page, q: string) => {
-  await page.goto(`/case/${q}`)
-  const ph = page.locator('[data-testid=phone]:visible')
-  await ph.waitFor()
-  return ph
-}
-
-/** Hộp của phần tử so với góc trên trái màn điện thoại, đơn vị pt (= px CSS, zoom=real). */
-async function rel(page: Page, sel: string) {
-  return page.locator(`[data-testid=phone]:visible ${sel}`).first().evaluate((e) => {
-    const p = e.closest('[data-testid=phone]')!.getBoundingClientRect()
-    const r = e.getBoundingClientRect()
-    return [r.x - p.x, r.y - p.y, r.width, r.height]
-  })
-}
-const near = (a: number[], b: number[], what: string) =>
-  b.forEach((v, i) => expect(Math.abs(a[i] - v), `${what}[${i}] ${a[i]} so với ${v}`).toBeLessThanOrEqual(TOL))
-
+const open = openCase
 for (const dev of ['ios', 'android'] as const) {
   test(`A1 khớp số đo v2.29 (${dev})`, async ({ page }) => {
     await open(page, `a1?dev=${dev}&zoom=real`)
@@ -94,18 +77,7 @@ test('E8 mất mạng: thanh trạng thái WifiOff, 再読み込み có mạng l
 test('mọi nút trên màn danh sách giữ trọn vùng bấm 44 pt (bấm thử 4 góc)', async ({ page }) => {
   for (const id of ['a1', 'd1', 'd23', 'e8']) {
     await open(page, `${id}?zoom=real`)
-    const bad = await page.evaluate(() => {
-      const ph = [...document.querySelectorAll('[data-testid=phone]')].find((e) => (e as HTMLElement).offsetParent)!
-      const out: string[] = []
-      for (const b of ph.querySelectorAll('button')) {
-        b.scrollIntoView({ block: 'center' })
-        const r = b.getBoundingClientRect()
-        const cx = r.x + r.width / 2, cy = r.y + r.height / 2
-        const pts = r.width >= 44 ? [[r.x + 2, r.y + 2], [r.right - 2, r.bottom - 2]] : [[cx - 20, cy - 20], [cx + 20, cy + 20], [cx - 20, cy + 20], [cx + 20, cy - 20]]
-        if (r.height < 44 || pts.some(([x, y]) => !b.contains(document.elementFromPoint(x, y)))) out.push(b.textContent || b.getAttribute('aria-label') || '?')
-      }
-      return out
-    })
+    const bad = await hit44(page)
     expect(bad, id).toEqual([])
   }
 })

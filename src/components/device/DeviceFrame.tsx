@@ -7,7 +7,7 @@ import { geometry, HOME_INDICATOR, STATUS_BAR } from './geometry'
 type Props = {
   dev: Device
   or: Orientation
-  /** Chữ thanh trạng thái màu sáng (màn nền tối). */
+  /** Chữ thanh trạng thái màu sáng (màn nền tối). Chỉ thanh trạng thái theo tối; sheet, toast giữ sáng. */
   darkStatus?: boolean
   lang: 'ja' | 'en'
   /** Mạng của máy mô phỏng: 'off' thì thanh trạng thái hiện WifiOff (E8). */
@@ -44,11 +44,11 @@ export function DeviceFrame({ dev, or, darkStatus, lang, net = 'ok', children }:
       <div
         data-testid="phone"
         lang={lang}
-        className={cn('phone absolute overflow-hidden bg-background text-foreground', darkStatus && 'dark')}
+        className="phone absolute overflow-hidden bg-background text-foreground"
         style={{ left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h), borderRadius: px(g.r) }}
       >
         {children}
-        {!land && <StatusBar dev={dev} net={net} />}
+        {!land && <StatusBar dev={dev} net={net} dark={darkStatus} />}
         <HomeIndicator dev={dev} land={land} />
       </div>
       {/* Ảnh khung nằm trên cùng, không nhận thao tác. */}
@@ -61,7 +61,7 @@ export function DeviceFrame({ dev, or, darkStatus, lang, net = 'ok', children }:
   )
 }
 
-function StatusBar({ dev, net }: { dev: Device; net: Props['net'] }) {
+function StatusBar({ dev, net, dark }: { dev: Device; net: Props['net']; dark?: boolean }) {
   const Net = net === 'off' ? WifiOff : Signal
   if (dev === 'ios') {
     const sb = STATUS_BAR.ios
@@ -69,7 +69,7 @@ function StatusBar({ dev, net }: { dev: Device; net: Props['net'] }) {
       <div
         aria-hidden
         data-testid="status-bar"
-        className="pointer-events-none absolute inset-x-0 top-0 z-[79] grid items-center text-foreground"
+        className={cn('pointer-events-none absolute inset-x-0 top-0 z-[79] grid items-center text-foreground', dark && 'dark')}
         style={{ height: sb.height, gridTemplateColumns: `${sb.col}px 1fr ${sb.col}px`, fontSize: sb.font, fontWeight: sb.weight, letterSpacing: '-0.01em' }}
       >
         <span className="justify-self-center tabular-nums">21:02</span>
@@ -85,7 +85,7 @@ function StatusBar({ dev, net }: { dev: Device; net: Props['net'] }) {
     <div
       aria-hidden
       data-testid="status-bar"
-      className="pointer-events-none absolute inset-x-0 top-0 z-[79] flex items-center justify-between text-foreground"
+      className={cn('pointer-events-none absolute inset-x-0 top-0 z-[79] flex items-center justify-between text-foreground', dark && 'dark')}
       style={{ height: sb.height, paddingInline: sb.padX, fontSize: sb.font, fontWeight: sb.weight }}
     >
       <span className="tabular-nums">21:02</span>

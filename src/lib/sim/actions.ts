@@ -24,3 +24,50 @@ export function listActions(s: Sim, lang: Lang) {
     },
   }
 }
+
+/** Lên sóng (goLiveNow của v2.29): thêm mình vào danh sách người phát, sang màn live (Đợt 3). */
+function goLiveNow(s: Sim) {
+  s.set((x) => ({
+    hosts: [...x.hosts.filter((h) => !h.self), { id: 'a_' + x.me.toLowerCase(), name: x.me, mic: x.mic, cam: x.cam, self: true }],
+    mode: x.cover ? 'cover' : 'camera',
+    screen: 'live',
+    overlay: null,
+  }))
+}
+
+export function prepActions(s: Sim) {
+  const stream = () => {
+    s.set({ overlay: 'loading' })
+    s.later(1100, () => (s.get().failStream ? s.set({ overlay: 'err001' }) : goLiveNow(s)))
+  }
+  return {
+    toList: () => s.set((x) => ({ screen: 'list', overlay: null, net: 'ok', hosts: x.role === 'fan' ? x.hosts.filter((h) => !h.self) : x.hosts })),
+    stream,
+    /** 再試行: lần thử lại thành công (E3). */
+    retry: () => {
+      s.set({ failStream: false })
+      stream()
+    },
+    close: () => s.set({ overlay: null }),
+    cam: () => s.set((x) => ({ cam: !x.cam })),
+    mic: () => s.set((x) => ({ mic: !x.mic })),
+    /** Đổi camera trước/sau: không có tác dụng khi camera tắt. */
+    flip: () => s.set((x) => (x.cam ? { front: !x.front } : {})),
+    permOk: () => s.set({ perm: true }),
+    pickCover: () => s.set({ overlay: 'coverSheet' }),
+    pickRoll: () => {
+      s.set({ overlay: 'loading' })
+      s.later(900, () => (s.get().failVideo ? s.set({ overlay: 'err006' }) : s.set({ cover: true, overlay: null })))
+    },
+    removeCover: () => s.set({ overlay: 'removeCover' }),
+    removeCoverOk: () => s.set({ cover: false, overlay: null }),
+    thumbEdit: () => s.set({ overlay: 'thumbSheet' }),
+    thumbRoll: () => {
+      s.set({ overlay: 'loading' })
+      s.later(700, () => s.set({ thumbMine: true, overlay: null }))
+    },
+    thumbReset: () => s.set({ thumbMine: false, overlay: null }),
+    prepToggle: () => s.set((x) => ({ prepMin: !x.prepMin })),
+    setPrepMin: (v: boolean) => s.set({ prepMin: v }),
+  }
+}
