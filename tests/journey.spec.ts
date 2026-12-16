@@ -1,24 +1,32 @@
-// v3.04: trang Toàn cảnh luồng (/journey): canvas mọi màn, nhánh, tìm, màn chi tiết chạy thật, JA không còn tiếng Việt.
+// /journey (v3.04, viết lại v3.05 theo ui-journey-review): canvas mọi màn, khung nhánh, camera có lò xo,
+// bảng lệnh ⌘K, màn chi tiết toàn cửa sổ, JA không còn tiếng Việt.
 import { existsSync } from 'node:fs'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { CASES } from '../src/cases/registry'
-import { JOURNEY, journeyOrder } from '../src/data/journey'
+import { JOURNEY, journeyOrder, detailOrder } from '../src/data/journey'
 
 test.use({ viewport: { width: 1600, height: 1000 } })
 
 const VI = /[ăâđêôơưĂÂĐÊÔƠƯàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ]/
 const SCREENS = Object.keys(CASES).filter((id) => !CASES[id].doc)
 const P1 = journeyOrder(JOURNEY.filter((l) => l.phase === 1))
+const pctOf = async (p: Page) => Number((await p.getByTestId('j-pct').textContent())!.replace('%', ''))
+const ready = async (p: Page) => {
+  await expect(p.getByTestId('j-loader')).toHaveCount(0)
+  await p.getByTestId('j-help-ok').click()
+}
 
-test('dữ liệu: mỗi màn (77 case) có đúng một chỗ trên sơ đồ, có đủ ảnh JA và EN', () => {
+test('dữ liệu: mỗi màn (77 case) có đúng một chỗ trên sơ đồ và trong thứ tự xem, có đủ ảnh JA và EN', () => {
   const all = journeyOrder()
   expect(all.length).toBe(new Set(all).size)
   expect([...all].sort()).toEqual([...SCREENS].sort())
+  expect(detailOrder().map((s) => s.id).sort()).toEqual([...SCREENS].sort())
   for (const lang of ['ja', 'en']) for (const id of all) expect(existsSync(`public/journey/${lang}/${id}.webp`), `${lang}/${id}`).toBe(true)
 })
 
-test('mặc định: phase 1, nhánh thu gọn, mở hết nhánh hiện đủ màn phase 1, phase 1 + 2 hiện đủ 77', async ({ page }) => {
+test('mặc định: 100% từ góc trái trên, phase 1, nhánh thu gọn; mở hết hiện đủ màn phase 1, phase 1 + 2 đủ 77', async ({ page }) => {
   await page.goto('/journey')
+  await expect(page.getByTestId('j-pct')).toHaveText('100%')
   await expect(page.getByTestId('j-lane')).toHaveCount(3)
   await expect(page.getByTestId('j-card')).toHaveCount(11)
   await page.getByTestId('j-expand').click()
@@ -30,28 +38,88 @@ test('mặc định: phase 1, nhánh thu gọn, mở hết nhánh hiện đủ m
   await expect(page.getByTestId('j-card')).toHaveCount(SCREENS.length)
 })
 
-test('nhánh: bấm nút dưới màn để mở, bấm lại để thu gọn', async ({ page }) => {
+test('khung nhánh: không chồng lên nhau và không đè lên màn trên trục, kể cả khi mở hết (phase 1 + 2)', async ({ page }) => {
+  await page.goto('/journey?phase=2')
+  await page.getByTestId('j-expand').click()
+  const boxes = await page.$$eval('[data-testid=j-region]', (els) => (els as HTMLElement[]).map((e) => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight })))
+  const ids = JOURNEY.flatMap((l) => l.spine.flatMap((s) => ('id' in s ? [s.id] : [])))
+  const spine = await page.$$eval('[data-testid=j-card]', (els, ids) => (els as HTMLElement[]).filter((e) => ids.includes(e.dataset.id!)).map((e) => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight })), ids)
+  expect(spine.length).toBe(ids.length)
+  const hit = (a: (typeof boxes)[0], b: (typeof boxes)[0]) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) expect(hit(boxes[i], boxes[j]), `box ${i}/${j}`).toBe(false)
+  for (const b of boxes) for (const s of spine) expect(hit(b, s)).toBe(false)
+})
+
+test('nhánh: bấm nút dưới màn để mở và bay tới khung; X trên khung thu gọn và về chỗ cũ', async ({ page }) => {
   await page.goto('/journey')
+  await ready(page)
   const chip = page.locator('[data-testid=j-chip][data-branch=a8-share]')
   await chip.click()
   await expect(chip).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.locator('[data-testid=j-card][data-id=a17]')).toBeVisible()
-  await chip.click()
+  const box = page.locator('[data-testid=j-region][data-box=a8-share]')
+  await expect(box).toBeVisible()
+  await page.waitForTimeout(800)
+  const b = (await box.boundingBox())!
+  const v = (await page.getByTestId('j-canvas').boundingBox())!
+  expect(b.x).toBeGreaterThanOrEqual(v.x)
+  expect(b.x + b.width).toBeLessThanOrEqual(v.x + v.width)
+  await box.getByTestId('j-region-x').click()
   await expect(page.locator('[data-testid=j-card][data-id=a17]')).toHaveCount(0)
+  await page.waitForTimeout(800)
+  await expect(page.getByTestId('j-pct')).toHaveText('100%')
 })
 
-test('màn chi tiết: máy chạy thật, trước/sau, Esc đóng, link giữ trạng thái', async ({ page }) => {
+test('Ctrl + cuộn chuột: mỗi nấc khoảng 1,28 lần (trước v3.05 là 2,7 lần, 16% nhảy lên 200%)', async ({ page }) => {
+  await page.goto('/journey')
+  await ready(page)
+  await page.mouse.move(800, 500)
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0, -100)
+  await page.keyboard.up('Control')
+  await page.waitForTimeout(700)
+  const once = await pctOf(page)
+  expect(once).toBeGreaterThanOrEqual(124)
+  expect(once).toBeLessThanOrEqual(132)
+  await page.keyboard.down('Control')
+  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 100)
+  await page.keyboard.up('Control')
+  await page.waitForTimeout(800)
+  const three = await pctOf(page)
+  expect(three).toBeGreaterThanOrEqual(56)
+  expect(three).toBeLessThanOrEqual(66)
+})
+
+test('cuộn và kéo không vẽ lại cây React (camera ghi thẳng transform)', async ({ page }) => {
+  await page.goto('/journey')
+  await ready(page)
+  const card = page.locator('[data-testid=j-card][data-id=a2]')
+  await card.evaluate((el) => ((el as HTMLElement & { __mark?: number }).__mark = 1))
+  await page.mouse.move(800, 500)
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 80)
+  // Cùng một phần tử DOM, không bị dựng lại; transform của world đổi.
+  expect(await card.evaluate((el) => (el as HTMLElement & { __mark?: number }).__mark)).toBe(1)
+  await expect(page.getByTestId('j-world')).toHaveAttribute('style', /matrix\(1, ?0, ?0, ?1, ?0, ?-?\d/)
+})
+
+test('màn chi tiết: ảnh lớn, chạy thử bằng máy thật, trước/sau theo nhánh, Esc đóng, link giữ trạng thái', async ({ page }) => {
   await page.goto('/journey?lang=en')
-  await page.getByTestId('j-help-ok').click()
+  await ready(page)
   await page.locator('[data-testid=j-card][data-id=a8]').click()
   await expect(page).toHaveURL(/detail=a8/)
   const d = page.getByTestId('jd')
   await expect(d.getByRole('dialog')).toBeVisible()
+  await expect(page.getByTestId('jd-img')).toHaveAttribute('src', '/journey/en/a8.webp')
+  await expect(page.getByTestId('jd-branch')).toHaveCount(5)
+  await page.getByTestId('jd-live').click()
   await expect(page.getByTestId('jd-frame')).toHaveAttribute('src', '/embed/a8?lang=en')
   await expect(page.frameLocator('[data-testid=jd-frame]').locator('[data-testid=phone]')).toBeVisible()
+  // Máy nằm trọn trong vùng giữa, không đè lên thanh Trước/Sau.
+  const f = (await page.getByTestId('jd-frame').boundingBox())!
+  const n = (await page.getByTestId('jd-next').boundingBox())!
+  expect(f.y + f.height).toBeLessThanOrEqual(n.y)
   await page.getByTestId('jd-next').click()
-  await expect(page).toHaveURL(/detail=a12/)
-  await expect(page.getByTestId('jd-open')).toHaveAttribute('href', '/case/a12?lang=en')
+  await expect(page).toHaveURL(/detail=a7/) // sau màn trên trục là các màn trong nhánh của nó
+  await expect(page.getByTestId('jd-open')).toHaveAttribute('href', '/case/a7?lang=en')
   await expect(page.frameLocator('[data-testid=jd-frame]').locator('[data-testid=phone]')).toBeVisible()
   await page.waitForTimeout(400)
   await page.keyboard.press('ArrowLeft')
@@ -63,64 +131,80 @@ test('màn chi tiết: máy chạy thật, trước/sau, Esc đóng, link giữ 
 
 test('link ?detail= mở thẳng màn chi tiết; màn phase 2 chạy ở phase 2', async ({ page }) => {
   await page.goto('/journey?detail=p26')
+  await page.getByTestId('jd-live').click()
   await expect(page.getByTestId('jd-frame')).toHaveAttribute('src', '/embed/p26?lang=ja&phase=2')
   await page.getByTestId('jd-close').click()
   await expect(page.getByTestId('jd')).toHaveCount(0)
+  await expect(page.locator('[data-testid=j-card][data-id=p26]')).toBeVisible()
 })
 
-test('tìm: gõ mã màn, Enter mở nhánh, bật phase 2 nếu cần và bay tới màn', async ({ page }) => {
+test('bảng lệnh: / hoặc ⌘K, gõ không dấu vẫn ra, Enter bay tới màn (mở nhánh, bật phase 2), Shift + Enter mở chi tiết', async ({ page }) => {
   await page.goto('/journey')
-  await page.getByTestId('j-help-ok').click()
+  await ready(page)
   await page.keyboard.press('/')
-  await expect(page.getByTestId('j-search')).toBeFocused()
+  await expect(page.getByTestId('j-pal-input')).toBeFocused()
   await page.keyboard.type('p17')
-  await expect(page.getByTestId('j-result')).toHaveCount(1)
+  await expect(page.getByTestId('j-pal-item').first()).toHaveAttribute('data-key', 'p17')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/phase=2/)
   const card = page.locator('[data-testid=j-card][data-id=p17]')
   await expect(card).toBeVisible()
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(700)
   const b = (await card.boundingBox())!
   const v = (await page.getByTestId('j-canvas').boundingBox())!
-  // Màn nằm trọn trong khung nhìn.
   expect(b.x).toBeGreaterThanOrEqual(v.x)
   expect(b.x + b.width).toBeLessThanOrEqual(v.x + v.width)
   expect(b.y + b.height).toBeLessThanOrEqual(v.y + v.height)
+  await page.goto('/journey?lang=en')
+  await expect(page.getByTestId('j-loader')).toHaveCount(0)
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('moi tu binh luan')
+  await expect(page.getByTestId('j-pal-item').first()).toHaveAttribute('data-key', 'c2')
+  await page.keyboard.press('Shift+Enter')
+  await expect(page).toHaveURL(/detail=c2/)
 })
 
-test('ô chữ "về danh sách" bay tới màn đích; nút phóng to, thu nhỏ đổi tỉ lệ', async ({ page }) => {
+test('phím tắt và nút: + − 0 1, ô chữ "về danh sách" bay tới màn đích', async ({ page }) => {
   await page.goto('/journey')
-  await page.getByTestId('j-help-ok').click()
-  const pct = page.getByTestId('j-pct')
-  const before = await pct.textContent()
+  await ready(page)
   await page.getByTestId('j-zin').click()
-  await expect(pct).not.toHaveText(before!)
+  await page.waitForTimeout(600)
+  expect(await pctOf(page)).toBe(125)
   await page.getByTestId('j-zout').click()
   await page.getByTestId('j-zout').click()
+  await page.waitForTimeout(600)
+  expect(await pctOf(page)).toBe(80)
+  await page.keyboard.press('0')
+  await page.waitForTimeout(700)
+  expect(await pctOf(page)).toBeLessThan(80)
   await page.keyboard.press('1')
-  await expect(pct).toHaveText('100%')
+  await page.waitForTimeout(700)
+  await expect(page.getByTestId('j-pct')).toHaveText('100%')
   await page.getByTestId('j-text').filter({ hasText: 'D1' }).getByRole('button').click()
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(700)
   const b = (await page.locator('[data-testid=j-card][data-id=d1]').boundingBox())!
   expect(b.x).toBeGreaterThan(0)
   expect(b.x + b.width).toBeLessThan(1600)
 })
 
-test('kéo canvas di chuyển sơ đồ, kéo không mở màn chi tiết', async ({ page }) => {
+test('kéo canvas di chuyển sơ đồ đúng quãng kéo, kéo không mở màn chi tiết', async ({ page }) => {
   await page.goto('/journey')
-  await page.getByTestId('j-help-ok').click()
+  await ready(page)
   const card = page.locator('[data-testid=j-card][data-id=a2]')
   const b0 = (await card.boundingBox())!
   await page.mouse.move(b0.x + 50, b0.y + 150)
   await page.mouse.down()
   await page.mouse.move(b0.x - 150, b0.y + 50, { steps: 8 })
+  await page.waitForTimeout(150) // dừng tay trước khi thả: không có quán tính
   await page.mouse.up()
+  await page.waitForTimeout(300)
   const b1 = (await card.boundingBox())!
   expect(Math.round(b0.x - b1.x)).toBe(200)
+  expect(Math.round(b0.y - b1.y)).toBe(100)
   await expect(page.getByTestId('jd')).toHaveCount(0)
 })
 
-test('chế độ 日本語 không còn chữ tiếng Việt (mở hết nhánh, phase 1 + 2, màn chi tiết)', async ({ page }) => {
+test('chế độ 日本語 không còn chữ tiếng Việt (mở hết nhánh, phase 1 + 2, màn chi tiết, bảng lệnh)', async ({ page }) => {
   await page.goto('/journey?phase=2')
   await page.getByTestId('j-expand').click()
   const text = await page.locator('body').innerText()
@@ -132,6 +216,25 @@ test('chế độ 日本語 không còn chữ tiếng Việt (mở hết nhánh,
   await page.locator('[data-testid=j-card][data-id=c3]').click()
   const dt = await page.getByTestId('jd').innerText()
   expect(dt.split('\n').filter((l) => VI.test(l))).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('jd')).toHaveCount(0)
+  await page.keyboard.press('Control+k')
+  const pt = await page.getByTestId('j-pal').innerText()
+  expect(pt.split('\n').filter((l) => VI.test(l))).toEqual([])
+})
+
+test('màn hẹp (iPhone): canvas, màn chi tiết không tràn, không chồng chữ lên ảnh', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+  const page = await ctx.newPage()
+  await page.goto('/journey?detail=a8')
+  await page.waitForTimeout(600) // ảnh bay ra xong
+  const img = (await page.getByTestId('jd-img').boundingBox())!
+  const prev = (await page.getByTestId('jd-prev').boundingBox())!
+  expect(img.x).toBeGreaterThanOrEqual(0)
+  expect(img.x + img.width).toBeLessThanOrEqual(390)
+  expect(img.y + img.height).toBeLessThanOrEqual(prev.y)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await ctx.close()
 })
 
 test('thanh bên và F3 có link tới Toàn cảnh luồng', async ({ page }) => {

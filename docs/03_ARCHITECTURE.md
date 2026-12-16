@@ -37,7 +37,9 @@ src/
     case/[id]/page.tsx         khung trình bày: thanh bên, thanh công cụ, điện thoại, ghi chú
     compare/[topic]/page.tsx   trang so sánh phương án (skill mga-compare-options)
     embed/[id]/page.tsx        chỉ điện thoại, dùng trong F4, trang so sánh và màn chi tiết /journey (iframe)
-    journey/page.tsx           Toàn cảnh luồng (v3.04): canvas mọi màn; dữ liệu src/data/journey.ts, bố cục src/lib/journey-layout.ts,
+    journey/page.tsx           Toàn cảnh luồng (v3.04, làm lại v3.05 theo ui-journey-review): canvas mọi màn; dữ liệu src/data/journey.ts,
+                               bố cục src/lib/journey-layout.ts (khung nhánh giữ chỗ), camera src/lib/journey-camera.ts (chạy ngoài React:
+                               không đưa vị trí camera vào state, mọi cử chỉ ghi thẳng transform), bảng lệnh JourneyPalette, chi tiết JourneyDetail;
                                ảnh public/journey/<ja|en>/<id>.webp chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
   components/
     ui/                        component shadcn (sinh bằng CLI, không sửa tay trừ khi cần)

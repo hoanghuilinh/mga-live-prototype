@@ -1,175 +1,171 @@
-// Tính vị trí cho canvas Toàn cảnh luồng: hàm thuần, đầu vào là các làn và tập nhánh đang mở.
-// Trục chính một hàng; mỗi nhánh mở thành một hàng bên dưới, bắt đầu ở cột màn gốc. Hàng của màn gốc
-// bên phải xếp trên (gần trục), nên đường dọc của màn gốc bên trái không cắt qua ảnh của hàng khác.
+// Bố cục canvas Toàn cảnh luồng, theo cách của OffloopHQ/ui-journey-review (MIT, src/layout.js):
+// mỗi làn là một trục chính nằm ngang (các màn nối bằng mũi tên có nhãn thao tác); nhánh nằm trong khung xám riêng
+// bên dưới trục, các khung đặt cạnh nhau không chồng và giữ chỗ cố định dù nhánh khác mở hay đóng; nhánh mở thì
+// làn bên dưới dịch xuống. Hàm thuần: đầu vào là các làn và tập nhánh đang mở.
 import { isScreen, type JLane, type JText } from '@/data/journey'
 
 export const CW = 200 // bề ngang ảnh màn (393 × 852 thu nhỏ)
 export const CH = Math.round((CW * 852) / 393)
-export const LABEL = 48 // tiêu đề phía trên ảnh
-const GAP = 168 // khoảng giữa hai màn liền nhau (đủ chỗ cho nhãn thao tác)
-const CHAIN_GAP = 72 // khoảng giữa hai chuỗi trong một nhánh
-const TEXT_W = 184
-const TEXT_H = 92
-const CHIP_H = 32
-const CHIP_STEP = 40
-const DROP = 52 // từ đường ngang của nhánh xuống tới tiêu đề màn
+export const HEAD = 56 // mã, tiêu đề và dòng trạng thái phía trên ảnh
+export const SH = HEAD + CH
+export const CHIP_H = 32
+export const BOX_BAR = 64
 const LANE_HEAD = 76
-const LANE_GAP = 96
-const LEFT = 48
-const TRUNK = 24 // đường dọc của nhánh nằm bên trái cột màn gốc
+const TEXT_W = 200
+const TEXT_H = 96
+const SPINE_GAP = 136 // đủ chỗ cho nhãn thao tác
+const COL_GAP = 56
+const LABELED_GAP = 136
+const ROW_GAP = 48
+const PAD_X = 28
+const PAD_BOTTOM = 28
+const SIBLING_GAP = 36
+const CANVAS_PAD = 56
+const LANE_GAP = 120
+const CHIP_STEP = 40
+const ENTRY_DROP = 96 // từ dưới nút nhánh tới mép trên khung nhánh
+const MAX_COLS = 3
 
-export type LNode = {
-  key: string
+export type Pt = [number, number]
+export type GNode = {
+  id: string
   kind: 'screen' | 'text'
-  id?: string
-  text?: JText
-  go?: string
   x: number
   y: number
   w: number
   h: number
   lane: string
   branch?: string
+  /** Dòng nhỏ dưới tiêu đề: thao tác dẫn vào màn (màn đầu của một chuỗi trong nhánh). */
+  state?: JText
   error?: boolean
+  text?: JText
+  go?: string
 }
-export type LChip = { branch: string; title: JText; count: number; open: boolean; error?: boolean; x: number; y: number; w: number; h: number }
-export type LEdge = { key: string; d: string; label?: JText; lx?: number; ly?: number; lw?: number; error?: boolean; branch?: string }
-export type LLane = { id: string; phase: 1 | 2; title: JText; desc: JText; x: number; y: number; w: number; h: number }
-export type Layout = { nodes: LNode[]; chips: LChip[]; edges: LEdge[]; lanes: LLane[]; width: number; height: number }
+export type GEdge = { key: string; from: string; to: string; points: Pt[]; label?: JText; labelAt?: Pt; error?: boolean; branch?: string }
+export type GChip = { branch: string; from: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number }
+export type GBox = { id: string; from: string; lane: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number; w: number; h: number }
+export type GLane = { id: string; phase: 1 | 2; title: JText; desc: JText; x: number; y: number }
+export type Graph = { lanes: GLane[]; nodes: GNode[]; edges: GEdge[]; chips: GChip[]; boxes: GBox[]; width: number; height: number }
 
-export function layoutJourney(lanes: JLane[], open: Set<string>, top = 40): Layout {
-  const nodes: LNode[] = []
-  const chips: LChip[] = []
-  const edges: LEdge[] = []
-  const out: LLane[] = []
-  let y = top
+export function layoutJourney(lanes: JLane[], open: Set<string>): Graph {
+  const nodes: GNode[] = []
+  const edges: GEdge[] = []
+  const chips: GChip[] = []
+  const boxes: GBox[] = []
+  const outLanes: GLane[] = []
   let width = 0
+  let top = CANVAS_PAD
 
   for (const lane of lanes) {
-    const laneTop = y
-    const rowTop = laneTop + LANE_HEAD
-    const cardTop = rowTop + LABEL
-    const cy = cardTop + CH / 2
-    let x = LEFT
-    const pos: Record<string, { x: number; i: number }> = {}
-    const spineNodes: LNode[] = []
-
-    lane.spine.forEach((s, i) => {
-      if (isScreen(s)) {
-        const n: LNode = { key: s.id, kind: 'screen', id: s.id, x, y: cardTop, w: CW, h: CH, lane: lane.id }
-        nodes.push(n)
-        spineNodes.push(n)
-        pos[s.id] = { x, i }
-        x += CW + GAP
-      } else {
-        const n: LNode = { key: s.key, kind: 'text', text: s.text, go: s.go, x, y: cy - TEXT_H / 2, w: TEXT_W, h: TEXT_H, lane: lane.id }
-        nodes.push(n)
-        spineNodes.push(n)
-        x += TEXT_W + GAP
-      }
-    })
-    // Đường nối trên trục chính, nhãn là thao tác.
-    lane.spine.forEach((s, i) => {
-      const a = spineNodes[i]
-      const b = spineNodes[i + 1]
-      if (!b) return
+    outLanes.push({ id: lane.id, phase: lane.phase, title: lane.title, desc: lane.desc, x: CANVAS_PAD, y: top })
+    const y0 = top + LANE_HEAD
+    const cy = y0 + HEAD + CH / 2 // đường trục: giữa ảnh
+    let x = CANVAS_PAD
+    const spine: GNode[] = []
+    for (const s of lane.spine) {
+      const n: GNode = isScreen(s)
+        ? { id: s.id, kind: 'screen', x, y: y0, w: CW, h: SH, lane: lane.id }
+        : { id: s.key, kind: 'text', x, y: cy - TEXT_H / 2, w: TEXT_W, h: TEXT_H, lane: lane.id, text: s.text, go: s.go }
+      spine.push(n)
+      x += n.w + SPINE_GAP
+    }
+    nodes.push(...spine)
+    for (let i = 0; i < spine.length - 1; i++) {
+      const a = spine[i]
+      const b = spine[i + 1]
+      const label = lane.spine[i].next
       const x1 = a.x + a.w
       const x2 = b.x
-      edges.push({ key: `${a.key}>${b.key}`, d: `M${x1} ${cy}H${x2}`, label: s.next, lx: x1 + 10, ly: cy - 8, lw: x2 - x1 - 20 })
-    })
-    width = Math.max(width, x - GAP + LEFT)
+      edges.push({ key: `${a.id}>${b.id}`, from: a.id, to: b.id, points: [[x1, cy], [x2, cy]], label, labelAt: label ? [(x1 + x2) / 2, cy] : undefined })
+    }
+    width = Math.max(width, x - SPINE_GAP + CANVAS_PAD)
 
-    // Nút nhánh dưới màn gốc.
-    const chipsOf: Record<string, number> = {}
+    // Nút nhánh dưới ảnh màn gốc.
+    const byFrom: Record<string, number> = {}
+    let chipsBottom = y0 + SH
     for (const b of lane.branches) {
-      const p = pos[b.from]
-      const k = (chipsOf[b.from] = (chipsOf[b.from] ?? 0) + 1) - 1
+      const p = spine.find((n) => n.id === b.from)!
+      const k = (byFrom[b.from] = (byFrom[b.from] ?? 0) + 1) - 1
       const count = b.chains.reduce((s, c) => s + c.nodes.length, 0)
-      chips.push({ branch: b.id, title: b.title, count, open: open.has(b.id), error: b.error, x: p.x, y: cardTop + CH + 14 + k * CHIP_STEP, w: CW, h: CHIP_H })
+      const y = y0 + SH + 16 + k * CHIP_STEP
+      chips.push({ branch: b.id, from: b.from, title: b.title, count, error: b.error, open: open.has(b.id), x: p.x, y })
+      chipsBottom = Math.max(chipsBottom, y + CHIP_H)
     }
-    const maxChips = Math.max(0, ...Object.values(chipsOf))
-    let rowY = cardTop + CH + 14 + maxChips * CHIP_STEP + 28
+    const boxY = chipsBottom + ENTRY_DROP
 
-    // Hàng của các nhánh đang mở: màn gốc bên phải xếp trước (gần trục). Nhánh không chồng lên nhau dùng chung hàng,
-    // miễn đường dọc của mọi nhánh không cắt qua ảnh của hàng nằm trên nó.
-    const ROW_H = DROP + LABEL + CH + 40
-    const rows = lane.branches
-      .map((b, order) => ({ b, order, i: pos[b.from].i }))
-      .filter((r) => open.has(r.b.id))
-      .sort((a, b) => b.i - a.i || a.order - b.order)
-    type Placed = { b: (typeof rows)[number]['b']; row: number; x0: number; x1: number; trunk: number }
-    const placed: Placed[] = []
-    for (const { b } of rows) {
-      const p = pos[b.from]
-      let cx = p.x
-      b.chains.forEach((c) => (cx += c.nodes.length * CW + (c.nodes.length - 1) * GAP + CHAIN_GAP))
-      const trunk = p.x - TRUNK
-      const x0 = trunk - 12
-      const x1 = cx - CHAIN_GAP + 56
-      const hits = (a0: number, a1: number, q: Placed) => a0 < q.x1 && q.x0 < a1
-      let row = 0
-      for (; row < placed.length; row++) {
-        const free = placed.every((q) => {
-          if (q.trunk === trunk) return q.row !== row // cùng màn gốc: chung đường dọc, khác hàng
-          if (q.row === row && hits(x0, x1, q)) return false // chồng ảnh trong cùng hàng
-          if (q.row < row && q.x0 <= trunk && trunk <= q.x1) return false // đường dọc của mình cắt hàng trên
-          if (q.row > row && x0 <= q.trunk && q.trunk <= x1) return false // mình chắn đường dọc của nhánh bên dưới
-          return true
-        })
-        if (free) break
+    // Khung nhánh: các chuỗi xếp thành hàng, tối đa 3 cột một hàng; một chuỗi không bị tách.
+    let minX = CANVAS_PAD
+    let laneBottom = chipsBottom
+    lane.branches.forEach((b, bi) => {
+      const anchor = spine.find((n) => n.id === b.from)!
+      const rows: (typeof b.chains)[] = [[]]
+      let cols = 0
+      for (const c of b.chains) {
+        if (cols > 0 && cols + c.nodes.length > MAX_COLS) {
+          rows.push([])
+          cols = 0
+        }
+        rows[rows.length - 1].push(c)
+        cols += c.nodes.length
       }
-      placed.push({ b, row, x0, x1, trunk })
-    }
-    const nRows = placed.reduce((m, q) => Math.max(m, q.row + 1), 0)
-    for (const { b, row, trunk: tx } of placed) {
-      const p = pos[b.from]
-      const chip = chips.find((c) => c.branch === b.id)!
-      const top = rowY + row * ROW_H
-      const busY = top + 6
-      const ctop = top + DROP + LABEL
-      const ccy = ctop + CH / 2
-      let cx = p.x
-      const drops: number[] = []
-      b.chains.forEach((c, ci) => {
-        const startX = cx
-        c.nodes.forEach((n, ni) => {
-          nodes.push({ key: n.id, kind: 'screen', id: n.id, x: cx, y: ctop, w: CW, h: CH, lane: lane.id, branch: b.id, error: c.error })
-          const nx = cx + CW + GAP
-          if (ni < c.nodes.length - 1) {
-            edges.push({ key: `${n.id}>${c.nodes[ni + 1].id}`, d: `M${cx + CW} ${ccy}H${nx}`, label: n.next, lx: cx + CW + 10, ly: ccy - 8, lw: GAP - 20, error: c.error, branch: b.id })
-          }
-          cx = ni < c.nodes.length - 1 ? nx : cx + CW
-        })
-        const dx = startX + CW / 2
-        drops.push(dx)
-        edges.push({
-          key: `${b.id}:drop${ci}`,
-          d: `M${dx} ${busY}V${top + DROP - 4}`,
-          label: c.action,
-          lx: dx + 8,
-          ly: busY + 6,
-          lw: CW / 2 + 40,
-          error: c.error ?? b.error,
-          branch: b.id,
-        })
-        cx += CHAIN_GAP
-      })
-      // Đường từ nút nhánh: sang trái, xuống, rồi ngang qua đầu các chuỗi.
-      const last = drops[drops.length - 1]
-      edges.push({
-        key: `${b.id}:trunk`,
-        d: `M${p.x} ${chip.y + CHIP_H / 2}H${tx}V${busY}H${Math.max(last, tx)}`,
-        error: b.error,
-        branch: b.id,
-      })
-      width = Math.max(width, cx - CHAIN_GAP + LEFT)
-    }
-    rowY += nRows * ROW_H
-
-    const h = rowY - laneTop
-    out.push({ id: lane.id, phase: lane.phase, title: lane.title, desc: lane.desc, x: LEFT, y: laneTop, w: 0, h })
-    y = laneTop + h + LANE_GAP
+      const rowW = rows.map((r) => r.reduce((w, c, i) => w + (i ? COL_GAP : 0) + c.nodes.length * CW + (c.nodes.length - 1) * LABELED_GAP, 0))
+      const w = Math.max(...rowW) + PAD_X * 2
+      const h = BOX_BAR + rows.length * SH + (rows.length - 1) * ROW_GAP + PAD_BOTTOM
+      const bx = Math.max(anchor.x - PAD_X, minX)
+      minX = bx + w + SIBLING_GAP
+      const isOpen = open.has(b.id)
+      const count = b.chains.reduce((s, c) => s + c.nodes.length, 0)
+      boxes.push({ id: b.id, from: b.from, lane: lane.id, title: b.title, count, error: b.error, open: isOpen, x: bx, y: boxY, w, h })
+      if (!isOpen) return
+      let ry = boxY + BOX_BAR
+      let first: GNode | undefined
+      for (const row of rows) {
+        let rx = bx + PAD_X
+        for (const chain of row) {
+          chain.nodes.forEach((n, i) => {
+            const g: GNode = { id: n.id, kind: 'screen', x: rx, y: ry, w: CW, h: SH, lane: lane.id, branch: b.id, error: chain.error, state: i === 0 ? chain.action : undefined }
+            nodes.push(g)
+            first ??= g
+            const nx = chain.nodes[i + 1]
+            if (nx) {
+              const ccy = ry + HEAD + CH / 2
+              const x1 = rx + CW
+              const x2 = rx + CW + LABELED_GAP
+              edges.push({ key: `${n.id}>${nx.id}`, from: n.id, to: nx.id, points: [[x1, ccy], [x2, ccy]], label: n.next, labelAt: n.next ? [(x1 + x2) / 2, ccy] : undefined, error: chain.error, branch: b.id })
+              rx = x2
+            } else rx += CW + COL_GAP
+          })
+        }
+        ry += SH + ROW_GAP
+      }
+      // Đường vào nhánh: từ dưới các nút nhánh của màn gốc xuống mép trên khung, ở cột của màn đầu.
+      const ax = anchor.x + anchor.w / 2
+      const ay = chipsBottom + 8
+      const ex = first!.x + CW / 2
+      const mid = ay + 20 + (bi % 4) * 14
+      edges.push({ key: `${b.id}:in`, from: b.from, to: first!.id, points: Math.abs(ax - ex) < 1 ? [[ax, ay], [ex, boxY]] : [[ax, ay], [ax, mid], [ex, mid], [ex, boxY]], error: b.error, branch: b.id })
+      laneBottom = Math.max(laneBottom, boxY + h)
+      width = Math.max(width, bx + w + CANVAS_PAD)
+    })
+    top = laneBottom + LANE_GAP
   }
-  for (const l of out) l.w = width - LEFT * 2
-  return { nodes, chips, edges, lanes: out, width, height: y - LANE_GAP + top }
+  return { lanes: outLanes, nodes, edges, chips, boxes, width, height: top - LANE_GAP + CANVAS_PAD }
+}
+
+/** Đường gấp khúc có góc bo 16 (connectorPath của ui-journey-review). */
+export function connectorPath(points: Pt[]) {
+  let d = `M ${points[0][0]} ${points[0][1]}`
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i]
+    const [px, py] = points[i - 1]
+    const [nx, ny] = points[i + 1]
+    const inc = Math.hypot(x - px, y - py)
+    const out = Math.hypot(nx - x, ny - y)
+    const r = Math.min(16, inc / 2, out / 2)
+    if (!r) continue
+    d += ` L ${x + ((px - x) * r) / inc} ${y + ((py - y) * r) / inc} Q ${x} ${y} ${x + ((nx - x) * r) / out} ${y + ((ny - y) * r) / out}`
+  }
+  const [lx, ly] = points[points.length - 1]
+  return `${d} L ${lx} ${ly}`
 }

@@ -1,174 +1,243 @@
 'use client'
 
-// Toàn cảnh luồng: canvas kéo, phóng to của mọi màn (ảnh thật), nhánh trạng thái và lỗi, màn chi tiết chạy thật.
-// Cách trình bày học từ OffloopHQ/ui-journey-review (MIT), dựng lại bằng shadcn và Lucide, không thêm thư viện.
+// Toàn cảnh luồng: canvas mọi màn (ảnh thật), nhánh trạng thái và lỗi, màn chi tiết, bảng lệnh ⌘K.
+// Học theo OffloopHQ/ui-journey-review (MIT) gần như mọi chi tiết: camera chạy ngoài React (src/lib/journey-camera.ts),
+// bố cục khung nhánh giữ chỗ (src/lib/journey-layout.ts), minimap vẽ bằng canvas, rê chuột lên màn làm nổi đường nối,
+// mở nhánh thì bay tới khung, thu gọn thì về chỗ cũ. Dựng bằng shadcn và Lucide, không thêm thư viện.
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronRight,
-  ChevronsDownUp,
-  ChevronsUpDown,
-  Info,
-  Languages,
-  Maximize,
-  Minus,
-  Plus,
-  Search,
-} from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Info, Languages, Maximize, Minus, Plus, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CASES, memberNames } from '@/cases/registry'
-import { isScreen, journeyOrder, JOURNEY, type JLane, type JText } from '@/data/journey'
+import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/journey'
 import type { UiLang } from '@/i18n/ui'
-import { CH, CW, LABEL, layoutJourney, type LNode } from '@/lib/journey-layout'
+import { JourneyCamera, type Cam } from '@/lib/journey-camera'
+import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GNode } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
-import { JourneyDetail } from './JourneyDetail'
+import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
+import { JourneyPalette, type PalItem } from './JourneyPalette'
 import { JS } from './strings'
-
-type Cam = { x: number; y: number; k: number }
-const KMIN = 0.08
-const KMAX = 2
-const clampK = (k: number) => Math.min(KMAX, Math.max(KMIN, k))
 
 /** Màn nằm ở làn nào, nhánh nào (để mở nhánh trước khi bay tới, và ghi vị trí trong màn chi tiết). */
 function whereIs(lanes: JLane[]) {
-  const m: Record<string, { lane: JLane; branch?: string; branchTitle?: JText }> = {}
+  const m: Record<string, { lane: JLane; branch?: string; branchTitle?: JText; error?: boolean }> = {}
   for (const lane of lanes) {
     for (const s of lane.spine) if (isScreen(s)) m[s.id] = { lane }
-    for (const b of lane.branches) for (const c of b.chains) for (const n of c.nodes) m[n.id] = { lane, branch: b.id, branchTitle: b.title }
+    for (const b of lane.branches) for (const c of b.chains) for (const n of c.nodes) m[n.id] = { lane, branch: b.id, branchTitle: b.title, error: c.error || b.error }
   }
   return m
 }
+const WHERE = whereIs(JOURNEY)
+const lanesFor = (p: Phase) => JOURNEY.filter((l) => p === 2 || l.phase === 1)
+const MINI_W = 156
+const MINI_H = 92
+const EASE = 'cubic-bezier(.2,0,0,1)'
 
 export function JourneyView() {
   const sp = useSearchParams()
   const [lang, setLang] = useState<Lang>(sp.get('lang') === 'en' ? 'en' : 'ja')
-  const [phase, setPhase] = useState<Phase>(sp.get('phase') === '2' ? 2 : 1)
   const [detail, setDetail] = useState<string | null>(() => {
     const d = sp.get('detail')
-    return d && CASES[d] && !CASES[d].doc ? d : null
+    return d && CASES[d] && !CASES[d].doc && WHERE[d] ? d : null
+  })
+  const [phase, setPhase] = useState<Phase>(() => {
+    const d = sp.get('detail') ?? sp.get('node')
+    return sp.get('phase') === '2' || (d && WHERE[d]?.lane.phase === 2) ? 2 : 1
   })
   const L: UiLang = lang === 'ja' ? 'ja' : 'vi'
   const ja = L === 'ja'
-  const tx = (t: JText) => memberNames(ja ? t.ja : t.vi, ja)
-  const title = (id: string) => memberNames(ja ? CASES[id].title.ja : CASES[id].title.vi, ja)
+  const tx = useCallback((t: JText) => memberNames(ja ? t.ja : t.vi, ja), [ja])
+  const title = useCallback((id: string) => memberNames(ja ? CASES[id].title.ja : CASES[id].title.vi, ja), [ja])
 
-  const lanes = useMemo(() => JOURNEY.filter((l) => phase === 2 || l.phase === 1), [phase])
-  const where = useMemo(() => whereIs(JOURNEY), [])
-  const order = useMemo(() => journeyOrder(lanes), [lanes])
+  const lanes = useMemo(() => lanesFor(phase), [phase])
   const [open, setOpen] = useState<Set<string>>(() => {
-    const n = sp.get('node')
-    const w = n ? whereIs(JOURNEY)[n] : undefined
+    const n = sp.get('detail') ?? sp.get('node')
+    const w = n ? WHERE[n] : undefined
     return new Set(w?.branch ? [w.branch] : [])
   })
-  const lay = useMemo(() => layoutJourney(lanes, open), [lanes, open])
+  const graph = useMemo(() => layoutJourney(lanes, open), [lanes, open])
   const allBranches = useMemo(() => lanes.flatMap((l) => l.branches.map((b) => b.id)), [lanes])
   const allOpen = allBranches.every((b) => open.has(b))
-
-  // Camera
-  const vp = useRef<HTMLDivElement>(null)
-  const [cam, setCam] = useState<Cam>({ x: 0, y: 0, k: 0.5 })
-  const [vs, setVs] = useState({ w: 1200, h: 800 })
-  const [anim, setAnim] = useState(false)
-  const [hi, setHi] = useState<string | null>(null)
-  const camRef = useRef(cam)
-  useLayoutEffect(() => {
-    camRef.current = cam
-  }, [cam])
-  const size = () => ({ w: vp.current?.clientWidth ?? 1200, h: vp.current?.clientHeight ?? 800 })
-
-  const animate = useCallback((c: Cam) => {
-    camRef.current = c
-    setAnim(true)
-    setCam(c)
-    window.setTimeout(() => setAnim(false), 320)
-  }, [])
-  const zoomAt = useCallback(
-    (px: number, py: number, f: number, smooth = false) => {
-      const c = camRef.current
-      const k = clampK(c.k * f)
-      const n = { k, x: px - ((px - c.x) * k) / c.k, y: py - ((py - c.y) * k) / c.k }
-      if (smooth) animate(n)
-      else {
-        camRef.current = n
-        setCam(n)
-      }
-    },
-    [animate],
+  const seq = useMemo<SeqItem[]>(
+    () => detailOrder(lanes).map((s) => ({ id: s.id, depth: s.depth, group: tx(WHERE[s.id].lane.title), meta: WHERE[s.id].branchTitle && tx(WHERE[s.id].branchTitle!), error: WHERE[s.id].error })),
+    [lanes, tx],
   )
-  const fitAll = useCallback(() => {
-    const { w, h } = size()
-    // Vừa bề ngang (cao quá thì bắt đầu từ trên, cuộn xuống để xem tiếp): thu cả chiều cao thì chữ quá nhỏ khi mở hết nhánh.
-    const k = clampK(Math.min(1, (w - 32) / lay.width))
-    animate({ k, x: Math.max(16, (w - lay.width * k) / 2), y: Math.max(8, (h - lay.height * k) / 2) })
-  }, [lay.width, lay.height, animate])
-  const centerCam = (n: LNode, k: number): Cam => {
-    const { w, h } = size()
-    const kk = clampK(Math.min(k, (h - 64) / (n.h + LABEL)))
-    return { k: kk, x: w / 2 - (n.x + n.w / 2) * kk, y: h / 2 - (n.y - LABEL / 2 + n.h / 2) * kk }
-  }
+
+  // --- Camera ----------------------------------------------------------------------------------------------
+  const vp = useRef<HTMLDivElement>(null)
+  const world = useRef<HTMLDivElement>(null)
+  const camera = useRef<JourneyCamera | null>(null)
+  const graphRef = useRef<Graph>(graph)
+  const detailRef = useRef<string | null>(detail)
+  const pct = useRef<HTMLSpanElement>(null)
+  const mini = useRef<HTMLCanvasElement>(null)
+  const miniWrap = useRef<HTMLDivElement>(null)
+  const [miniOn, setMiniOn] = useState(true)
+  const miniOnRef = useRef(true)
+  useLayoutEffect(() => {
+    graphRef.current = graph
+    detailRef.current = detail
+    miniOnRef.current = miniOn
+  })
+
+  /** Vẽ bản đồ thu nhỏ và ghi % (gọi sau mỗi lần camera ghi transform). Ẩn bản đồ khi đã thấy toàn bộ. */
+  const drawHud = useCallback((cam: Cam) => {
+    if (pct.current) pct.current.textContent = `${Math.round(cam.scale * 100)}%`
+    const cv = mini.current
+    const wrap = miniWrap.current
+    const c = camera.current
+    if (!cv || !wrap || !c) return
+    const g = graphRef.current
+    const { width: vw, height: vh } = c.viewportSize
+    const all = cam.x >= -2 && cam.y >= -2 && cam.x + g.width * cam.scale <= vw + 2 && cam.y + g.height * cam.scale <= vh + 2
+    const show = miniOnRef.current && !all && vw >= 640
+    wrap.style.opacity = show ? '1' : '0'
+    wrap.style.pointerEvents = show ? 'auto' : 'none'
+    if (!show) return
+    const dpr = window.devicePixelRatio || 1
+    if (cv.width !== MINI_W * dpr) {
+      cv.width = MINI_W * dpr
+      cv.height = MINI_H * dpr
+    }
+    const ctx = cv.getContext('2d')!
+    const css = getComputedStyle(cv)
+    const k = Math.min((MINI_W - 12) / g.width, (MINI_H - 12) / g.height)
+    const ox = (MINI_W - g.width * k) / 2
+    const oy = (MINI_H - g.height * k) / 2
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.clearRect(0, 0, MINI_W, MINI_H)
+    ctx.fillStyle = css.getPropertyValue('--muted-foreground')
+    ctx.globalAlpha = 0.12
+    for (const b of g.boxes) if (b.open) ctx.fillRect(ox + b.x * k, oy + b.y * k, b.w * k, b.h * k)
+    ctx.globalAlpha = 0.45
+    ctx.strokeStyle = css.getPropertyValue('--muted-foreground')
+    ctx.lineWidth = 0.5
+    ctx.beginPath()
+    for (const e of g.edges) e.points.forEach(([x, y], i) => (i ? ctx.lineTo(ox + x * k, oy + y * k) : ctx.moveTo(ox + x * k, oy + y * k)))
+    ctx.stroke()
+    for (const n of g.nodes) {
+      ctx.fillStyle = css.getPropertyValue(n.error ? '--destructive' : '--foreground')
+      ctx.globalAlpha = n.kind === 'text' ? 0.18 : 0.4
+      ctx.fillRect(ox + n.x * k, oy + (n.y + (n.kind === 'screen' ? HEAD : 0)) * k, Math.max(1, n.w * k), Math.max(1, (n.h - (n.kind === 'screen' ? HEAD : 0)) * k))
+    }
+    ctx.globalAlpha = 1
+    ctx.strokeStyle = css.getPropertyValue('--primary')
+    ctx.lineWidth = 1.5
+    const rx = ox + (-cam.x / cam.scale) * k
+    const ry = oy + (-cam.y / cam.scale) * k
+    ctx.strokeRect(rx, ry, (vw / cam.scale) * k, (vh / cam.scale) * k)
+    wrap.dataset.k = String(k)
+    wrap.dataset.ox = String(ox)
+    wrap.dataset.oy = String(oy)
+  }, [])
+
+  const focusNode = (n: GNode, animate: boolean) =>
+    camera.current?.focusBounds({ x: n.x - 32, y: n.y - 24, width: n.w + 64, height: n.h + 48 }, animate, Math.max(0.75, Math.min(1, camera.current.cam.scale)))
+
+  const [hi, setHi] = useState<string | null>(null)
   const hiTimer = useRef(0)
   /** Mở nhánh (và phase 2) nếu cần, tính bố cục mới ngay rồi bay tới màn. */
-  const flyTo = (id: string, smooth = true) => {
-    const w = where[id]
+  const flyTo = (id: string, animate = true) => {
+    const w = WHERE[id]
     const ph: Phase = w?.lane.phase === 2 ? 2 : phase
     const op = w?.branch && !open.has(w.branch) ? new Set(open).add(w.branch) : open
     if (ph !== phase) setPhase(ph)
     if (op !== open) setOpen(op)
-    const n = layoutJourney(JOURNEY.filter((l) => ph === 2 || l.phase === 1), op).nodes.find((x) => x.id === id)
+    const n = layoutJourney(lanesFor(ph), op).nodes.find((x) => x.id === id)
     if (!n) return
-    const c = centerCam(n, Math.max(camRef.current.k, 0.75))
-    if (smooth) animate(c)
-    else {
-      camRef.current = c
-      setCam(c)
-    }
+    focusNode(n, animate)
     setHi(id)
     window.clearTimeout(hiTimer.current)
     hiTimer.current = window.setTimeout(() => setHi(null), 2400)
   }
 
-  // Lần đầu: đo khung, vừa bề ngang và bắt đầu từ trên cùng (hoặc bay tới ?node=).
-  // Kích thước khung chỉ biết sau khi DOM có, nên đặt camera trong layout effect.
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useLayoutEffect(() => {
-    const el = vp.current
-    if (!el) return
-    const measure = () => setVs({ w: el.clientWidth, h: el.clientHeight })
-    measure()
-    const node = sp.get('node')
-    if (node && where[node]) flyTo(node, false)
-    else {
-      // Màn hẹp (điện thoại): không thu cả bề ngang (chữ quá nhỏ), bắt đầu ở 45% từ góc trái.
-      const k = clampK(Math.min(1, Math.max((el.clientWidth - 32) / lay.width, el.clientWidth < 768 ? 0.45 : 0)))
-      const c = { k, x: Math.max(16, (el.clientWidth - lay.width * k) / 2), y: 8 }
-      camRef.current = c
-      setCam(c)
+  // Tạo camera một lần; vị trí đầu: 100% từ góc trái trên (như ui-journey-review), hoặc bay tới ?node=.
+  useEffect(() => {
+    const v = vp.current
+    const w = world.current
+    if (!v || !w) return
+    const cam = new JourneyCamera(v, w, {
+      view: () => graphRef.current,
+      onCommit: drawHud,
+      panOk: '[data-testid=j-card]',
+      blocked: () => detailRef.current !== null,
+    })
+    camera.current = cam
+    const node = sp.get('node') ?? sp.get('detail')
+    const n = node ? graphRef.current.nodes.find((x) => x.id === node) : undefined
+    if (n) focusNode(n, false)
+    else cam.flyTo(0, 0, 1, false)
+    return () => {
+      cam.destroy()
+      camera.current = null
     }
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-    // Đo DOM một lần lúc mở trang.
+    // Chỉ tạo lúc mở trang.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Link: ?lang=en&phase=2&detail=a8 (giữ trạng thái để gửi cho người khác).
+  // Bố cục đổi (mở nhánh, đổi phase): màn, đường nối mới hiện dần (lệch nhau 36 ms), vẽ lại minimap.
+  const seen = useRef<Set<string> | null>(null)
+  useLayoutEffect(() => {
+    const w = world.current
+    const prev = seen.current
+    seen.current = new Set([...graph.nodes.map((n) => n.id), ...graph.edges.map((e) => e.key)])
+    if (camera.current) drawHud(camera.current.cam)
+    if (!w || !prev || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let i = 0
+    w.querySelectorAll<HTMLElement>('[data-node]').forEach((el) => {
+      if (prev.has(el.dataset.node!)) return
+      el.animate([{ opacity: 0, transform: 'translateY(12px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: Math.min(i++, 12) * 36, easing: EASE, fill: 'backwards' })
+    })
+    w.querySelectorAll<SVGPathElement>('path[data-edge]').forEach((el) => {
+      if (prev.has(el.dataset.edge!)) return
+      el.animate([{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }], { duration: 420, delay: 120, easing: EASE, fill: 'backwards' })
+    })
+    w.querySelectorAll<HTMLElement>('[data-box]').forEach((el) => {
+      if (prev.has(`box:${el.dataset.box}`)) return
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE, fill: 'backwards' })
+    })
+    for (const b of graph.boxes) if (b.open) seen.current.add(`box:${b.id}`)
+  }, [graph, drawHud])
+
+  useEffect(() => {
+    if (camera.current) drawHud(camera.current.cam)
+  }, [miniOn, drawHud])
+
+  // --- Nhánh ------------------------------------------------------------------------------------------------
+  const before = useRef<Record<string, Cam>>({})
+  const toggleBranch = (b: string) => {
+    const c = camera.current
+    if (open.has(b)) {
+      const n = new Set(open)
+      n.delete(b)
+      setOpen(n)
+      const back = before.current[b]
+      delete before.current[b]
+      if (back && c) c.flyTo(back.x, back.y, back.scale)
+      return
+    }
+    const n = new Set(open).add(b)
+    setOpen(n)
+    const box = layoutJourney(lanes, n).boxes.find((x) => x.id === b)
+    if (!c || !box) return
+    before.current[b] = { ...c.cam }
+    c.focusBounds({ x: box.x - 24, y: box.y - 120, width: box.w + 48, height: box.h + 144 }, true, Math.min(1, Math.max(c.cam.scale, 0.5)))
+  }
+
+  // --- Link: ?lang=en&phase=2&detail=a8 (giữ trạng thái để gửi cho người khác) --------------------------------
   useEffect(() => {
     document.documentElement.lang = ja ? 'ja' : 'vi'
     document.title = `${JS(L, 'title')} · MGA Live`
   }, [ja, L])
   const urlFor = useCallback(
-    (d: string | null) => {
+    (d: string | null, ph: Phase = phase) => {
       const q = new URLSearchParams()
       if (lang === 'en') q.set('lang', 'en')
-      if (phase === 2) q.set('phase', '2')
+      if (ph === 2) q.set('phase', '2')
       if (d) q.set('detail', d)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
@@ -177,144 +246,133 @@ export function JourneyView() {
   )
   const pushed = useRef(false)
   useEffect(() => {
-    window.history.replaceState(window.history.state, '', urlFor(detail))
-    // detail tự quản lý lịch sử bên dưới
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, phase])
+    window.history.replaceState(window.history.state, '', urlFor(detailRef.current))
+  }, [urlFor])
   useEffect(() => {
     const pop = () => {
       pushed.current = false
       const d = new URLSearchParams(window.location.search).get('detail')
-      setDetail(d && CASES[d] ? d : null)
+      setDetail(d && CASES[d] && WHERE[d] ? d : null)
     }
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
   }, [])
-  const openDetail = useCallback(
-    (id: string) => {
-      if (detail) window.history.replaceState(window.history.state, '', urlFor(id))
-      else {
-        window.history.pushState(window.history.state, '', urlFor(id))
-        pushed.current = true
-      }
-      setDetail(id)
-    },
-    [detail, urlFor],
-  )
+  /** Mở màn chi tiết; mở sẵn nhánh và phase của màn để khi đóng, ảnh bay về đúng thẻ. */
+  const openDetail = (id: string) => {
+    const w = WHERE[id]
+    const ph: Phase = w?.lane.phase === 2 ? 2 : phase
+    if (ph !== phase) setPhase(ph)
+    if (w?.branch && !open.has(w.branch)) setOpen(new Set(open).add(w.branch))
+    if (detail) window.history.replaceState(window.history.state, '', urlFor(id, ph))
+    else {
+      window.history.pushState(window.history.state, '', urlFor(id, ph))
+      pushed.current = true
+    }
+    setDetail(id)
+  }
   const closeDetail = () => {
-    const id = detail
     if (pushed.current) {
       pushed.current = false
       window.history.back()
     } else window.history.replaceState(window.history.state, '', urlFor(null))
     setDetail(null)
-    if (id) flyTo(id)
+  }
+  const cardRect = (id: string, closing: boolean) => {
+    const img = world.current?.querySelector<HTMLImageElement>(`[data-testid=j-card][data-id="${id}"] img`)
+    if (!img) return null
+    if (closing) {
+      const r = img.getBoundingClientRect()
+      const v = vp.current!.getBoundingClientRect()
+      const inView = r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom && r.width > 40
+      const n = graphRef.current.nodes.find((x) => x.id === id)
+      if (!inView && n) focusNode(n, false)
+    }
+    return img.getBoundingClientRect()
   }
 
-  // Kéo, cuộn, chụm hai ngón
-  const ptr = useRef(new Map<number, { x: number; y: number }>())
-  const drag = useRef({ moved: false, sx: 0, sy: 0, pinch: 0 })
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return
-    ptr.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (ptr.current.size === 1) drag.current = { moved: false, sx: e.clientX, sy: e.clientY, pinch: 0 }
-  }
-  const onPointerMove = (e: React.PointerEvent) => {
-    const p = ptr.current.get(e.pointerId)
-    if (!p) return
-    const pts = [...ptr.current.values()]
-    if (pts.length === 2) {
-      const r = vp.current!.getBoundingClientRect()
-      const [a, b] = pts
-      const d0 = Math.hypot(a.x - b.x, a.y - b.y)
-      ptr.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      const [a2, b2] = [...ptr.current.values()]
-      const d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y)
-      const mx = (a2.x + b2.x) / 2 - r.left
-      const my = (a2.y + b2.y) / 2 - r.top
-      drag.current.moved = true
-      if (d0 > 0) zoomAt(mx, my, d1 / d0)
-      return
-    }
-    const dx = e.clientX - p.x
-    const dy = e.clientY - p.y
-    ptr.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (!drag.current.moved && Math.hypot(e.clientX - drag.current.sx, e.clientY - drag.current.sy) < 5) return
-    if (!drag.current.moved) {
-      drag.current.moved = true
-      vp.current?.setPointerCapture(e.pointerId)
-    }
-    setCam((c) => ({ ...c, x: c.x + dx, y: c.y + dy }))
-  }
-  const onPointerUp = (e: React.PointerEvent) => {
-    ptr.current.delete(e.pointerId)
-  }
+  // --- Phím tắt ----------------------------------------------------------------------------------------------
+  const [pal, setPal] = useState(false)
   useEffect(() => {
-    const el = vp.current
-    if (!el) return
-    const wheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('[data-noscroll]')) return
-      e.preventDefault()
-      const r = el.getBoundingClientRect()
-      if (e.ctrlKey || e.metaKey) zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.01))
-      else setCam((c) => ({ ...c, x: c.x - e.deltaX, y: c.y - e.deltaY }))
-    }
-    el.addEventListener('wheel', wheel, { passive: false })
-    return () => el.removeEventListener('wheel', wheel)
-  }, [zoomAt])
-
-  // Phím tắt
-  const searchRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (detail) return
+    const down = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        searchRef.current?.focus()
+        setPal((p) => !p)
         return
       }
+      if (detail || pal) return
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return
-      const { w, h } = size()
-      if (e.key === '/') {
+      if (t.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return
+      const c = camera.current
+      if (!c) return
+      const step = e.shiftKey ? 320 : 120
+      if (e.key === ' ' && !t.closest('button, a')) {
         e.preventDefault()
-        searchRef.current?.focus()
-      } else if (e.key === '+' || e.key === '=') zoomAt(w / 2, h / 2, 1.25, true)
-      else if (e.key === '-' || e.key === '_') zoomAt(w / 2, h / 2, 0.8, true)
-      else if (e.key === '0') fitAll()
-      else if (e.key === '1') zoomAt(w / 2, h / 2, 1 / camRef.current.k, true)
+        c.setSpace(true)
+      } else if (e.key === '/') {
+        e.preventDefault()
+        setPal(true)
+      } else if (e.key === '+' || e.key === '=') c.zoomStep(1)
+      else if (e.key === '-' || e.key === '_') c.zoomStep(-1)
+      else if (e.key === '0') c.fit()
+      else if (e.key === '1') c.reset100()
+      else if (e.key.toLowerCase() === 'm') setMiniOn((m) => !m)
+      else if (e.key === 'ArrowLeft') c.panBy(step, 0)
+      else if (e.key === 'ArrowRight') c.panBy(-step, 0)
+      else if (e.key === 'ArrowUp') c.panBy(0, step)
+      else if (e.key === 'ArrowDown') c.panBy(0, -step)
+      else return
+      if (e.key.startsWith('Arrow')) e.preventDefault()
     }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [detail, zoomAt, fitAll])
+    const up = (e: KeyboardEvent) => {
+      if (e.key === ' ') camera.current?.setSpace(false)
+    }
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+    }
+  }, [detail, pal])
 
-  // Tìm màn
-  const [q, setQ] = useState('')
-  const [qi, setQi] = useState(0)
-  const [qOpen, setQOpen] = useState(false)
-  const results = useMemo(() => {
-    const n = q.trim().toLowerCase()
-    if (!n) return []
-    const ids = journeyOrder(JOURNEY)
-    return ids
-      .filter((id) => {
-        const c = CASES[id]
-        const w = where[id]
-        const hay = [id, c.title.vi, c.title.ja, memberNames(ja ? c.title.ja : c.title.vi, ja), w?.lane.title.vi, w?.lane.title.ja, w?.branchTitle?.vi, w?.branchTitle?.ja]
-          .join(' ')
-          .toLowerCase()
-        return hay.includes(n)
-      })
-      .slice(0, 8)
-  }, [q, where, ja])
-  const pick = (id: string) => {
-    setQ('')
-    setQOpen(false)
-    searchRef.current?.blur()
-    flyTo(id)
+  // --- Rê chuột lên màn: đường nối của màn nổi lên, đường khác mờ đi ------------------------------------------
+  const trace = (id: string | null) => {
+    const w = world.current
+    if (!w) return
+    w.classList.toggle('tracing', !!id)
+    w.querySelectorAll<SVGPathElement>('[data-edge]').forEach((p) => {
+      const on = !!id && (p.dataset.from === id || p.dataset.to === id)
+      p.classList.toggle('on', on)
+      p.setAttribute('marker-end', `url(#${on ? 'jm-on' : p.dataset.error ? 'jm-err' : 'jm'})`)
+    })
+    w.querySelectorAll<HTMLElement>('[data-label]').forEach((l) => l.classList.toggle('on', !!id && (l.dataset.from === id || l.dataset.to === id)))
   }
 
-  // Hướng dẫn (ẩn khi đã bấm Đã hiểu)
+  // --- Đang tải: chờ ảnh trong khung nhìn đầu tiên (tối đa 850 ms) ---------------------------------------------
+  const [load, setLoad] = useState<number | null>(0)
+  useEffect(() => {
+    const v = vp.current?.getBoundingClientRect()
+    const imgs = [...(world.current?.querySelectorAll('img') ?? [])].filter((im) => {
+      const r = im.getBoundingClientRect()
+      return v && r.right > v.left && r.left < v.right && r.bottom > v.top && r.top < v.bottom
+    })
+    let done = imgs.filter((im) => im.complete).length
+    const finish = () => setLoad(null)
+    const tick = () => (done >= imgs.length ? finish() : setLoad(Math.round((done / imgs.length) * 100)))
+    const t0 = window.setTimeout(tick, 0)
+    const cap = window.setTimeout(finish, 850)
+    const on = () => {
+      done++
+      tick()
+    }
+    imgs.forEach((im) => !im.complete && im.addEventListener('load', on, { once: true }))
+    return () => {
+      window.clearTimeout(t0)
+      window.clearTimeout(cap)
+      imgs.forEach((im) => im.removeEventListener('load', on))
+    }
+  }, [])
+
+  // --- Hướng dẫn (ẩn khi đã bấm Đã hiểu) --------------------------------------------------------------------
   const [help, setHelp] = useState(false)
   useEffect(() => {
     try {
@@ -332,35 +390,35 @@ export function JourneyView() {
     } catch {}
   }
 
-  const toggleBranch = (b: string) =>
-    setOpen((o) => {
-      const n = new Set(o)
-      if (n.has(b)) n.delete(b)
-      else n.add(b)
-      return n
-    })
-  const clickGuard = (e: React.MouseEvent) => {
-    if (drag.current.moved) {
-      e.stopPropagation()
-      e.preventDefault()
-      drag.current.moved = false
-    }
-  }
+  // --- Bảng lệnh ---------------------------------------------------------------------------------------------
+  const palItems: PalItem[] = [
+    ...detailOrder(JOURNEY).map((s) => ({
+      key: s.id,
+      kind: 'screen' as const,
+      code: s.id.toUpperCase(),
+      title: title(s.id),
+      meta: [tx(WHERE[s.id].lane.title), WHERE[s.id].branchTitle && tx(WHERE[s.id].branchTitle!)].filter(Boolean).join(' / '),
+      run: (d: boolean) => (d ? openDetail(s.id) : flyTo(s.id)),
+    })),
+    { key: 'fit', kind: 'action', title: JS(L, 'actFit'), meta: '0', run: () => camera.current?.fit() },
+    { key: '100', kind: 'action', title: JS(L, 'act100'), meta: '1', run: () => camera.current?.reset100() },
+    { key: 'mini', kind: 'action', title: JS(L, 'actMini'), meta: 'M', run: () => setMiniOn((m) => !m) },
+    { key: 'expand', kind: 'action', title: JS(L, allOpen ? 'collapse' : 'expand'), run: () => setOpen(allOpen ? new Set() : new Set(allBranches)) },
+    { key: 'phase', kind: 'action', title: JS(L, phase === 2 ? 'actPhase1' : 'actPhase2'), run: () => setPhase(phase === 2 ? 1 : 2) },
+    { key: 'lang', kind: 'action', title: JS(L, 'actLang'), run: () => setLang(lang === 'ja' ? 'en' : 'ja') },
+  ]
 
-  const screens = order.length
-  const dIdx = detail ? order.indexOf(detail) : -1
-  const dWhere = detail ? where[detail] : undefined
+  const dWhere = detail ? WHERE[detail] : undefined
+  const dChips: DetailChip[] =
+    detail && dWhere && !dWhere.branch
+      ? dWhere.lane.branches.filter((b) => b.from === detail).map((b) => ({ id: b.id, title: tx(b.title), first: b.chains[0].nodes[0].id, error: b.error }))
+      : []
 
-  // Bản đồ thu nhỏ
-  const MW = 176
-  const mk = Math.min(MW / lay.width, 200 / lay.height)
-  const { w: vw, h: vh } = vs
-  const mini = { x: (-cam.x / cam.k) * mk, y: (-cam.y / cam.k) * mk, w: (vw / cam.k) * mk, h: (vh / cam.k) * mk }
-  const miniGo = (e: React.PointerEvent<HTMLDivElement>) => {
+  const miniScrub = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const d = miniWrap.current?.dataset
+    if (!d?.k || !camera.current) return
     const r = e.currentTarget.getBoundingClientRect()
-    const gx = (e.clientX - r.left) / mk
-    const gy = (e.clientY - r.top) / mk
-    setCam((c) => ({ ...c, x: vw / 2 - gx * c.k, y: vh / 2 - gy * c.k }))
+    camera.current.centerOn((e.clientX - r.left - Number(d.ox)) / Number(d.k), (e.clientY - r.top - Number(d.oy)) / Number(d.k), e.type === 'pointerdown')
   }
 
   return (
@@ -371,83 +429,15 @@ export function JourneyView() {
           {JS(L, 'back')}
         </Link>
         <div className="mr-auto grid min-w-0">
-          <h1 className="truncate text-base font-semibold tracking-tight md:text-xl">{JS(L, 'title')}</h1>
-          <p className="text-xs text-muted-foreground">{JS(L, 'sub', screens)}</p>
+          <h1 className="truncate text-sm font-semibold">{JS(L, 'title')}</h1>
+          <p className="truncate text-xs text-muted-foreground">{JS(L, 'sub', seq.length)}</p>
         </div>
-
-        <div className="relative w-full sm:w-64">
-          <InputGroup>
-            <InputGroupAddon>
-              <Search />
-            </InputGroupAddon>
-            <InputGroupInput
-              ref={searchRef}
-              type="search"
-              value={q}
-              data-testid="j-search"
-              role="combobox"
-              aria-expanded={qOpen && !!q}
-              aria-controls="j-results"
-              aria-label={JS(L, 'search')}
-              placeholder={JS(L, 'search')}
-              autoComplete="off"
-              onFocus={() => setQOpen(true)}
-              onBlur={() => window.setTimeout(() => setQOpen(false), 150)}
-              onChange={(e) => {
-                setQ(e.target.value)
-                setQi(0)
-                setQOpen(true)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowDown') setQi((i) => Math.min(results.length - 1, i + 1))
-                else if (e.key === 'ArrowUp') setQi((i) => Math.max(0, i - 1))
-                else if (e.key === 'Enter' && results[qi]) pick(results[qi])
-                else if (e.key === 'Escape') {
-                  setQ('')
-                  e.currentTarget.blur()
-                }
-              }}
-            />
-          </InputGroup>
-          {qOpen && q && (
-            <ul
-              id="j-results"
-              role="listbox"
-              className="absolute top-full right-0 left-0 z-40 mt-1 grid max-h-80 overflow-y-auto rounded-3xl bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10"
-            >
-              {results.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">{JS(L, 'noResult')}</li>}
-              {results.map((id, i) => (
-                <li key={id} role="option" aria-selected={i === qi}>
-                  <button
-                    type="button"
-                    data-testid="j-result"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => pick(id)}
-                    className={cn('flex w-full items-baseline gap-2 rounded-2xl px-3 py-2 text-left text-sm', i === qi && 'bg-accent text-accent-foreground')}
-                  >
-                    <b className="w-8 flex-none text-xs tabular-nums">{id.toUpperCase()}</b>
-                    <span className="min-w-0 flex-1">
-                      {title(id)}
-                      <small className="block text-xs text-muted-foreground">
-                        {tx(where[id].lane.title)}
-                        {where[id].branchTitle && ` / ${tx(where[id].branchTitle!)}`}
-                      </small>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <ToggleGroup
-          variant="outline"
-          size="sm"
-          spacing={0}
-          aria-label={JS(L, 'phase')}
-          value={[String(phase)]}
-          onValueChange={(v: string[]) => v[0] && setPhase(v[0] === '2' ? 2 : 1)}
-        >
+        <Button variant="outline" size="sm" data-testid="j-search" onClick={() => setPal(true)} className="max-sm:order-last max-sm:w-full max-sm:justify-start">
+          <Search data-icon="inline-start" />
+          <span className="text-muted-foreground">{JS(L, 'palette')}</span>
+          <kbd className="ml-2 rounded-md bg-muted px-1.5 text-[11px] text-muted-foreground max-sm:hidden">⌘K</kbd>
+        </Button>
+        <ToggleGroup variant="outline" size="sm" spacing={0} aria-label={JS(L, 'phase')} value={[String(phase)]} onValueChange={(v: string[]) => v[0] && setPhase(v[0] === '2' ? 2 : 1)}>
           <ToggleGroupItem value="1" data-testid="j-ph1">
             {JS(L, 'ph1')}
           </ToggleGroupItem>
@@ -455,12 +445,10 @@ export function JourneyView() {
             {JS(L, 'ph12')}
           </ToggleGroupItem>
         </ToggleGroup>
-
         <Button variant="outline" size="sm" data-testid="j-expand" onClick={() => setOpen(allOpen ? new Set() : new Set(allBranches))}>
           {allOpen ? <ChevronsDownUp data-icon="inline-start" /> : <ChevronsUpDown data-icon="inline-start" />}
           {JS(L, allOpen ? 'collapse' : 'expand')}
         </Button>
-
         <ToggleGroup variant="outline" size="sm" spacing={0} aria-label="Language" value={[lang]} onValueChange={(v: string[]) => v[0] && setLang(v[0] as Lang)}>
           <ToggleGroupItem value="ja" data-testid="j-ja">
             <Languages data-icon="inline-start" />
@@ -477,79 +465,91 @@ export function JourneyView() {
         role="region"
         aria-label={JS(L, 'canvas')}
         data-testid="j-canvas"
-        className="relative flex-1 cursor-grab touch-none overflow-hidden bg-muted/50 select-none active:cursor-grabbing"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onClickCapture={clickGuard}
+        className="relative flex-1 cursor-grab touch-none overflow-hidden bg-muted/40 select-none [&.is-panning]:cursor-grabbing"
       >
-        <div
-          data-testid="j-world"
-          className="absolute top-0 left-0 origin-top-left"
-          style={{
-            width: lay.width,
-            height: lay.height,
-            transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})`,
-            transition: anim ? 'transform 300ms cubic-bezier(.2,0,0,1)' : undefined,
-          }}
-        >
-          {lay.lanes.map((l) => (
-            <section
-              key={l.id}
-              data-testid="j-lane"
-              data-lane={l.id}
-              className="absolute rounded-4xl bg-background shadow-md ring-1 ring-foreground/5"
-              style={{ left: l.x - 36, top: l.y, width: l.w + 72, height: l.h }}
-            >
-              <header className="flex items-baseline gap-3 px-6 pt-5">
-                <h2 className="text-xl font-semibold tracking-tight">{tx(l.title)}</h2>
-                <Badge variant={l.phase === 2 ? 'secondary' : 'outline'}>{JS(L, 'phaseBadge', l.phase)}</Badge>
-                <p className="truncate text-sm text-muted-foreground">{tx(l.desc)}</p>
-              </header>
-            </section>
+        <div ref={world} data-testid="j-world" className="group/w absolute top-0 left-0 origin-top-left will-change-transform" style={{ width: graph.width, height: graph.height }}>
+          {graph.lanes.map((l) => (
+            <div key={l.id} data-testid="j-lane" data-lane={l.id} className="absolute flex items-baseline gap-3 whitespace-nowrap" style={{ left: l.x, top: l.y }}>
+              <h2 className="text-xl font-semibold tracking-tight">{tx(l.title)}</h2>
+              <Badge variant={l.phase === 2 ? 'secondary' : 'outline'}>{JS(L, 'phaseBadge', l.phase)}</Badge>
+              <p className="text-sm text-muted-foreground">{tx(l.desc)}</p>
+            </div>
           ))}
 
-          <svg aria-hidden className="pointer-events-none absolute inset-0 overflow-visible" width={lay.width} height={lay.height}>
+          {graph.boxes
+            .filter((b) => b.open)
+            .map((b) => (
+              <section
+                key={b.id}
+                data-testid="j-region"
+                data-box={b.id}
+                aria-label={tx(b.title)}
+                className={cn('absolute rounded-3xl bg-muted ring-1 ring-foreground/5', b.error && 'bg-destructive/5 ring-destructive/15')}
+                style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+              >
+                <header className="flex h-16 items-center gap-2 pr-3 pl-7">
+                  <h3 className={cn('truncate text-sm font-medium', b.error && 'text-destructive')}>{tx(b.title)}</h3>
+                  <span className="text-xs text-muted-foreground tabular-nums">{JS(L, 'screens', b.count)}</span>
+                  <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label={JS(L, 'closeBranch')} data-testid="j-region-x" onClick={() => toggleBranch(b.id)}>
+                    <X />
+                  </Button>
+                </header>
+              </section>
+            ))}
+
+          <svg aria-hidden className="pointer-events-none absolute inset-0 overflow-visible" width={graph.width} height={graph.height}>
             <defs>
-              <marker id="j-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 1L9 5L0 9z" className="fill-muted-foreground" />
-              </marker>
-              <marker id="j-arr-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 1L9 5L0 9z" className="fill-destructive" />
-              </marker>
+              {(
+                [
+                  ['jm', 'text-foreground/30'],
+                  ['jm-err', 'text-destructive/70'],
+                  ['jm-on', 'text-foreground/80'],
+                ] as const
+              ).map(([id, c]) => (
+                <marker key={id} id={id} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse" className={c}>
+                  <path d="M2 1.5L8.5 5L2 8.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                </marker>
+              ))}
             </defs>
-            {lay.edges.map((e) => (
+            {graph.edges.map((e) => (
               <path
                 key={e.key}
-                d={e.d}
+                data-edge={e.key}
+                data-from={e.from}
+                data-to={e.to}
+                data-error={e.error ? '1' : undefined}
+                d={connectorPath(e.points)}
+                pathLength={1}
                 fill="none"
-                strokeWidth={1.75}
-                strokeLinejoin="round"
-                strokeDasharray={e.error ? '6 5' : undefined}
-                className={e.error ? 'stroke-destructive' : 'stroke-muted-foreground/60'}
-                markerEnd={e.key.endsWith(':trunk') ? undefined : `url(#${e.error ? 'j-arr-e' : 'j-arr'})`}
+                strokeWidth={1}
+                markerEnd={`url(#${e.error ? 'jm-err' : 'jm'})`}
+                className={cn(
+                  'transition-[opacity,stroke] duration-150 group-[.tracing]/w:opacity-20 [&.on]:opacity-100! [&.on]:stroke-foreground/80',
+                  e.error ? 'stroke-destructive/60' : 'stroke-foreground/30',
+                )}
               />
             ))}
           </svg>
 
-          {lay.edges.map((e) =>
-            e.label ? (
+          {graph.edges.map((e) =>
+            e.label && e.labelAt ? (
               <span
-                key={e.key + 'l'}
+                key={e.key + ':l'}
+                data-label
+                data-from={e.from}
+                data-to={e.to}
                 className={cn(
-                  'absolute text-xs leading-tight',
+                  'absolute w-[124px] -translate-x-1/2 -translate-y-full pb-1.5 text-center text-xs leading-snug text-balance transition-opacity duration-150 group-[.tracing]/w:opacity-30 [&.on]:opacity-100! [&.on]:text-foreground',
                   e.error ? 'text-destructive' : 'text-muted-foreground',
-                  e.key.includes(':drop') ? 'text-left' : '-translate-y-full text-center',
                 )}
-                style={{ left: e.lx, top: e.ly, width: e.lw }}
+                style={{ left: e.labelAt[0], top: e.labelAt[1] }}
               >
                 {tx(e.label)}
               </span>
             ) : null,
           )}
 
-          {lay.chips.map((c) => (
+          {graph.chips.map((c) => (
             <button
               key={c.branch}
               type="button"
@@ -558,62 +558,71 @@ export function JourneyView() {
               aria-expanded={c.open}
               onClick={() => toggleBranch(c.branch)}
               className={cn(
-                'absolute flex items-center gap-1.5 rounded-full border bg-background px-3 text-left text-xs font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/30',
-                c.error && 'border-destructive/30 text-destructive',
+                'absolute flex max-w-[200px] items-center gap-1.5 rounded-2xl bg-background px-3 text-left text-xs font-medium shadow-xs ring-1 ring-foreground/10 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+                c.error && 'text-destructive',
                 c.open && 'bg-muted',
               )}
-              style={{ left: c.x, top: c.y, width: c.w, height: c.h }}
+              style={{ left: c.x, top: c.y, height: CHIP_H }}
             >
-              <ChevronRight className={cn('size-3.5 flex-none transition-transform', c.open && 'rotate-90')} />
-              <span className="min-w-0 flex-1 truncate">{tx(c.title)}</span>
+              <span className="min-w-0 truncate">{tx(c.title)}</span>
               <span className="flex-none text-muted-foreground tabular-nums">{c.count}</span>
+              <ChevronDown className={cn('size-3.5 flex-none transition-transform duration-200', !c.open && '-rotate-90')} />
             </button>
           ))}
 
-          {lay.nodes.map((n) =>
+          {graph.nodes.map((n) =>
             n.kind === 'screen' ? (
               <button
-                key={n.key}
+                key={n.id}
                 type="button"
                 data-testid="j-card"
                 data-id={n.id}
-                onClick={() => openDetail(n.id!)}
-                className="group absolute grid text-left outline-none"
-                style={{ left: n.x, top: n.y - LABEL, width: n.w }}
+                data-node={n.id}
+                onClick={() => openDetail(n.id)}
+                onPointerEnter={() => trace(n.id)}
+                onPointerLeave={() => trace(null)}
+                onFocus={() => trace(n.id)}
+                onBlur={() => trace(null)}
+                className="group absolute grid content-start text-left outline-none"
+                style={{ left: n.x, top: n.y, width: n.w }}
               >
-                <span className="flex items-end gap-1.5 pb-2" style={{ height: LABEL }}>
-                  <Badge variant={n.error ? 'destructive' : 'outline'} className="flex-none tabular-nums">
-                    {n.id!.toUpperCase()}
-                  </Badge>
-                  <span className="line-clamp-2 text-sm leading-tight font-medium">{title(n.id!)}</span>
+                <span className="flex flex-col justify-end pb-2" style={{ height: HEAD }}>
+                  <span className="flex items-baseline gap-1.5">
+                    <b className={cn('flex-none text-[11px] font-semibold tabular-nums', n.error ? 'text-destructive' : 'text-muted-foreground')}>{n.id.toUpperCase()}</b>
+                    <span className={cn('text-[13px] leading-[18px] font-medium', n.state ? 'line-clamp-1' : 'line-clamp-2')}>{title(n.id)}</span>
+                  </span>
+                  {n.state && <span className={cn('truncate text-[11px] leading-4', n.error ? 'text-destructive' : 'text-muted-foreground')}>{tx(n.state)}</span>}
                 </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={`/journey/${lang}/${n.id}.webp`}
-                  alt={title(n.id!)}
+                  alt={title(n.id)}
                   width={CW}
                   height={CH}
                   loading="lazy"
                   decoding="async"
                   draggable={false}
                   className={cn(
-                    'block rounded-[28px] bg-muted shadow-md ring-1 ring-foreground/10 transition-shadow group-hover:ring-2 group-hover:ring-primary group-focus-visible:ring-3 group-focus-visible:ring-ring',
+                    'block rounded-[28px] bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
                     n.error && 'ring-destructive/40',
-                    hi === n.id && 'ring-4 ring-primary',
+                    hi === n.id && 'ring-3 ring-primary',
                   )}
                   style={{ width: CW, height: CH }}
                 />
               </button>
             ) : (
               <div
-                key={n.key}
+                key={n.id}
                 data-testid="j-text"
-                className="absolute flex flex-col justify-between rounded-2xl border border-dashed bg-background p-3"
+                data-node={n.id}
+                onPointerEnter={() => trace(n.id)}
+                onPointerLeave={() => trace(null)}
+                className="absolute flex flex-col justify-between border-y border-foreground/15 py-3"
                 style={{ left: n.x, top: n.y, width: n.w, height: n.h }}
               >
                 <span className="text-sm leading-snug">{tx(n.text!)}</span>
                 {n.go && (
-                  <Button variant="outline" size="xs" className="self-start" onClick={() => flyTo(n.go!)}>
+                  <Button variant="outline" size="xs" className="self-start bg-background" onClick={() => flyTo(n.go!)}>
                     {JS(L, 'go')} {n.go.toUpperCase()}
                     <ArrowRight data-icon="inline-end" />
                   </Button>
@@ -622,6 +631,12 @@ export function JourneyView() {
             ),
           )}
         </div>
+
+        {load !== null && (
+          <div data-testid="j-loader" aria-live="polite" className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-background/70">
+            <p className="text-sm text-muted-foreground tabular-nums">{JS(L, 'loading', load)}</p>
+          </div>
+        )}
 
         {help && (
           <div data-testid="j-help" data-noscroll className="absolute top-3 left-3 z-10 grid max-w-[min(24rem,calc(100%-24px))] gap-2 rounded-2xl bg-background/95 p-4 text-sm shadow-lg ring-1 ring-foreground/10 backdrop-blur">
@@ -642,54 +657,68 @@ export function JourneyView() {
           </Button>
         )}
 
-        <div
-          data-testid="j-mini"
-          data-noscroll
-          role="img"
-          aria-label={JS(L, 'map')}
-          className="absolute bottom-3 left-3 z-10 cursor-pointer overflow-hidden rounded-xl bg-background/95 shadow-md ring-1 ring-foreground/10 max-sm:hidden"
-          style={{ width: lay.width * mk, height: lay.height * mk }}
-          onPointerDown={(e) => {
-            e.stopPropagation()
-            miniGo(e)
-          }}
-        >
-          {lay.lanes.map((l) => (
-            <span key={l.id} className="absolute rounded-sm bg-muted" style={{ left: (l.x - 36) * mk, top: l.y * mk, width: (l.w + 72) * mk, height: l.h * mk }} />
-          ))}
-          {lay.nodes.map((n) => (
-            <span
-              key={n.key}
-              className={cn('absolute rounded-[1px]', n.error ? 'bg-destructive/60' : 'bg-foreground/30')}
-              style={{ left: n.x * mk, top: n.y * mk, width: Math.max(1, n.w * mk), height: Math.max(1, n.h * mk) }}
-            />
-          ))}
-          <span className="absolute rounded-sm border-2 border-primary" style={{ left: mini.x, top: mini.y, width: mini.w, height: mini.h }} />
+        <div ref={miniWrap} data-testid="j-mini" data-noscroll className="absolute bottom-3 left-3 z-10 overflow-hidden rounded-2xl bg-background/95 shadow-sm ring-1 ring-foreground/10 transition-opacity duration-200" style={{ opacity: 0 }}>
+          <canvas
+            ref={mini}
+            role="img"
+            aria-label={JS(L, 'map')}
+            width={MINI_W}
+            height={MINI_H}
+            className="block cursor-pointer"
+            style={{ width: MINI_W, height: MINI_H }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              miniScrub(e)
+            }}
+            onPointerMove={(e) => e.buttons && miniScrub(e)}
+          />
         </div>
 
-        <div role="group" aria-label={JS(L, 'zoomIn')} data-noscroll className="absolute right-3 bottom-3 z-10 flex items-center gap-1 rounded-full bg-background/95 p-1 shadow-md ring-1 ring-foreground/10">
-          <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'zoomOut')} data-testid="j-zout" onClick={() => zoomAt(vw / 2, vh / 2, 0.8, true)}>
-            <Minus />
-          </Button>
-          <Button variant="ghost" size="sm" className="min-w-14 tabular-nums" aria-label={JS(L, 'real')} data-testid="j-pct" onClick={() => zoomAt(vw / 2, vh / 2, 1 / cam.k, true)}>
-            {Math.round(cam.k * 100)}%
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'zoomIn')} data-testid="j-zin" onClick={() => zoomAt(vw / 2, vh / 2, 1.25, true)}>
-            <Plus />
-          </Button>
-          <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'fit')} data-testid="j-fit" onClick={fitAll}>
+        <div className="absolute right-3 bottom-3 z-10 flex items-center gap-2" data-noscroll>
+          <div role="group" aria-label={JS(L, 'zoom')} className="flex items-center rounded-full bg-background p-0.5 shadow-sm ring-1 ring-foreground/10">
+            <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'zoomOut')} data-testid="j-zout" onClick={() => camera.current?.zoomStep(-1)}>
+              <Minus />
+            </Button>
+            <button
+              type="button"
+              aria-label={JS(L, 'real')}
+              title={JS(L, 'real')}
+              data-testid="j-pct"
+              onClick={() => camera.current?.reset100()}
+              className="h-8 min-w-12 rounded-full px-1 text-xs font-medium tabular-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span ref={pct} />
+            </button>
+            <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'zoomIn')} data-testid="j-zin" onClick={() => camera.current?.zoomStep(1)}>
+              <Plus />
+            </Button>
+          </div>
+          <Button variant="outline" size="icon" aria-label={JS(L, 'fit')} title={JS(L, 'fit')} data-testid="j-fit" className="bg-background shadow-sm" onClick={() => camera.current?.fit()}>
             <Maximize />
           </Button>
         </div>
       </div>
 
+      {pal && (
+        <JourneyPalette
+          items={palItems}
+          placeholder={JS(L, 'palette')}
+          hint={JS(L, 'palHint')}
+          empty={JS(L, 'noResult')}
+          groups={[JS(L, 'grpScreens'), JS(L, 'grpActions')]}
+          onClose={() => setPal(false)}
+        />
+      )}
+
       {detail && (
         <JourneyDetail
+          key={lang}
           id={detail}
           lang={lang}
           where={dWhere ? [tx(dWhere.lane.title), dWhere.branchTitle && tx(dWhere.branchTitle)].filter(Boolean).join(' / ') : ''}
-          prev={dIdx > 0 ? order[dIdx - 1] : undefined}
-          next={dIdx >= 0 && dIdx < order.length - 1 ? order[dIdx + 1] : undefined}
+          seq={seq}
+          chips={dChips}
+          cardRect={cardRect}
           onGo={openDetail}
           onClose={closeDetail}
         />
@@ -697,4 +726,3 @@ export function JourneyView() {
     </div>
   )
 }
-

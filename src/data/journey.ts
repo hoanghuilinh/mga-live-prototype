@@ -170,3 +170,15 @@ export function journeyOrder(lanes: JLane[] = JOURNEY): string[] {
   }
   return out
 }
+
+/** Thứ tự xem trong màn chi tiết: mỗi màn trên trục, ngay sau là các màn trong nhánh của nó (như ui-journey-review). */
+export function detailOrder(lanes: JLane[] = JOURNEY): { id: string; lane: string; branch?: string; depth: 0 | 1 }[] {
+  const out: { id: string; lane: string; branch?: string; depth: 0 | 1 }[] = []
+  for (const l of lanes)
+    for (const s of l.spine) {
+      if (!isScreen(s)) continue
+      out.push({ id: s.id, lane: l.id, depth: 0 })
+      for (const b of l.branches) if (b.from === s.id) for (const c of b.chains) for (const n of c.nodes) out.push({ id: n.id, lane: l.id, branch: b.id, depth: 1 })
+    }
+  return out
+}

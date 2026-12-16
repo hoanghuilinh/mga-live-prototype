@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.05 (16/12/2026)
+- Phạm vi: trang Toàn cảnh luồng (/journey), máy tính và điện thoại, 日本語 và English
+- Vấn đề: giữ Ctrl (⌘) và cuộn chuột nhảy từ 16% lên 200% sau vài nấc (mỗi nấc nhân 2,7 lần); kéo, phóng chưa mượt vì mỗi khung hình vẽ lại toàn bộ cây React. Lọt qua kiểm tra vì test chỉ bấm nút + −, không thử cuộn chuột có nấc, không đo độ mượt.
+- Thay đổi: làm lại theo đúng ui-journey.bymona.dev (OffloopHQ/ui-journey-review, MIT). Camera chạy ngoài React (ghi thẳng transform trong requestAnimationFrame): Ctrl + cuộn mỗi nấc 1,28 lần qua lò xo, trackpad theo delta, kéo có quán tính, chạm mép co giãn rồi bật lại, chụm hai ngón, Space + kéo, chuột giữa, bấm đúp chỗ trống để phóng, bay tới màn theo đường cong van Wijk. Mở đầu 100% từ góc trái trên. Nhánh mở thành khung xám riêng bên dưới trục (tiêu đề, số màn, nút X), khung giữ chỗ cố định nên không chồng nhau; mở nhánh thì bay tới khung, thu gọn thì về chỗ cũ; màn mới hiện dần. Rê chuột lên màn làm nổi đường nối của màn. Bản đồ thu nhỏ vẽ bằng canvas, kéo để đi, tự ẩn khi đã thấy toàn bộ (phím M). Bảng lệnh ⌘K hoặc /: tìm không cần dấu, Enter bay tới màn, Shift + Enter mở chi tiết, kèm lệnh xem. Màn chi tiết phủ cả cửa sổ: danh sách mọi màn bên trái (màn trên trục, ngay sau là các màn trong nhánh của nó), ảnh lớn bay ra từ thẻ và bay về khi đóng, bấm đúp phóng 2 lần, vuốt xuống để đóng, nút nhánh của màn, "Chạy thử" đổi sang máy thật, mô tả bên phải. Thêm test: một nấc Ctrl + cuộn phải trong khoảng 1,24 đến 1,32 lần, cuộn không dựng lại DOM, khung nhánh không chồng nhau, máy chạy thử không đè nút.
+- 範囲: 全体フロー（/journey）、PC・スマートフォン、日本語・English
+- 課題: Ctrl（⌘）＋ホイールで数ノッチで16%から200%に跳ぶ（1ノッチ2.7倍）。ドラッグや拡大がなめらかでない（毎フレームReactツリー全体を再描画）。テストは＋−ボタンのみで、ノッチ付きホイールやなめらかさを確認していなかった。
+- 変更: ui-journey.bymona.dev（OffloopHQ/ui-journey-review、MIT）に合わせて作り直し。カメラをReactの外で動かし（requestAnimationFrameでtransformを直接更新）、Ctrl＋ホイールは1ノッチ1.28倍でばね補間、トラックパッドはdeltaに追従、ドラッグに慣性、端でラバーバンド、ピンチ、Space＋ドラッグ、中ボタン、空白ダブルクリックで拡大、van Wijk曲線で画面へ移動。初期表示は100%・左上。分岐は幹の下の灰色の枠（タイトル・画面数・×）に展開し、枠の位置は固定で重ならない。展開で枠へ移動、閉じると元の位置へ。新しい画面はフェードイン。画面にホバーでその接続線を強調。ミニマップはcanvas描画、ドラッグで移動、全体が見えると自動で非表示（Mキー）。⌘Kまたは / でコマンドパレット（あいまい検索、Enterで移動、Shift＋Enterで詳細）。詳細は全画面：左に全画面の一覧（幹の画面の直後にその分岐）、カードから画像が拡大し閉じると戻る、ダブルクリックで2倍、下スワイプで閉じる、分岐ボタン、「操作してみる」で実機に切替、右に説明。テスト追加：Ctrl＋ホイール1ノッチが1.24〜1.32倍、スクロールでDOMを作り直さない、分岐枠が重ならない、実機がボタンに重ならない。
+
 ## v3.04 (16/12/2026)
 - Phạm vi: trang mới Toàn cảnh luồng (/journey), link ở thanh bên và F3
 - Vấn đề: khách muốn hiểu toàn bộ luồng, mọi màn và các nhánh trạng thái, lỗi trên một trang (như ui-journey.bymona.dev); F3 chỉ có danh sách chữ, phải mở từng case.
