@@ -9,7 +9,8 @@ Nguyên tắc: làm từng đợt nhỏ, mỗi đợt có link preview trên Ver
 | 0 | Xong 15/12/2026 |
 | 1 | Xong 15/12/2026 (trừ nút chụp màn hình và bàn phím mô phỏng: xem BACKLOG) |
 | 2 | Xong 16/12/2026: màn danh sách (A1, D1, D22, D23, E8, P12) và màn chuẩn bị (A2 đến A5, E3, E5, P21). Bấm 入場する và lên sóng thành công mở màn tạm (màn live, màn xem: Đợt 3, 5, 6) |
-| 3 đến 8 | Chưa làm |
+| 3 | Đang làm: 3a màn live dọc (A7 đến A11, A13 đến A16, P13, P14: lưới, thanh trên, bình luận, ô nhập) xong 16/12/2026; 3b overlay, video chờ (A6), kết thúc (A12, P15), bàn phím; 3c chiều ngang |
+| 4 đến 8 | Chưa làm |
 
 ## Đợt 0: Khung repo (1 phiên)
 

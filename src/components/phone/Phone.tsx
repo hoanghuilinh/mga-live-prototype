@@ -7,6 +7,7 @@ import { PlaceholderScreen } from '@/components/phone/PlaceholderScreen'
 import { ToastHost } from '@/components/phone/feedback/Toast'
 import { ListScreen } from '@/components/phone/screens/ListScreen'
 import { PrepScreen } from '@/components/phone/screens/PrepScreen'
+import { LiveScreen } from '@/components/phone/screens/LiveScreen'
 import { Overlays } from '@/components/phone/overlays/Overlays'
 import { createSim } from '@/lib/sim/store'
 import { PhoneEnv, SimContext } from '@/lib/sim/context'
@@ -17,7 +18,10 @@ type Props = { id: string; def: CaseSetup; p2: boolean; dev: Device; or: Orienta
 
 export function Phone({ id, def, p2, dev, or, lang }: Props) {
   const [store] = useState(() => createSim(p2, def))
-  useEffect(() => () => store.getState().dispose(), [store])
+  useEffect(() => {
+    store.getState().start()
+    return () => store.getState().dispose()
+  }, [store])
   const screen = useStore(store, (s) => s.screen)
   const net = useStore(store, (s) => s.net)
   const land = or === 'land'
@@ -25,8 +29,8 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   return (
     <SimContext.Provider value={store}>
       <PhoneEnv.Provider value={{ lang, dev, land }}>
-        <DeviceFrame dev={dev} or={or} lang={lang} net={net} darkStatus={screen === 'prep'}>
-          {screen === 'list' ? <ListScreen /> : screen === 'prep' ? <PrepScreen /> : <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />}
+        <DeviceFrame dev={dev} or={or} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live'}>
+          {screen === 'list' ? <ListScreen /> : screen === 'prep' ? <PrepScreen /> : screen === 'live' ? <LiveScreen /> : <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />}
           <Overlays />
           <ToastHost />
         </DeviceFrame>

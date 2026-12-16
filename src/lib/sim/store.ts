@@ -2,6 +2,7 @@
 // Store mô phỏng: mỗi lần mở case (hoặc やり直す) tạo store mới, mọi hẹn giờ đi qua later() và bị huỷ khi đổi case.
 import { createStore } from 'zustand/vanilla'
 import { strCtx } from '@/i18n/app-strings'
+import { liveLoops } from './live'
 import { fresh, type SimState, type Toast } from './types'
 
 export type Sim = SimState & {
@@ -10,6 +11,8 @@ export type Sim = SimState & {
   /** Trạng thái mới nhất (dùng trong hẹn giờ, nơi biến của lần vẽ trước đã cũ). */
   get: () => Sim
   showToast: (text: string, o?: { icon?: Toast['icon']; ms?: number }) => void
+  /** Bắt đầu các nhịp chạy nền (gọi trong effect của Phone, để store tạo thừa không chạy hẹn giờ). */
+  start: () => void
   dispose: () => void
 }
 
@@ -19,6 +22,7 @@ export function createSim(p2: boolean, def?: CaseSetup) {
   // Một trang chỉ có một điện thoại (F4 dùng iframe riêng), nên chuỗi theo phase đọc từ case đang mở.
   strCtx.p2 = p2
   const timers = new Set<ReturnType<typeof setTimeout>>()
+  const loops = new Set<ReturnType<typeof setInterval>>()
   let toastSeq = 0
   const store = createStore<Sim>()((setState, get) => ({
     ...fresh(p2),
@@ -38,9 +42,15 @@ export function createSim(p2: boolean, def?: CaseSetup) {
         if (get().toast?.id === t.id) setState({ toast: null })
       })
     },
+    start: () => {
+      if (loops.size) return
+      liveLoops(get, (p) => setState(p), (ms, fn) => loops.add(setInterval(fn, ms)))
+    },
     dispose: () => {
       timers.forEach(clearTimeout)
       timers.clear()
+      loops.forEach(clearInterval)
+      loops.clear()
     },
   }))
   if (def) {

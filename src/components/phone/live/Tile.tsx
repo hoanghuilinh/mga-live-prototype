@@ -1,0 +1,115 @@
+'use client'
+// Ô video của một người phát (tile() và tileInner() của v2.29).
+import { MicOff, Signal, VideoOff } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { displayName, tr } from '@/i18n/app'
+import { usePhoneEnv, useSim } from '@/lib/sim/context'
+import type { Host } from '@/lib/sim/types'
+import { cn } from '@/lib/utils'
+import type { Box } from './geometry'
+
+const ICON = { width: 30.02, height: 30.02 }
+
+export function Tile({ h, box, w288 }: { h: Host; box: Box; w288: number }) {
+  const { lang } = usePhoneEnv()
+  const p2 = useSim((s) => s.p2)
+  const selfCam = useSim((s) => s.cam)
+  const selfMic = useSim((s) => s.mic)
+  const front = useSim((s) => s.front)
+  const coverLive = useSim((s) => s.mode === 'cover' && s.screen === 'live')
+  const talk = useSim((s) => s.talk === h.id)
+  // Phase 1 chưa hiện tên người khác (cần BE); chỉ ô của mình ghi あなた.
+  const nameOk = !!h.self || p2
+  const size = w288 < 110 ? 'sm' : w288 >= 200 ? 'lg' : 'md'
+  const micOn = h.self ? (coverLive ? true : selfMic) : h.mic
+
+  let kind: 'photo' | 'blk' | 'nick' | 'cover' = 'photo'
+  let bg: string | undefined
+  if (h.cover) {
+    kind = 'cover'
+    bg = 'ph-cover'
+  } else if (h.nov || h.bg) kind = 'blk'
+  else if (!(h.self ? selfCam : h.cam)) kind = 'nick'
+  else bg = h.self && !front ? 'ph-rear' : `ph-${h.name.toLowerCase()}`
+
+  let body: ReactNode = null
+  if (h.nov) body = nameOk ? <Label size={size}>{displayName(h.name, lang)}</Label> : <Signal style={ICON} />
+  else if (h.bg)
+    body = (
+      <>
+        <VideoOff style={ICON} />
+        {nameOk && <Label size={size}>{displayName(h.name, lang)}</Label>}
+      </>
+    )
+  else {
+    if (kind === 'nick') body = p2 ? <span className="text-lg">{displayName(h.name, lang)}</span> : <VideoOff style={ICON} />
+    const name = kind === 'nick' && p2 ? '' : h.self ? tr(lang, 'you') : nameOk ? displayName(h.name, lang) : ''
+    if (name || h.guest || !micOn)
+      body = (
+        <>
+          {body}
+          <Label size={size} grid={!!(name && h.guest)}>
+            {!micOn && <MicOff aria-hidden />}
+            {name && h.guest ? (
+              <>
+                <em className="min-w-0 truncate not-italic">{name}</em>
+                <em className="col-span-full flex-none text-[10px] leading-[14px] tracking-[.04em] not-italic">GUEST</em>
+              </>
+            ) : (
+              name || (h.guest ? 'GUEST' : null)
+            )}
+          </Label>
+        </>
+      )
+  }
+
+  const label =
+    (h.self ? tr(lang, 'you') : nameOk ? displayName(h.name, lang) : tr(lang, 'hostTile')) + (h.guest ? ' GUEST' : '') + (micOn ? '' : '、' + tr(lang, 'micOff'))
+  const speaking = talk && micOn
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      data-tile={h.id}
+      data-kind={kind}
+      data-talk={speaking ? '' : undefined}
+      className={cn(
+        'absolute overflow-hidden rounded-[8px] bg-black transition-shadow duration-200',
+        bg && 'ph-fill bg-contain! bg-no-repeat',
+        kind === 'cover' && 'bg-cover!',
+        kind === 'blk' && 'grid place-items-center text-white/55',
+        kind === 'nick' && 'grid place-items-center font-bold text-white',
+        speaking && 'shadow-[inset_0_0_0_3.41px_var(--ring)]',
+      )}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, backgroundImage: bg ? `url(/assets/${bg}.webp)` : undefined }}
+    >
+      {kind === 'cover' && (
+        <>
+          <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />
+          <span className="absolute top-[5.46px] left-[5.46px] rounded-[6px] bg-black/60 px-[6.82px] text-xs leading-[20.47px] font-bold text-white">
+            {tr(lang, 'coverBadge')}
+          </span>
+        </>
+      )}
+      {body}
+    </div>
+  )
+}
+
+/** Nhãn tối mờ góc dưới trái: icon mic tắt, あなた, tên, GUEST (v2.13). */
+function Label({ size, grid, children }: { size: 'sm' | 'md' | 'lg'; grid?: boolean; children: ReactNode }) {
+  return (
+    <span
+      data-testid="tile-label"
+      className={cn(
+        'absolute flex max-w-[calc(100%-10.92px)] items-center gap-[4.09px] overflow-hidden rounded-[6px] bg-black/60 font-semibold tracking-[.01em] whitespace-nowrap text-white [&_svg]:size-[13.65px] [&_svg]:shrink-0',
+        size === 'sm' && 'bottom-[4.09px] left-[4.09px] h-[20.47px] px-[5.46px] text-xs',
+        size === 'md' && 'bottom-[5.46px] left-[5.46px] h-[23.2px] px-[8.19px] text-xs',
+        size === 'lg' && 'bottom-[8.19px] left-[8.19px] h-[27.29px] px-[10.92px] text-sm',
+        grid && 'grid h-auto! grid-cols-[auto_auto] justify-items-start gap-x-1 gap-y-0 py-[3px] leading-4',
+      )}
+    >
+      {children}
+    </span>
+  )
+}

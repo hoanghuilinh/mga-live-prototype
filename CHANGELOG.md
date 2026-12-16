@@ -5,7 +5,7 @@ Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
 ## v3.00 (chưa phát hành)
 
-Tiến độ: Đợt 0 (khung repo) và Đợt 1 (khung trình bày, khung máy, link giữ trạng thái) xong 15/12/2026. Đợt 2 (màn danh sách live A1, D1, D22, D23, E8, P12 và màn chuẩn bị A2 đến A5, E3, E5, P21: số đo khớp v2.29) xong 16/12/2026. Hai chỗ sửa so với v2.29: bảng chuẩn bị không còn cao thêm 5 pt khi đặt video chờ (luật không nhảy chiều cao); thanh home trên bảng sáng màu tối để nhìn thấy (v2.29 màu trắng trên nền trắng).
+Tiến độ: Đợt 0 (khung repo) và Đợt 1 (khung trình bày, khung máy, link giữ trạng thái) xong 15/12/2026. Đợt 2 (màn danh sách live A1, D1, D22, D23, E8, P12 và màn chuẩn bị A2 đến A5, E3, E5, P21: số đo khớp v2.29) xong 16/12/2026. Hai chỗ sửa so với v2.29: bảng chuẩn bị không còn cao thêm 5 pt khi đặt video chờ (luật không nhảy chiều cao); thanh home trên bảng sáng màu tối để nhìn thấy (v2.29 màu trắng trên nền trắng). Đợt 3a (màn live dọc: lưới 1 đến 12 người, bình luận chạy, dòng hệ thống, ghim) xong 16/12/2026; nút quay lại màn chuẩn bị trên Android đổi thành mũi tên như v2.29, icon nút kính mờ đúng 20 pt.
 
 - **Phạm vi:** toàn bộ prototype
 - **Vấn đề:** bản HTML một file khó chia sẻ an toàn (ai có link cũng xem và sao chép được, không có mật khẩu), khó làm nhiều người, tốn công kiểm tra tay.

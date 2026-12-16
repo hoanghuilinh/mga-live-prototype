@@ -1,0 +1,70 @@
+'use client'
+// Bình luận trên màn live (commentsHTML của v2.29). Tách riêng để bình luận mới chỉ vẽ lại danh sách,
+// không làm ô nhập và bàn phím chạy lại hiệu ứng (bài học v2.26).
+import { Info, LogOut, Pin, Video } from 'lucide-react'
+import { CMS } from '@/data/live-sample'
+import { displayName, tr, type AppKey } from '@/i18n/app'
+import { usePhoneEnv, useSim } from '@/lib/sim/context'
+import type { Comment } from '@/lib/sim/types'
+import type { Lang } from '@/lib/url-state'
+import { cn } from '@/lib/utils'
+
+export function commentText(c: Comment, lang: Lang) {
+  if (c.sys) return tr(lang, c.key as AppKey, c.arg ?? '')
+  return c.text ?? (c.tx ? c.tx[lang] : CMS[lang][c.k ?? 0])
+}
+
+const SYS_ICON = { exit: LogOut, cam: Video, info: Info }
+const ROW = 'rounded-[8px] px-[4.09px] py-[5px] -mx-[4.09px] text-[15px] leading-5'
+
+export function CommentList({ style }: { style: React.CSSProperties }) {
+  const { lang } = usePhoneEnv()
+  const comments = useSim((s) => s.comments)
+  const hidden = useSim((s) => s.hidden)
+  const muted = useSim((s) => s.mutedUsers)
+  const pinned = useSim((s) => s.pinned)
+  const list = comments.filter((c) => !hidden.includes(c.id) && !(c.name && muted.includes(c.name))).slice(-12)
+
+  return (
+    <div className="absolute z-4 flex flex-col gap-[6.82px] overflow-hidden" style={style} data-testid="comments">
+      {pinned && (
+        <div className="mb-1.5 flex min-h-11 flex-none items-center gap-2 rounded-[18px] bg-white/12 px-3 py-2" data-testid="pinbox">
+          <Pin className="size-4 flex-none fill-current text-ring" aria-hidden />
+          <div className="text-[15px] leading-5">
+            <b className="mr-[5px] font-bold">{displayName(pinned.name ?? '', lang)}</b>
+            {commentText(pinned, lang)}
+          </div>
+        </div>
+      )}
+      <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0,rgb(0_0_0/.35)_19.1px,#000_60.04px)]">
+        {!list.length && !pinned && <div className={cn(ROW, 'text-white opacity-60')}>{tr(lang, 'noComments')}</div>}
+        {list.map((c) => {
+          if (c.sys) {
+            const Icon = SYS_ICON[c.icon ?? 'info']
+            return (
+              <div key={c.id} role="status" className={cn(ROW, 'flex items-center gap-1.5 text-foreground/62')} data-testid="sys-row">
+                <Icon className="flex-none" style={{ width: 17.74, height: 17.74 }} aria-hidden />
+                <span>{commentText(c, lang)}</span>
+              </div>
+            )
+          }
+          return (
+            <div key={c.id} className={cn(ROW, 'text-white [text-shadow:0_1px_2.73px_rgb(0_0_0/.6)]')} data-testid="comment">
+              {c.artist ? (
+                <span className="mr-[5.46px] inline-block rounded-[6px] bg-white px-[5.46px] align-[1px] text-xs font-bold text-black [text-shadow:none]">
+                  {tr(lang, 'artistTag')}
+                </span>
+              ) : c.guest ? (
+                <span className="mr-[5.46px] inline-block rounded-[6px] bg-primary px-[5.46px] align-[1px] text-xs font-bold text-primary-foreground [text-shadow:none]">
+                  GUEST
+                </span>
+              ) : null}
+              <b className="mr-[6.82px] font-bold opacity-72">{displayName(c.name ?? '', lang)}</b>
+              {commentText(c, lang)}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

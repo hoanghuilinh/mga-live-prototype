@@ -1,7 +1,7 @@
 'use client'
 // Màn chuẩn bị phát (scrPrep của v2.29): A2 đến A5, E3, E5, P21.
 // Số đo theo v2.29 (pt = px): thanh trên top 62.75; cột nút phải top 128.3, rộng 87.3; bảng dưới sát mép, bo 26.
-import { Check, ChevronLeft, Film, Mic, MicOff, RefreshCcw, Video, VideoOff, X } from 'lucide-react'
+import { Check, Film, Mic, MicOff, RefreshCcw, Video, VideoOff, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { Sheet } from '../overlays/Sheet'
 import { Avatars } from '../parts/Avatars'
 import { GLASS } from '../parts/GlassButton'
 import { Lines } from '../parts/Lines'
+import { BackIcon } from '../parts/icons'
 
 const FULL = ['ren', 'haru', 'kai']
 
@@ -40,7 +41,7 @@ export function PrepScreen() {
         )}
         <div className="absolute inset-x-4 z-5 flex items-center gap-[10.9px]" style={{ top: 62.75, height: 44 }}>
           <Button variant="outline" size="icon" className={cn('rounded-full', GLASS)} aria-label={t('toList')} onClick={a.toList}>
-            <ChevronLeft />
+            <BackIcon />
           </Button>
           <h1 className="min-w-0 flex-1 truncate text-lg font-medium">{t('prep')}</h1>
         </div>

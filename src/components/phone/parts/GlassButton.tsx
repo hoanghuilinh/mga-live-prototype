@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 export const GLASS =
-  'border-white/22 bg-black/40 text-white backdrop-blur-[16px] hover:bg-black/55 hover:text-white dark:bg-black/40 dark:hover:bg-black/55 [&_svg]:size-5'
+  'border-white/22 bg-black/40 text-white backdrop-blur-[16px] hover:bg-black/55 hover:text-white dark:bg-black/40 dark:hover:bg-black/55 [&_svg]:size-5!'
 
 export function GlassButton({ className, ...p }: ComponentProps<typeof Button>) {
   return <Button variant="outline" size="icon" className={cn('rounded-full', GLASS, className)} {...p} />
