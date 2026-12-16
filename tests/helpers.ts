@@ -43,6 +43,8 @@ export async function hit44(page: Page) {
       if (!top || !b.contains(top)) continue // nút bị lớp phủ che: không bấm được, bỏ qua
       // Dòng bình luận live cao khoảng 30 pt là ngoại lệ có chủ đích (docs/01 3c.1, v2.11).
       if (b.dataset.hit === 'row') continue
+      // Ô video lớn: chỉ cần tâm bấm được (màn ngang 1 người, phần viền đen của ô nằm dưới cột bình luận như v2.29).
+      if (b.dataset.hit === 'area') continue
       const name = b.getAttribute('aria-label') || b.textContent || '?'
       // Thanh nắm của sheet được nhỏ hơn về hình (docs/01 3c.1), vùng kéo vẫn 44.
       if (r.height < 43.5 && b.dataset.testid !== 'grab') out.push(`${name} cao ${r.height.toFixed(1)}`)

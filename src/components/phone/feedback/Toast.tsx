@@ -23,7 +23,7 @@ export function ToastHost() {
   if (!toast) return null
   const Icon = ICONS[toast.icon ?? 'check']
   return (
-    <div className="pointer-events-none absolute inset-x-4 z-45" style={{ top: land ? 14 : 62.75 }}>
+    <div className="pointer-events-none absolute z-45" style={land ? { top: 19.1, left: 245.63, right: 122.81 } : { top: 62.75, left: 16, right: 16 }}>
       <div
         key={toast.id}
         role="status"

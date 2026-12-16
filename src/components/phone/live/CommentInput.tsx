@@ -5,7 +5,7 @@ import { Pin, SendHorizontal, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { KB_H } from '@/components/device/Keyboard'
+import { kbHeight } from '@/components/device/Keyboard'
 import { tr } from '@/i18n/app'
 import { commentActions } from '@/lib/sim/actions'
 import { usePhoneEnv, useSim, useSimApi } from '@/lib/sim/context'
@@ -15,7 +15,7 @@ import { GlassButton } from '../parts/GlassButton'
 export const KB_MOVE = 'motion-safe:transition-transform motion-safe:duration-[220ms] motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]'
 
 export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean }) {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const api = useSimApi()
   const a = commentActions(api, lang)
   const draft = useSim((x) => x.draft)
@@ -51,15 +51,21 @@ export function CommentInput({ extra, pin }: { extra?: ReactNode; pin?: boolean 
     <form
       data-kbzone
       data-testid="comment-form"
-      className={cn('absolute inset-x-0 bottom-0 flex h-[84.6px] items-center gap-[10.92px] px-4 pb-[19.1px]', kb ? 'z-12' : 'z-6', KB_MOVE)}
-      style={{ transform: kb ? `translateY(${-KB_H}px)` : undefined }}
+      className={cn(
+        'absolute flex items-center',
+        // Màn ngang: ô nhập nằm đáy cột bình luận bên phải (.lform của v2.29).
+        land ? 'right-[19.1px] bottom-[19.1px] w-[251.08px] gap-[8.19px]' : 'inset-x-0 bottom-0 h-[84.6px] gap-[10.92px] px-4 pb-[19.1px]',
+        kb ? 'z-12' : 'z-6',
+        KB_MOVE,
+      )}
+      style={{ transform: kb ? `translateY(${-kbHeight(land)}px)` : undefined }}
       onSubmit={(e) => {
         e.preventDefault()
         a.submit()
       }}
     >
       {err && (
-        <Alert variant="destructive" className="absolute inset-x-4 bottom-full mb-[8.19px] w-auto" data-testid="comment-error">
+        <Alert variant="destructive" className={cn('absolute bottom-full mb-[8.19px] w-auto', land ? 'inset-x-0' : 'inset-x-4')} data-testid="comment-error">
           <TriangleAlert style={{ width: 17.74, height: 17.74 }} />
           <AlertTitle>{err}</AlertTitle>
         </Alert>

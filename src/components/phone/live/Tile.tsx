@@ -95,6 +95,7 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
       aria-label={label}
       data-tile={strip ? 's' + h.id : h.id}
       data-testid={strip ? 'strip-tile' : 'tile'}
+      data-hit={strip ? undefined : 'area'}
       data-kind={kind}
       data-talk={speaking ? '' : undefined}
       className={cn(

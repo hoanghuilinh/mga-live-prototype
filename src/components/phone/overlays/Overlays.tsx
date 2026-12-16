@@ -2,6 +2,7 @@
 // Overlay theo S.overlay (overlayHTML của v2.29). Thêm dần theo từng đợt; tên chưa port thì không vẽ gì.
 import { EyeOff, Hand, LoaderCircle, MicOff, Pin, UserX } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/i18n/app'
 import { liveActions } from '@/lib/sim/actions'
@@ -118,12 +119,15 @@ type Acts = ReturnType<typeof liveActions>
 
 /** A6: đếm ngược 3 giây trước khi chuyển từ video chờ sang camera; lớp phủ tối 75%. */
 function Countdown({ onCancel }: { onCancel: () => void }) {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const cd = useSim((x) => x.cd)
   return (
     <>
       <div aria-hidden className="absolute inset-0 z-40 bg-black/75" />
-      <div className="dark absolute inset-x-0 top-[24.5px] bottom-0 z-41 flex flex-col items-center justify-center gap-[19.1px] text-foreground" data-testid="countdown">
+      <div
+        className={cn('dark absolute inset-x-0 bottom-0 z-41 flex flex-col items-center justify-center gap-[19.1px] text-foreground', land ? 'top-0' : 'top-[24.5px]')}
+        data-testid="countdown"
+      >
         <p className="text-sm font-medium">{tr(lang, 'startingIn')}</p>
         <div className="text-[87.33px] leading-none font-extrabold tabular-nums" role="timer" aria-live="assertive">
           {cd}

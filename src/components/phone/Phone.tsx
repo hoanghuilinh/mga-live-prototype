@@ -12,11 +12,35 @@ import { SummaryScreen } from '@/components/phone/screens/SummaryScreen'
 import { Overlays } from '@/components/phone/overlays/Overlays'
 import { KeyboardHost } from '@/components/phone/live/KeyboardHost'
 import { createSim } from '@/lib/sim/store'
+import { LAND_INSET } from '@/components/phone/live/geometry'
 import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
 import type { Device, Lang, Orientation } from '@/lib/url-state'
 
-type Props = { id: string; def: CaseSetup; p2: boolean; dev: Device; or: Orientation; lang: Lang }
+const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet']
+const LAND_SCREENS = ['live', 'viewer', 'fanWatch', 'fanStage']
+
+/** Màn ngang: nội dung nằm trong vùng chừa cạnh có camera (.phone.land .vp của v2.29). */
+function Viewport({ land, dev, children }: { land: boolean; dev: Device; children: React.ReactNode }) {
+  if (!land) return <>{children}</>
+  return (
+    <>
+      <div aria-hidden className="absolute inset-0 bg-black" />
+      <div className="absolute inset-y-0 right-0" style={{ left: LAND_INSET[dev] }} data-testid="vp">
+        {children}
+      </div>
+    </>
+  )
+}
+
+type Props = {
+  id: string
+  def: CaseSetup
+  p2: boolean
+  dev: Device
+  or: Orientation
+  lang: Lang
+}
 
 export function Phone({ id, def, p2, dev, or, lang }: Props) {
   const [store] = useState(() => createSim(p2, def))
@@ -26,16 +50,32 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   }, [store])
   const screen = useStore(store, (s) => s.screen)
   const net = useStore(store, (s) => s.net)
-  const land = or === 'land'
+  // Thanh home trắng trên nền tối của màn live; tối khi bàn phím hoặc sheet sáng che đáy màn.
+  const lightHome = useStore(store, (s) => s.screen === 'live' && !s.kb && !SHEETS.includes(s.overlay ?? ''))
+  // Chỉ màn live, màn xem mới xoay ngang; màn khác (danh sách, tổng kết) vẫn dọc (isLand của v2.29).
+  const land = or === 'land' && LAND_SCREENS.includes(screen)
 
   return (
     <SimContext.Provider value={store}>
       <PhoneEnv.Provider value={{ lang, dev, land }}>
-        <DeviceFrame dev={dev} or={or} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live'}>
-          {screen === 'list' ? <ListScreen /> : screen === 'prep' ? <PrepScreen /> : screen === 'live' ? <LiveScreen /> : screen === 'summary' ? <SummaryScreen /> : <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />}
-          <KeyboardHost />
-          <Overlays />
-          <ToastHost />
+        <DeviceFrame dev={dev} or={land ? 'land' : 'port'} lang={lang} net={net} darkStatus={screen === 'prep' || screen === 'live'}
+          lightHome={lightHome}>
+          <Viewport land={land} dev={dev}>
+            {screen === 'list' ? (
+              <ListScreen />
+            ) : screen === 'prep' ? (
+              <PrepScreen />
+            ) : screen === 'live' ? (
+              <LiveScreen />
+            ) : screen === 'summary' ? (
+              <SummaryScreen />
+            ) : (
+              <PlaceholderScreen id={`${id} · ${screen}`} lang={lang} />
+            )}
+            <KeyboardHost />
+            <Overlays />
+            <ToastHost />
+          </Viewport>
         </DeviceFrame>
       </PhoneEnv.Provider>
     </SimContext.Provider>

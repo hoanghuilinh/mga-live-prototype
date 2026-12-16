@@ -9,35 +9,114 @@ import { liveActions } from '@/lib/sim/actions'
 import { usePhoneEnv, useSim, useSimApi } from '@/lib/sim/context'
 import { fmt, num } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { KB_H } from '@/components/device/Keyboard'
+import { kbHeight } from '@/components/device/Keyboard'
 import { CommentInput, KB_MOVE } from '../live/CommentInput'
 import { CommentList } from '../live/CommentList'
-import { focusPlace, K, place, STAGE_PORT, VP } from '../live/geometry'
+import { focusPlace, K, place, STAGE_LAND, STAGE_PORT, VP } from '../live/geometry'
 import { Tile } from '../live/Tile'
 import { GlassButton } from '../parts/GlassButton'
 import { DotsIcon, ShareIcon } from '../parts/icons'
 
 export function LiveScreen() {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const t = (k: AppKey, ...v: (string | number)[]) => tr(lang, k, ...v)
   const a = liveActions(useSimApi(), lang)
-  const hosts = useSim((x) => x.hosts)
   const p2 = useSim((x) => x.p2)
   const cover = useSim((x) => x.mode === 'cover')
   const kb = useSim((x) => x.kb)
+  const kbh = kbHeight(land)
+  const lift = kb ? `translateY(${-kbh}px)` : undefined
+
+  const media = (
+    <GlassButton aria-label={t('mediaBtn')}>
+      <ImagePlus />
+    </GlassButton>
+  )
+  const share = p2 && (
+    <GlassButton aria-label={t('share')}>
+      <ShareIcon />
+    </GlassButton>
+  )
+  const parts = p2 && (
+    <GlassButton aria-label={t('participants')}>
+      <Users />
+    </GlassButton>
+  )
+  const kbScrim = kb && (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 z-9 bg-linear-to-b from-transparent via-black/88 via-38% to-black/94"
+      style={{ bottom: kbh, height: land ? 272.92 : 354.79 }}
+      data-testid="kb-scrim"
+    />
+  )
+
+  // Màn ngang (landShell của v2.29): thanh trên chia hai cụm, sân khấu bên trái, cột bình luận và ô nhập bên phải.
+  if (land)
+    return (
+      <div className="dark absolute inset-0 bg-background text-foreground" data-testid="screen-live">
+        <div
+          aria-hidden
+          className="absolute top-[10.92px] right-[10.92px] bottom-[10.92px] z-4 w-[267.46px] rounded-[14px] bg-white/6 shadow-[inset_0_0_0_1px_rgb(255_255_255/.06)]"
+          data-testid="lpanel"
+        />
+        <div className="absolute top-[10.92px] left-[10.92px] z-6 flex h-[43.67px] max-w-[341.15px] items-center gap-[8.19px]" data-testid="ltop">
+          <EndButton onClick={a.end} />
+          <LiveBadge />
+          <Viewers />
+          <StageChip />
+        </div>
+        <div className="absolute top-[10.92px] right-[292.02px] z-6 flex h-[43.67px] items-center gap-[8.19px]" data-testid="ltopr">
+          <CtrlButtons a={a} />
+          {parts}
+        </div>
+        <Stage cover={cover} onTile={a.tile} onMore={a.tileMenu} />
+        {kbScrim}
+        <CommentList
+          style={{
+            right: 21.83,
+            width: 245.63,
+            top: 21.83,
+            bottom: (cover ? 102 : 58) * K,
+            transform: lift,
+          }}
+          className={cn(KB_MOVE, 'z-5', kb && 'z-11')}
+          onComment={a.cmenu}
+          onPinned={a.pinBar}
+        />
+        {cover && (
+          <div className="absolute right-[19.1px] bottom-[76.42px] z-6 w-[251.08px]">
+            <Button className="w-full" onClick={a.toCamera} data-testid="to-camera">
+              <Video data-icon="inline-start" />
+              {t('goLive')}
+            </Button>
+          </div>
+        )}
+        <CommentInput
+          extra={
+            <>
+              {media}
+              {share}
+            </>
+          }
+        />
+      </div>
+    )
 
   return (
     <div className="dark absolute inset-0 bg-background text-foreground" data-testid="screen-live">
-      <TopBar />
+      <div className="absolute inset-x-4 z-6 flex items-center gap-[8.19px]" style={{ top: 62.75 }}>
+        <EndButton onClick={a.end} />
+        <LiveBadge />
+        <span className="flex-1" />
+        <CtrlButtons a={a} />
+      </div>
       <div className="absolute inset-x-4 z-6 flex items-center gap-[8.19px]" style={{ top: 114.6 }}>
         {cover ? (
           <CoverChip />
         ) : (
           <>
-            <Badge variant="secondary" aria-label={`${t('stage')} ${hosts.length}/12`} data-testid="stage-chip">
-              <Users data-icon="inline-start" />
-              {hosts.length}/12
-            </Badge>
+            <StageChip />
             <Viewers />
           </>
         )}
@@ -53,9 +132,15 @@ export function LiveScreen() {
         </div>
       ) : (
         <>
-          {kb && <div aria-hidden className="pointer-events-none absolute inset-x-0 z-9 h-[354.79px] bg-linear-to-b from-transparent via-black/88 via-38% to-black/94" style={{ bottom: KB_H }} data-testid="kb-scrim" />}
+          {kbScrim}
           <CommentList
-            style={{ left: 16, right: 16, top: 398 * K + VP, bottom: 64 * K, transform: kb ? `translateY(${-KB_H}px)` : undefined }}
+            style={{
+              left: 16,
+              right: 16,
+              top: 398 * K + VP,
+              bottom: 64 * K,
+              transform: lift,
+            }}
             className={cn(KB_MOVE, kb && 'z-11')}
             onComment={a.cmenu}
             onPinned={a.pinBar}
@@ -64,19 +149,9 @@ export function LiveScreen() {
             pin
             extra={
               <>
-                <GlassButton aria-label={t('mediaBtn')}>
-                  <ImagePlus />
-                </GlassButton>
-                {p2 && (
-                  <>
-                    <GlassButton aria-label={t('share')}>
-                      <ShareIcon />
-                    </GlassButton>
-                    <GlassButton aria-label={t('participants')}>
-                      <Users />
-                    </GlassButton>
-                  </>
-                )}
+                {media}
+                {share}
+                {parts}
               </>
             }
           />
@@ -88,15 +163,15 @@ export function LiveScreen() {
 
 /** Sân khấu: lưới ô vuông, hoặc chế độ phóng to (ô lớn và dải ô nhỏ cuộn ngang). */
 function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string) => void; onMore: (id: string) => void }) {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const hosts = useSim((x) => x.hosts)
   const focus = useSim((x) => x.focus)
-  const area = STAGE_PORT(cover)
-  const f = focus ? focusPlace(hosts, area, focus) : null
+  const area = land ? STAGE_LAND : STAGE_PORT(cover)
+  const f = focus ? focusPlace(hosts, area, focus, land) : null
   if (!f)
     return (
       <div data-testid="stage">
-        {place(hosts, area).map((x) => (
+        {place(hosts, area, land).map((x) => (
           <Tile key={x.h.id} {...x} onTap={() => onTile(x.h.id)} />
         ))}
       </div>
@@ -120,11 +195,28 @@ function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string)
       <div
         role="listbox"
         aria-label={tr(lang, 'stripLbl', hosts.length)}
-        className="absolute z-4 [mask-image:linear-gradient(90deg,transparent,#000_13.65px,#000_calc(100%-24.56px),transparent)]"
-        style={{ left: f.strip.x, top: f.strip.y, width: f.strip.w, height: f.strip.h }}
+        className={cn(
+          'absolute z-4',
+          f.vertical
+            ? '[mask-image:linear-gradient(180deg,transparent,#000_13.65px,#000_calc(100%-24.56px),transparent)]'
+            : '[mask-image:linear-gradient(90deg,transparent,#000_13.65px,#000_calc(100%-24.56px),transparent)]',
+        )}
+        style={{
+          left: f.strip.x,
+          top: f.strip.y,
+          width: f.strip.w,
+          height: f.strip.h,
+        }}
         data-testid="strip"
       >
-        <div className="flex h-full snap-x snap-proximity gap-[8.19px] overflow-x-auto overflow-y-hidden overscroll-contain px-[13.65px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          className={cn(
+            'flex h-full gap-[8.19px] overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            f.vertical
+              ? 'snap-y snap-proximity flex-col overflow-x-hidden overflow-y-auto py-[13.65px]'
+              : 'snap-x snap-proximity overflow-x-auto overflow-y-hidden px-[13.65px]',
+          )}
+        >
           {hosts.map((h) => (
             <Tile key={h.id} h={h} w288={48} strip={{ on: h.id === focus }} onTap={() => onTile(h.id)} />
           ))}
@@ -134,26 +226,37 @@ function Stage({ cover, onTile, onMore }: { cover: boolean; onTile: (id: string)
   )
 }
 
-/** Thanh trên: X kết thúc (v2.14), nhãn LIVE kính mờ chấm đỏ (phase 2: đồng hồ), đổi camera, camera, mic. */
-function TopBar() {
+/** Nút X kết thúc phát (v2.14): kính mờ, vẫn hỏi xác nhận. */
+function EndButton({ onClick }: { onClick: () => void }) {
   const { lang } = usePhoneEnv()
-  const a = liveActions(useSimApi(), lang)
+  return (
+    <GlassButton aria-label={tr(lang, 'endConfirm')} data-testid="end" onClick={onClick}>
+      <X />
+    </GlassButton>
+  )
+}
+
+/** Nhãn LIVE kính mờ chấm đỏ (phase 2: đồng hồ). */
+function LiveBadge() {
+  return (
+    <span
+      className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border border-white/22 bg-black/40 px-2 text-xs font-semibold tracking-[.02em] text-white tabular-nums backdrop-blur-[16px]"
+      data-testid="live-badge"
+    >
+      <i aria-hidden className="block size-[8.19px] rounded-full" style={{ background: 'oklch(0.637 0.237 25.331)' }} />
+      <LiveTimer />
+    </span>
+  )
+}
+
+/** Đổi camera, camera, mic (ctrlBtns của v2.29). */
+function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
+  const { lang } = usePhoneEnv()
   const cam = useSim((x) => x.cam)
   const mic = useSim((x) => x.mic)
   const t = (k: AppKey) => tr(lang, k)
   return (
-    <div className="absolute inset-x-4 z-6 flex items-center gap-[8.19px]" style={{ top: 62.75 }}>
-      <GlassButton aria-label={t('endConfirm')} data-testid="end" onClick={a.end}>
-        <X />
-      </GlassButton>
-      <span
-        className="inline-flex h-5 items-center gap-1.5 rounded-full border border-white/22 bg-black/40 px-2 text-xs font-semibold tracking-[.02em] text-white tabular-nums backdrop-blur-[16px]"
-        data-testid="live-badge"
-      >
-        <i aria-hidden className="block size-[8.19px] rounded-full" style={{ background: 'oklch(0.637 0.237 25.331)' }} />
-        <LiveTimer />
-      </span>
-      <span className="flex-1" />
+    <>
       <GlassButton aria-label={t('flip')} className={cn(!cam && 'opacity-50')} aria-disabled={!cam || undefined} onClick={a.flip}>
         <RefreshCcw />
       </GlassButton>
@@ -163,16 +266,27 @@ function TopBar() {
       <GlassButton aria-label={t('mic')} aria-pressed={mic} onClick={a.mic}>
         {mic ? <Mic /> : <MicOff />}
       </GlassButton>
-    </div>
+    </>
+  )
+}
+
+function StageChip() {
+  const { lang } = usePhoneEnv()
+  const n = useSim((x) => x.hosts.length)
+  return (
+    <Badge variant="secondary" className="shrink-0" aria-label={`${tr(lang, 'stage')} ${n}/12`} data-testid="stage-chip">
+      <Users data-icon="inline-start" />
+      {n}/12
+    </Badge>
   )
 }
 
 function Viewers() {
   const viewers = useSim((s) => s.viewers)
   return (
-    <Badge variant="secondary" data-testid="viewers">
+    <Badge variant="secondary" className="shrink-0" data-testid="viewers">
       <Eye data-icon="inline-start" />
-      <span className="tabular-nums">{num(viewers)}</span>
+      <span>{num(viewers)}</span>
     </Badge>
   )
 }

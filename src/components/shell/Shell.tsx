@@ -66,6 +66,8 @@ export function Shell({ id }: { id: string }) {
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(main)
+    // Máy tự xoay khi đổi màn (live ngang, tổng kết dọc): tính lại độ thu nhỏ.
+    ro.observe(wrap)
     return () => ro.disconnect()
   }, [view.zoom, view.dev, or, c.doc, view.notes])
 

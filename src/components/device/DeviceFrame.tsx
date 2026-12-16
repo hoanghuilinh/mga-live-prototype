@@ -9,6 +9,8 @@ type Props = {
   or: Orientation
   /** Chữ thanh trạng thái màu sáng (màn nền tối). Chỉ thanh trạng thái theo tối; sheet, toast giữ sáng. */
   darkStatus?: boolean
+  /** Thanh home màu sáng (nằm trên nền tối của màn live). */
+  lightHome?: boolean
   lang: 'ja' | 'en'
   /** Mạng của máy mô phỏng: 'off' thì thanh trạng thái hiện WifiOff (E8). */
   net?: 'ok' | 'off' | 'weak'
@@ -16,7 +18,7 @@ type Props = {
 }
 
 /** Khung máy thật, màn hình ở kích thước thật (1 pt = 1 px CSS). */
-export function DeviceFrame({ dev, or, darkStatus, lang, net = 'ok', children }: Props) {
+export function DeviceFrame({ dev, or, darkStatus, lightHome, lang, net = 'ok', children }: Props) {
   const g = geometry(dev, or)
   const px = (v: number) => v * g.s
   const land = or === 'land'
@@ -49,7 +51,7 @@ export function DeviceFrame({ dev, or, darkStatus, lang, net = 'ok', children }:
       >
         {children}
         {!land && <StatusBar dev={dev} net={net} dark={darkStatus} />}
-        <HomeIndicator dev={dev} land={land} />
+        <HomeIndicator dev={dev} land={land} light={lightHome} />
       </div>
       {/* Ảnh khung nằm trên cùng, không nhận thao tác. */}
       <div
@@ -97,7 +99,7 @@ function StatusBar({ dev, net, dark }: { dev: Device; net: Props['net']; dark?: 
   )
 }
 
-function HomeIndicator({ dev, land }: { dev: Device; land: boolean }) {
+function HomeIndicator({ dev, land, light }: { dev: Device; land: boolean; light?: boolean }) {
   const h = HOME_INDICATOR[dev]
   const style: CSSProperties = {
     bottom: land ? HOME_INDICATOR.landBottom : h.bottom,
@@ -110,7 +112,8 @@ function HomeIndicator({ dev, land }: { dev: Device; land: boolean }) {
     <div
       aria-hidden
       data-testid="home-indicator"
-      className="pointer-events-none absolute left-1/2 z-[79] -translate-x-1/2 bg-foreground"
+      data-light={light ? '' : undefined}
+      className={cn('pointer-events-none absolute left-1/2 z-[79] -translate-x-1/2', light ? 'bg-white' : 'bg-foreground')}
       style={style}
     />
   )
