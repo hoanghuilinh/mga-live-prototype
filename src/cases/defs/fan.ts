@@ -1,7 +1,23 @@
 // Case màn xem của fan (D2, D7, D8, D11, D12, D16, D17, D21, P11, P20, P23, P24, P26: set() của v2.29).
 import { seed } from '@/lib/sim/live'
 import { gst, host as art, type SimState } from '@/lib/sim/types'
-import type { CaseSetup } from '@/lib/sim/store'
+import type { CaseSetup, Sim } from '@/lib/sim/store'
+import { tr } from '@/i18n/app'
+import type { ToastIcon } from '@/lib/sim/types'
+
+/** Toast do hẹn giờ của case tạo, tự ẩn sau ms. */
+const toastLater = (later: Sim['later'], set: Sim['set'], text: string, icon: ToastIcon, ms: number) => {
+  const id = 900000 + Math.floor(Math.random() * 1000)
+  set({ toast: { id, text, icon } })
+  later(ms, () => set((x) => (x.toast?.id === id ? { toast: null } : {})))
+}
+/** Fan (ringo) đang ở trên sân khấu cùng các nghệ sĩ. */
+const stage = (s: SimState, names: string[]) => {
+  s.role = 'fan'
+  s.hosts = [...names.map((n) => art(n)), { ...gst('ringo'), self: true }]
+  s.screen = 'fanStage'
+  seed(s, 5)
+}
 
 const watch = (s: SimState, hosts: SimState['hosts'], n = 6) => {
   s.role = 'fan'
@@ -66,6 +82,55 @@ export const fanCases: Record<string, CaseSetup> = {
       watch(s, trio())
       s.kb = true
       s.draft = lang === 'en' ? 'So good!' : '最高すぎる！'
+    },
+  },
+  // D4: lời mời lên sân khấu, đếm 30 giây.
+  d4: {
+    setup: (s) => {
+      watch(s, trio())
+      s.overlay = 'fanInvite'
+      s.fanInvLeft = 30
+    },
+  },
+  d5: { setup: (s) => stage(s, ['Ren', 'Haru', 'Kai']) },
+  // D6: nghệ sĩ tắt mic của fan sau 2,5 giây.
+  d6: {
+    setup: (s, later, set, lang) => {
+      stage(s, ['Ren', 'Haru'])
+      later(2500, () => {
+        set({ mic: false })
+        toastLater(later, set, tr(lang, 'hostMutedYou'), 'micoff', 4000)
+      })
+    },
+  },
+  // D13: nghệ sĩ mời fan rời sân khấu sau 3 giây.
+  d13: {
+    setup: (s, later, set, lang) => {
+      stage(s, ['Ren', 'Haru', 'Kai'])
+      later(3000, () => {
+        set((x) => ({ hosts: x.hosts.filter((h) => !h.self), screen: 'fanWatch' }))
+        toastLater(later, set, tr(lang, 'removedYou'), 'info', 4500)
+      })
+    },
+  },
+  // D14: bật camera ở lời mời thì hệ điều hành hỏi quyền.
+  d14: {
+    setup: (s) => {
+      watch(s, trio())
+      s.overlay = 'osPerm'
+      s.fanInvLeft = 30
+    },
+  },
+  p22: {
+    setup: (s) => {
+      watch(s, trio())
+      s.overlay = 'share'
+    },
+  },
+  p25: {
+    setup: (s) => {
+      watch(s, [art('Ren'), art('Kai'), art('Sho')], 4)
+      s.screen = 'pip'
     },
   },
   d21: sharing(false),

@@ -25,11 +25,19 @@ export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
   const timers = new Set<ReturnType<typeof setTimeout>>()
   const loops = new Set<ReturnType<typeof setInterval>>()
   let toastSeq = 0
+  // Hẹn giờ do setup() của case đặt: chỉ chạy khi start(). StrictMode (dev) gọi start, dispose, start;
+  // giữ danh sách để lần start sau đặt lại, không mất kịch bản của case.
+  const pending: [number, () => void][] = []
+  let started = false
   const store = createStore<Sim>()((setState, get) => ({
     ...fresh(p2),
     get,
     set: (patch) => setState((s) => (typeof patch === 'function' ? patch(s) : patch)),
     later: (ms, fn) => {
+      if (!started) {
+        pending.push([ms, fn])
+        return
+      }
       const id = setTimeout(() => {
         timers.delete(id)
         fn()
@@ -44,7 +52,9 @@ export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
       })
     },
     start: () => {
-      if (loops.size) return
+      if (started) return
+      started = true
+      pending.forEach(([ms, fn]) => get().later(ms, fn))
       liveLoops(
         get,
         (p) => setState(p),
@@ -57,6 +67,7 @@ export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
       timers.clear()
       loops.forEach(clearInterval)
       loops.clear()
+      started = false
     },
   }))
   if (def) {

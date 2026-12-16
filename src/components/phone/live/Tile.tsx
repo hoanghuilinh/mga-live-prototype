@@ -37,6 +37,8 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
   // Phase 1 chưa hiện tên người khác (cần BE); chỉ ô của mình ghi あなた.
   const nameOk = !!h.self || p2
   const size = w288 < 110 ? 'sm' : w288 >= 200 ? 'lg' : 'md'
+  // Ô hẹp từ 110 pt trở xuống: tên dòng trên, GUEST dòng dưới (@container max-width 110px của v2.29).
+  const narrow = !!strip || w288 * (393 / 288) <= 110
   const micOn = h.self ? (coverLive ? true : selfMic) : h.mic
 
   // Ô đang chia sẻ ảnh/video (shareTile của v2.29): nền mờ, nội dung vừa khung, nhãn 共有中 xanh.
@@ -106,13 +108,23 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
       body = (
         <>
           {body}
-          <Label size={size} grid={!!(name && h.guest)}>
+          <Label size={size} grid={!!(name && h.guest) && narrow}>
             {!micOn && <MicOff aria-hidden />}
             {name && h.guest ? (
-              <>
-                <em className="min-w-0 truncate not-italic">{name}</em>
-                <em className="col-span-full flex-none text-[10px] leading-[14px] tracking-[.04em] not-italic">GUEST</em>
-              </>
+              narrow ? (
+                <>
+                  <em className="min-w-0 truncate not-italic">{name}</em>
+                  <em className="col-span-full flex-none text-[10px] leading-[14px] tracking-[.04em] not-italic">GUEST</em>
+                </>
+              ) : (
+                // Ô rộng hơn 110 pt: một dòng “あなた · GUEST” (v2.13).
+                <>
+                  <em className="min-w-0 truncate not-italic">{name}</em>
+                  <em className="flex-none not-italic">
+                    <i aria-hidden className="not-italic">· </i>GUEST
+                  </em>
+                </>
+              )
             ) : (
               name || (h.guest ? 'GUEST' : null)
             )}

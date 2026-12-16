@@ -18,11 +18,15 @@ import { Lines } from '../parts/Lines'
 import { AlertBox } from './AlertBox'
 import { Sheet } from './Sheet'
 import { PartsSheet } from './Parts'
+import { FanInvite, OsPerm, OsShare, ShareSheet } from './Fan'
+import { fanActions } from '@/lib/sim/fan'
 
 export function Overlays() {
   const { lang } = usePhoneEnv()
   const overlay = useSim((x) => x.overlay)
-  const a = liveActions(useSimApi(), lang)
+  const api = useSimApi()
+  const a = liveActions(api, lang)
+  const f = fanActions(api, lang)
   const t = (k: Parameters<typeof tr>[1], ...v: (string | number)[]) => tr(lang, k, ...v)
 
   const thumbMine = useSim((x) => x.thumbMine)
@@ -113,6 +117,24 @@ export function Overlays() {
         />
       )
     // D7 (phase 1): chưa ai phát, chỉ báo ở danh sách live. D8: buổi live kết thúc, bấm ra ngoài không đóng.
+    case 'fanInvite':
+      return <FanInvite />
+    case 'osPerm':
+      return <OsPerm />
+    case 'share':
+      return <ShareSheet />
+    case 'osShare':
+      return <OsShare />
+    case 'leaveConfirm':
+      return (
+        <AlertBox
+          message={t('leaveQ')}
+          buttons={[
+            { label: t('cancel'), onClick: a.close, kind: 'outline' },
+            { label: t('leaveStage'), onClick: f.leaveOk, kind: 'destructive' },
+          ]}
+        />
+      )
     case 'noLive':
       return <AlertBox title={t('noLiveT')} message={t('noLiveS')} buttons={[{ label: t('ok'), onClick: a.close }]} />
     case 'progEnded':
@@ -260,7 +282,7 @@ function CommentMenu({ a }: { a: Acts }) {
 }
 
 /** Tiêu đề sheet có nút X (shh của v2.29): chữ 17 đậm ở lề 16, nút X 44 pt. */
-function SheetHead({ title, onClose }: { title: string; onClose: () => void }) {
+export function SheetHead({ title, onClose }: { title: string; onClose: () => void }) {
   const { lang } = usePhoneEnv()
   return (
     <header className="mx-4 mb-[10.92px] flex h-11 flex-none items-center">

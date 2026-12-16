@@ -52,6 +52,8 @@ export function liveLoops(
       set({ pending: s.pending.filter((p) => p.left > 1).map((p) => ({ ...p, left: p.left - 1 })) })
       gone.forEach((p) => onNoAnswer?.(p.name))
     }
+    // Lời mời lên sân khấu (fan, D4): đếm 30 giây, hết giờ thì tự từ chối.
+    if (s.overlay === 'fanInvite') set(s.fanInvLeft <= 1 ? { fanInvLeft: 0, overlay: null } : { fanInvLeft: s.fanInvLeft - 1 })
     // Rớt mạng tạm (E1): đếm 10 giây trên toast; hết giờ thì báo ERR-008.
     if (s.net === 'temp' && !s.overlay) set(s.netLeft <= 1 ? { netLeft: 0, overlay: 'err008' } : { netLeft: s.netLeft - 1 })
   })

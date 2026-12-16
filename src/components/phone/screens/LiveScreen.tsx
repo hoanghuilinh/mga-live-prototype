@@ -300,7 +300,7 @@ export function LiveBadge({ plain, text }: { plain?: boolean; text?: string } = 
 }
 
 /** Đổi camera, camera, mic (ctrlBtns của v2.29). */
-function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
+export function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
   const { lang } = usePhoneEnv()
   const cam = useSim((x) => x.cam)
   const mic = useSim((x) => x.mic)
@@ -328,7 +328,7 @@ function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
   )
 }
 
-function StageChip({ onOpen }: { onOpen?: () => void }) {
+export function StageChip({ onOpen }: { onOpen?: () => void }) {
   const { lang } = usePhoneEnv()
   const n = useSim((x) => x.hosts.length)
   const p2 = useSim((x) => x.p2)
