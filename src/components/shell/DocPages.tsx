@@ -269,7 +269,7 @@ export function PairDoc(p: P) {
       </fieldset>
       <div className="mt-5 flex flex-wrap gap-7">
         {[pr[0], pr[1]].map((id, k) => (
-          <figure key={k} className="grid gap-2">
+          <figure key={k} className="grid w-[500px] max-w-full gap-2">
             <figcaption className="text-sm font-semibold text-muted-foreground">
               {k === 0 ? J(lang, 'Nghệ sĩ', 'アーティスト') : J(lang, 'Fan', 'ファン')} · {id.toUpperCase()}
             </figcaption>
@@ -277,7 +277,7 @@ export function PairDoc(p: P) {
               key={id + q}
               title={k === 0 ? J(lang, 'Máy nghệ sĩ', 'アーティストの端末') : J(lang, 'Máy fan', 'ファンの端末')}
               src={`/embed/${id}${q}`}
-              className="h-[960px] w-[500px] border-0 bg-transparent"
+              className="aspect-[500/960] w-full max-h-[960px] border-0 bg-transparent"
               data-testid="pair-frame"
             />
           </figure>

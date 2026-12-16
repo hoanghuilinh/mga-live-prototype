@@ -44,7 +44,7 @@ export function Shell({ id }: { id: string }) {
   )
   const setPhase = (p: Phase) => go({ phase: p }, caseForPhase(resolved.id, p))
 
-  // Vừa màn (mặc định): thu nhỏ cả khung bằng CSS zoom, không phóng to quá 100%, tối thiểu 50% (applyZoom của v2.29).
+  // Vừa màn (mặc định): thu nhỏ cả khung bằng CSS zoom, không phóng to quá 100%, tối thiểu 50% (applyZoom của v2.29); cửa sổ hẹp hơn máy ở 50% (điện thoại, máy ngang) thì thu tiếp cho vừa bề ngang.
   const mainRef = useRef<HTMLElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
@@ -60,8 +60,9 @@ export function Shell({ id }: { id: string }) {
       const top = wrap.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
       const availH = main.clientHeight - top - 20
       let z = Math.min(1, availW / dev.offsetWidth)
-      if (view.zoom !== 'real') z = Math.min(z, availH / dev.offsetHeight)
-      z = Math.max(0.5, z)
+      // Cửa sổ hẹp (điện thoại, dưới 768): chỉ vừa bề ngang, trang cuộn dọc, để máy đủ lớn mà chạm.
+      if (view.zoom !== 'real' && window.innerWidth >= 768) z = Math.min(z, availH / dev.offsetHeight)
+      z = Math.max(Math.min(0.5, availW / dev.offsetWidth), z)
       setZoom(z < 0.999 ? z : 1)
     }
     fit()

@@ -104,15 +104,18 @@ export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onT
               size="sm"
               pressed={view.zoom === 'real'}
               onPressedChange={(p) => onChange({ zoom: p ? 'real' : 'fit' })}
+              disabled={isDoc}
               data-testid="zoom-toggle"
             />
           }
         >
           <Ruler data-icon="inline-start" />
           {ui(lang, 'real')}
-          <span className="text-muted-foreground tabular-nums" data-testid="zoom-pct">
-            {zoomPct}%
-          </span>
+          {!isDoc && (
+            <span className="text-muted-foreground tabular-nums" data-testid="zoom-pct">
+              {zoomPct}%
+            </span>
+          )}
         </TooltipTrigger>
         <TooltipContent side="bottom" align="end" className="max-w-80">
           {ui(lang, 'realTip')}

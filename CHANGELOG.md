@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.02 (16/12/2026)
+- Phạm vi: trang trình bày trên điện thoại (rộng 390) và máy tính bảng, mọi case dọc và ngang, trang F4
+- Vấn đề: trên điện thoại, máy luôn bị kẹp ở 50% nên nhỏ khó chạm, còn máy chiều ngang (rộng 456 ở 50%) tràn khỏi màn 390 và phải cuộn ngang; F4 có 2 khung cố định 500 × 960 tràn ngang ở điện thoại và máy tính bảng dọc; nút 実寸 vẫn bấm được ở trang tài liệu; gợi ý phím S hiện cả trên máy cảm ứng.
+- Thay đổi: cửa sổ dưới 768 thì máy vừa theo bề ngang (iPhone 390: dọc khoảng 75%), trang cuộn dọc; máy ngang thu dưới 50% khi cần để không tràn. F4: khung co theo bề ngang, giữ tỉ lệ 500:960. Nút 実寸 tắt ở trang tài liệu. Ẩn phím tắt S trên máy cảm ứng. Kiểm tra thêm: điện thoại 390 và iPad dọc không tràn ngang, chạm mở thanh bên, chọn case thì thanh bên tự đóng.
+- 範囲: スマートフォン（幅390）・タブレットでの表示、全ケースの縦・横、F4
+- 課題: スマートフォンでは端末が常に50%に固定され小さくタップしにくく、横向き（50%で幅456）は画面幅390からはみ出して横スクロールが発生。F4の2つの枠（500 × 960固定）がスマートフォンとタブレット縦で横にはみ出す。資料ページでも「実寸」が押せる。タッチ端末でもSキーの表示が出る。
+- 変更: 幅768未満では端末を横幅に合わせて表示（iPhone 390で縦約75%）、ページは縦スクロール。横向きは必要に応じて50%未満に縮小しはみ出さない。F4の枠は横幅に合わせて縮み、500:960を維持。資料ページでは「実寸」を無効化。タッチ端末ではSキーの表示を隠す。
+
 ## v3.01 (16/12/2026)
 - Phạm vi: thanh công cụ, mọi case (日本語 và English, iPhone và Android, dọc và ngang)
 - Vấn đề: bản Next.js chưa có nút Chụp màn hình như v2.29, team phải tự chụp và cắt ảnh.

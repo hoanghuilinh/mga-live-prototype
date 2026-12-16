@@ -164,7 +164,7 @@ export function ShotButton({ id, view, land, lang, disabled }: Props) {
       >
         <Scan data-icon="inline-start" />
         {t('shot')}
-        <kbd className="pointer-events-none inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground">
+        <kbd className="pointer-events-none inline-flex pointer-coarse:hidden h-5 min-w-5 items-center justify-center rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground">
           S
         </kbd>
       </PopoverTrigger>
