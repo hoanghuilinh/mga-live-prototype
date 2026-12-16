@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.03 (16/12/2026)
+- Phạm vi: P20 (dọc và ngang), P23, P18, A12, P15 và mọi hộp thoại có nút đỏ, menu bình luận (C2, P1 đến P5), sheet khách C3 phase 2, thanh công cụ trên điện thoại
+- Vấn đề: 7 mục rà UX/UI Linh duyệt: P20 ngang cắt mất thẻ buổi tiếp theo, không cuộn được; GUEST 10 pt ở ô hẹp; nút 配信を終了 tương phản 3,97:1; avatar chữ cái mờ (4,35:1) và cùng người lúc ảnh lúc chữ; sheet khách không rõ là ai; thẻ buổi tiếp theo không trông như bấm được, không có lối về danh sách; thanh công cụ trên điện thoại 5 hàng.
+- Thay đổi: P20 luôn dọc như v2.29. GUEST 12 pt. Nút destructive trong điện thoại chữ đỏ đậm (đạt 4,5:1), nền giữ Luma. Avatar dùng chung: có ảnh thì ảnh, không thì chữ cái màu chữ chính; menu bình luận và sheet khách phase 2 hiện ảnh. Thẻ buổi tiếp theo (P20, P23) có mũi tên, bấm báo toast 番組ページを開きます; P20 thêm nút ライブ一覧へ. Dưới 768: thanh công cụ một hàng (ngôn ngữ, hướng, máy, mô tả, 実寸 gom vào menu 表示設定; やり直す và スクリーンショット chỉ còn icon).
+- 範囲: P20（縦・横）、P23、P18、A12、P15など赤いボタンのあるダイアログ、コメントメニュー（C2、P1〜P5）、C3ゲストシート（フェーズ2）、スマートフォンでのツールバー
+- 課題: UX/UIレビューで承認された7項目：P20横向きで次回配信カードが切れてスクロールできない、狭いタイルのGUESTが10pt、「配信を終了」のコントラスト3.97:1、頭文字アバターが薄く（4.35:1）同じ人で写真と頭文字が混在、ゲストシートで対象者が分からない、次回配信カードが押せるように見えず一覧へ戻る導線がない、スマートフォンでツールバーが5行。
+- 変更: P20はv2.29と同じく常に縦。GUESTを12ptに。端末内の破壊的ボタンは文字を濃い赤に（4.5:1以上）、背景はLumaのまま。アバターを共通化：写真があれば写真、なければ本文色の頭文字。コメントメニューとフェーズ2のゲストシートは写真を表示。次回配信カード（P20、P23）に矢印を付け、タップで「番組ページを開きます」トースト。P20に「ライブ一覧へ」ボタン。幅768未満ではツールバーを1行に（言語・向き・端末・説明・実寸を「表示設定」メニューに集約、やり直す・スクリーンショットはアイコンのみ）。
+
 ## v3.02 (16/12/2026)
 - Phạm vi: trang trình bày trên điện thoại (rộng 390) và máy tính bảng, mọi case dọc và ngang, trang F4
 - Vấn đề: trên điện thoại, máy luôn bị kẹp ở 50% nên nhỏ khó chạm, còn máy chiều ngang (rộng 456 ở 50%) tràn khỏi màn 390 và phải cuộn ngang; F4 có 2 khung cố định 500 × 960 tràn ngang ở điện thoại và máy tính bảng dọc; nút 実寸 vẫn bấm được ở trang tài liệu; gợi ý phím S hiện cả trên máy cảm ứng.

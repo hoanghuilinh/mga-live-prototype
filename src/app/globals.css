@@ -158,6 +158,11 @@
   height: max(100%, 44px);
   translate: -50% -50%;
 }
+/* Nút destructive (Luma: chữ đỏ trên nền đỏ 10%) chỉ đạt 3,97:1. Trong điện thoại chữ đỏ đậm hơn
+   (cùng màu nhãn ON AIR v2.22) để đạt WCAG AA 4,5:1; nền, hình dạng giữ Luma (v3.03, Linh duyệt). */
+.phone [data-slot="button"][data-variant="destructive"] {
+  color: oklch(0.505 0.213 27.518);
+}
 /* Ảnh dùng chung (đã tách khỏi file HTML cũ). */
 .ph-fill {
   background-size: cover;

@@ -1,8 +1,10 @@
 // v3.02: trang trình bày trên điện thoại và máy tính bảng (cửa sổ hẹp, chạm thay chuột).
 import { test, expect, devices, type Page } from '@playwright/test'
 
-const { defaultBrowserType: _b, ...iphone } = devices['iPhone 13']
-const { defaultBrowserType: _c, ...ipad } = devices['iPad (gen 7)']
+// Bỏ defaultBrowserType (không dùng được trong test.use của describe).
+const strip = ({ defaultBrowserType, ...d }: (typeof devices)[string]) => (void defaultBrowserType, d)
+const iphone = strip(devices['iPhone 13'])
+const ipad = strip(devices['iPad (gen 7)'])
 
 /** Vùng chính không cuộn ngang, máy (nếu có) nằm trọn trong bề ngang cửa sổ. */
 async function noOverflow(page: Page) {
@@ -24,8 +26,8 @@ test.describe('điện thoại 390', () => {
     await page.goto('/case/a8')
     await page.locator('[data-testid=phone]:visible').waitFor()
     await noOverflow(page)
-    const pct = Number((await page.locator('[data-testid=zoom-pct]:visible').innerText()).replace('%', ''))
-    expect(pct).toBeGreaterThanOrEqual(70)
+    const z = await page.locator('[data-testid=phwrap]:visible').evaluate((e) => parseFloat(getComputedStyle(e).zoom))
+    expect(z).toBeGreaterThanOrEqual(0.7)
     await page.goto('/case/a8?or=land')
     await page.locator('[data-testid=phone]:visible').waitFor()
     await noOverflow(page)
@@ -38,7 +40,8 @@ test.describe('điện thoại 390', () => {
     const box = await page.locator('[data-testid=pair-frame]:visible').first().boundingBox()
     expect(box!.width).toBeLessThanOrEqual(390)
     expect(box!.height / box!.width).toBeCloseTo(960 / 500, 1)
-    await expect(page.locator('[data-testid=zoom-toggle]:visible')).toBeDisabled()
+    await page.locator('[data-testid=view-menu]:visible').tap()
+    await expect(page.getByTestId('view-pop').getByTestId('zoom-toggle')).toBeDisabled()
   })
 
   test('chạm: mở thanh bên, chọn case, thanh bên tự đóng', async ({ page }) => {
@@ -51,6 +54,25 @@ test.describe('điện thoại 390', () => {
     await side.getByRole('link', { name: /A6/ }).tap()
     await expect(page).toHaveURL(/\/case\/a6/)
     await expect.poll(async () => (await page.locator('[data-testid=sidebar]:visible').boundingBox())!.x).toBeLessThan(0)
+  })
+
+  test('v3.03: thanh công cụ một hàng; menu 表示設定 đổi ngôn ngữ, máy, hướng', async ({ page }) => {
+    await page.goto('/case/a8')
+    await page.locator('[data-testid=phone]:visible').waitFor()
+    const bar = (await page.locator('[data-testid=toolbar]:visible').boundingBox())!
+    expect(bar.height).toBeLessThanOrEqual(40)
+    expect(bar.x + bar.width).toBeLessThanOrEqual(390)
+    await page.locator('[data-testid=view-menu]:visible').tap()
+    const pop = page.getByTestId('view-pop')
+    await pop.getByTestId('lang-en').tap()
+    await expect(page).toHaveURL(/lang=en/)
+    // Menu giữ mở sau mỗi lựa chọn để đổi tiếp nhiều thứ.
+    await expect(page.getByTestId('view-pop')).toBeVisible()
+    await page.getByTestId('view-pop').getByTestId('dev-android').tap()
+    await expect(page).toHaveURL(/dev=android/)
+    // Nút chụp và やり直す chỉ còn icon nhưng vẫn có tên.
+    await expect(page.locator('[data-testid=shot-btn]:visible')).toHaveAccessibleName(/Chụp màn hình|スクリーンショット/)
+    await expect(page.locator('[data-testid=reset]:visible')).toHaveAccessibleName(/Chạy lại|やり直す/)
   })
 })
 

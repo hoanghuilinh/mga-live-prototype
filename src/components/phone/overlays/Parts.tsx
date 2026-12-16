@@ -1,6 +1,7 @@
 'use client'
 // Bảng 参加者 (partsSheet của v2.29, phase 2: P16, P17): số người trên sân khấu, tab 出演中 / 視聴者, tìm người xem để mời.
 // Dòng chạy hết bề ngang, nội dung ở lề 16 bằng padding (không lề âm trong vùng cuộn, v2.16).
+import { PersonAvatar } from '../parts/PersonAvatar'
 import { MicOff, Search, UserX, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge } from '@/components/ui/badge'
@@ -24,14 +25,7 @@ type Acts = ReturnType<typeof liveActions>
 const numK = (n: number) => (n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n))
 
 export function Avatar({ name }: { name: string }) {
-  return (
-    <span
-      aria-hidden
-      className="ph-fill size-8 shrink-0 rounded-full bg-muted"
-      style={{ backgroundImage: `url(/assets/ph-av-${name.toLowerCase()}.webp)` }}
-      data-testid="avatar"
-    />
-  )
+  return <PersonAvatar name={name} />
 }
 
 function Row({ name, title, desc, end, testId }: { name: string; title: ReactNode; desc?: ReactNode; end?: ReactNode; testId?: string }) {

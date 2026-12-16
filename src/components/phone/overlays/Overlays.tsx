@@ -1,5 +1,6 @@
 'use client'
 // Overlay theo S.overlay (overlayHTML của v2.29). Thêm dần theo từng đợt; tên chưa port thì không vẽ gì.
+import { PersonAvatar } from '../parts/PersonAvatar'
 import { Ban, EyeOff, Film, Flag, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Volume2, VolumeOff, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -228,7 +229,7 @@ function TileMenu({ a }: { a: Acts }) {
   return (
     <Sheet label="GUEST" onClose={a.close} testId="tile-menu">
       <div className="flex items-center gap-3.5 px-4 py-3.5">
-        {p2 && <Initial name={displayName(h.name, lang)} />}
+        {p2 && <PersonAvatar name={h.name} label={displayName(h.name, lang)} />}
         <span className="flex items-center gap-2 text-base leading-[22px] font-medium">
           {p2 && displayName(h.name, lang)}
           <Badge>GUEST</Badge>
@@ -237,14 +238,6 @@ function TileMenu({ a }: { a: Acts }) {
       <SheetItem icon={<MicOff />} title={tr(lang, 'muteGuest')} onClick={a.muteGuest} disabled={!h.mic} />
       <SheetItem icon={<UserX />} title={tr(lang, 'removeGuest')} onClick={a.removeGuest} destructive />
     </Sheet>
-  )
-}
-
-function Initial({ name }: { name: string }) {
-  return (
-    <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm text-muted-foreground">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
   )
 }
 
@@ -315,7 +308,7 @@ function CmHead({ c }: { c: Comment }) {
   return (
     <>
       <div className="flex w-full items-start gap-3.5 border-y border-transparent px-4 py-3.5" data-testid="cm-head">
-        <Initial name={name} />
+        <PersonAvatar name={c.name ?? ''} label={name} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex items-center gap-1 text-base leading-[22px] font-medium">
             {name}

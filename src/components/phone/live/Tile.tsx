@@ -114,7 +114,7 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
               narrow ? (
                 <>
                   <em className="min-w-0 truncate not-italic">{name}</em>
-                  <em className="col-span-full flex-none text-[10px] leading-[14px] tracking-[.04em] not-italic">GUEST</em>
+                  <em className="col-span-full flex-none text-xs leading-4 tracking-[.04em] not-italic">GUEST</em>
                 </>
               ) : (
                 // Ô rộng hơn 110 pt: một dòng “あなた · GUEST” (v2.13).

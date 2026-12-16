@@ -1,7 +1,8 @@
 'use client'
 
-import { Eye, EyeOff, Languages, PanelLeft, RotateCcw, Ruler, Smartphone } from 'lucide-react'
+import { Eye, EyeOff, Languages, PanelLeft, RotateCcw, Ruler, SlidersHorizontal, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -25,15 +26,10 @@ type Props = {
 /** Thanh công cụ (toolbar của v2.29). */
 export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide, caseId, isDoc }: Props) {
   const one = <T,>(v: T[], f: (x: T) => void) => v.length && f(v[0])
-  return (
-    <div className="flex flex-wrap items-center gap-2" data-testid="toolbar">
-      <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ui(lang, 'caseList')} onClick={onToggleSide}>
-        <PanelLeft />
-      </Button>
-      <h1 className="me-auto basis-[calc(100%-3rem)] text-xl font-semibold tracking-tight whitespace-nowrap md:basis-full 2xl:basis-auto">
-        {ui(lang, 'title')}
-      </h1>
 
+  // Các nút chọn chế độ: trên máy tính nằm thẳng trên thanh; dưới 768 gom vào menu 表示設定 để thanh còn một hàng (v3.03).
+  const controls = (
+    <>
       <ToggleGroup
         variant="outline"
         size="sm"
@@ -121,10 +117,30 @@ export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onT
           {ui(lang, 'realTip')}
         </TooltipContent>
       </Tooltip>
+    </>
+  )
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="toolbar">
+      <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ui(lang, 'caseList')} onClick={onToggleSide}>
+        <PanelLeft />
+      </Button>
+      <h1 className="me-auto min-w-0 flex-1 truncate text-base font-semibold tracking-tight whitespace-nowrap md:flex-none md:basis-full md:text-xl 2xl:basis-auto">
+        {ui(lang, 'title')}
+      </h1>
 
-      <Button variant="outline" size="sm" onClick={onReset} data-testid="reset">
+      <div className="contents max-md:hidden">{controls}</div>
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ui(lang, 'view')} data-testid="view-menu" />}>
+          <SlidersHorizontal />
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-auto max-w-[calc(100vw-2rem)] items-start gap-2 p-3" aria-label={ui(lang, 'view')} data-testid="view-pop">
+          {controls}
+        </PopoverContent>
+      </Popover>
+
+      <Button variant="outline" size="sm" className="max-md:w-8 max-md:px-0" onClick={onReset} data-testid="reset">
         <RotateCcw data-icon="inline-start" />
-        {ui(lang, 'reset')}
+        <span className="max-md:sr-only">{ui(lang, 'reset')}</span>
       </Button>
 
       <ShotButton id={caseId} view={view} land={landscape && view.or === 'land'} lang={lang} disabled={isDoc} />

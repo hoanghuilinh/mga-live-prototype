@@ -60,7 +60,7 @@
 | Component | Bật/tắt = Toggle (bo 3xl, viền input); danh sách = Item; sheet = Drawer; thông báo = Toast; tìm kiếm = Input Group; xác nhận = AlertDialog (rộng tối đa 320 pt, tiêu đề 18 pt, 2 nút chia đều); nút xoá dùng `destructive` của Luma (không dùng `destructive-solid`) |
 | Icon trong nút/badge | Icon đầu/cuối có `data-icon="inline-start|inline-end"` như mã gốc (gắn tự động), padding phía icon: nút 10, sm/xs 8, lg 12, badge 6 |
 | Lớp phủ | Đen 30% + làm mờ 8px (`backdrop-blur-sm`) cho dialog và drawer |
-| Ngoại lệ có chủ đích | Drawer giữ nút X đóng (gốc không có); góc đáy drawer đồng tâm với góc màn máy (gốc bo cố định 26). Linh duyệt 14/12 |
+| Ngoại lệ có chủ đích | Drawer giữ nút X đóng (gốc không có); góc đáy drawer đồng tâm với góc màn máy (gốc bo cố định 26). Linh duyệt 14/12. Nút destructive trong điện thoại: chữ đỏ đậm `oklch(0.505 0.213 27.518)` (gốc 3,97:1, nay đạt 4,5:1), nền và hình dạng giữ Luma. Linh duyệt 16/12 (v3.03) |
 | Sáng/tối | App chỉ có light mode; phiên live tông tối (`.dark` cục bộ); điện thoại không theo `data-theme` của trang |
 | ON AIR / LIVE | Thẻ danh sách: ON AIR đỏ đậm chữ trắng có bóng nhẹ (từ v2.22). Màn live tối (từ v2.14): nhãn LIVE kính mờ, chỉ chấm đỏ; nút kết thúc là X kính mờ |
 | UI kit chung | Cùng preset với MGA: `b2pjIZwOW` (Luma, Neutral, Green), HL KIT HEAD v7. Không có biến thể tự chế `destructive-solid` |
@@ -78,7 +78,7 @@
 ## 3c. Chuẩn mobile bắt buộc (Linh chốt 14/12/2026, v2.00)
 
 1. Mọi chỗ bấm nhìn thấy từ 44×44 pt (Linh chốt v2.01): nút, Toggle, ô nhập, ô tìm, tab cao 44 pt; nút icon 44×44. Ngoại lệ có chủ đích (v2.11): dòng bình luận live cao khoảng 30 pt (dòng chảy dày như các app lớn), cả dòng bấm được. Không dùng Badge cho thứ bấm được (dùng Button). Chỉ thanh kéo của sheet được nhỏ hơn về hình (vùng kéo vẫn 44 pt). Kiểm tra bằng bấm thử ở 4 cạnh, 4 góc ô 44×44 quanh tâm mỗi nút (script hit44.py), không chỉ đo kích thước.
-2. Phân cấp chữ (Linh duyệt v2.11, theo iOS và các app live lớn): tiêu đề sheet, hộp thoại 17 pt đậm; chữ chính 16 pt (tên mục, nhãn công tắc, tiêu đề toast, câu hỏi hộp thoại không tiêu đề, ô nhập); bình luận live 15 pt, tên đậm cùng dòng; chữ phụ 14 pt (mô tả, cảnh báo, nội dung thông báo, gợi ý); thời gian, số đếm 13 pt; badge 12 pt.
+2. Phân cấp chữ (Linh duyệt v2.11, theo iOS và các app live lớn): tiêu đề sheet, hộp thoại 17 pt đậm; chữ chính 16 pt (tên mục, nhãn công tắc, tiêu đề toast, câu hỏi hộp thoại không tiêu đề, ô nhập); bình luận live 15 pt, tên đậm cùng dòng; chữ phụ 14 pt (mô tả, cảnh báo, nội dung thông báo, gợi ý); thời gian, số đếm 13 pt; badge 12 pt. Không chữ nào dưới 12 pt, kể cả GUEST trong ô video hẹp (v3.03). Avatar: cùng một người luôn cùng một hình (ảnh nếu có, chữ cái đầu màu chữ chính nếu không), v3.03.
 3. Popup có 2 nút thì chia đều một hàng.
 4. Toast hiện ở trên cùng (dưới thanh trạng thái).
 5. Nút đè lên ảnh hoặc video, và mọi nút tròn trên màn live tối, cùng một kiểu (từ v2.08): nền đen mờ 40%, blur 16 pt, viền trắng 22%, icon trắng 20 pt, tròn 44 × 44 pt; nút bật/tắt chỉ đổi icon, không đổi nền.

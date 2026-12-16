@@ -49,7 +49,7 @@ for (const [id, item, q, done] of [
   test(`${id.toUpperCase()}: menu bình luận, hộp thoại xác nhận, toast, bình luận của người đó ẩn`, async ({ page }) => {
     const ph = await open(page, `${id}?zoom=real`)
     expect(await hit44(page)).toEqual([])
-    const name = (await ph.getByTestId('cm-head').innerText()).split('\n').map((x) => x.trim()).filter(Boolean)[1]
+    const name = (await ph.getByTestId('cm-head').innerText()).split('\n').map((x) => x.trim()).filter(Boolean)[0]
     await ph.getByTestId(item).click()
     const dlg = ph.getByRole('alertdialog')
     await expect(dlg).toContainText(q)

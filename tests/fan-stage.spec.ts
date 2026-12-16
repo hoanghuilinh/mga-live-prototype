@@ -163,9 +163,11 @@ test('P23 ngang: nút quay lại, ảnh chờ OFF AIR ở khung sân khấu, c�
   near(await rel(page, '[data-testid=wait-hero]'), [51.8, 62.8, 545.8, 307], 'ảnh chờ')
   await expect(ph.getByTestId('comment-input')).toHaveCount(0)
   expect(await hit44(page)).toEqual([])
+  // v3.03: P20 ở chế độ ngang vẫn dọc như v2.29 (trước đó bố cục ngang cắt mất thẻ buổi tiếp theo).
   const p20 = await open(page, 'p20?or=land&zoom=real')
-  await expect(p20.locator('[data-empty=ended]')).toHaveClass(/dark/)
-  expect((await rel(page, '[data-testid=fan-close]'))[1]).toBeCloseTo(41, 0)
+  const box = (await p20.boundingBox())!
+  expect(box.width).toBeLessThan(box.height)
+  await expect(p20.getByTestId('upcoming')).toBeInViewport({ ratio: 1 })
 })
 
 test('D16 ngang: danh sách bình luận vẫn chạy (không có nút 新着コメント ở chiều ngang)', async ({ page }) => {

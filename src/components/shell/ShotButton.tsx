@@ -160,11 +160,12 @@ export function ShotButton({ id, view, land, lang, disabled }: Props) {
       }}
     >
       <PopoverTrigger
-        render={<Button variant="outline" size="sm" disabled={disabled} aria-keyshortcuts="S" data-testid="shot-btn" />}
+        render={<Button variant="outline" size="sm" className="max-md:w-8 max-md:px-0" disabled={disabled} aria-keyshortcuts="S" data-testid="shot-btn" />}
       >
         <Scan data-icon="inline-start" />
-        {t('shot')}
-        <kbd className="pointer-events-none inline-flex pointer-coarse:hidden h-5 min-w-5 items-center justify-center rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground">
+        {/* Dưới 768 chỉ còn icon (thanh công cụ một hàng, v3.03); chữ vẫn là tên cho trình đọc màn hình. */}
+        <span className="max-md:sr-only">{t('shot')}</span>
+        <kbd className="pointer-events-none inline-flex max-md:hidden pointer-coarse:hidden h-5 min-w-5 items-center justify-center rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground">
           S
         </kbd>
       </PopoverTrigger>

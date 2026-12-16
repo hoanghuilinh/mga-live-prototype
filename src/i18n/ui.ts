@@ -29,6 +29,7 @@ const UI = {
     'オン：常に実寸（1 pt = 1 px、はみ出す場合はスクロール）。オフ：画面に収まるよう縮小（DevToolsの値は実寸のまま）',
   ],
   reset: ['Chạy lại', 'やり直す'],
+  view: ['Hiển thị', '表示設定'],
   shot: ['Chụp màn hình', 'スクリーンショット'],
   shotT: ['Ảnh chụp màn hình', 'スクリーンショット'],
   shotCopy: ['Sao chép', 'コピー'],

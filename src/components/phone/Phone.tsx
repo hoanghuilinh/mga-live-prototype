@@ -65,7 +65,9 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   // Chỉ màn live, màn xem mới xoay ngang; màn khác (danh sách, tổng kết) vẫn dọc (isLand của v2.29).
   // Đang chia sẻ ảnh/video thì luôn dọc (landable của v2.29).
   const sharing = useStore(store, (s) => !!s.share)
-  const land = or === 'land' && LAND_SCREENS.includes(screen) && !sharing
+  // P20 (link buổi đã kết thúc) luôn dọc như v2.29: không có hình để xem, bố cục ngang cắt mất thẻ buổi tiếp theo (v3.03).
+  const endedLink = useStore(store, (s) => s.linkEnded && !s.hosts.length)
+  const land = or === 'land' && LAND_SCREENS.includes(screen) && !sharing && !endedLink
 
   return (
     <SimContext.Provider value={store}>

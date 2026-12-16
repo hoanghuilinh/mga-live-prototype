@@ -338,6 +338,7 @@ export const APP_STRINGS: Record<string, { ja: AppStr; en: AppStr }> = {
   "permInline": { ja: "配信するにはカメラとマイクの許可が必要です。<br>ふた絵の設定は先に進められます。", en: "Allow camera and microphone access to stream.<br>You can still set up a standby video now." },
   "openStore": { ja: "ストアを開く", en: "Open Store" },
   "storeT": { ja: "ストアを開きます", en: "Opening the store" },
+  "openProgT": { ja: "番組ページを開きます", en: "Opening the program page" },
   "ngT": { ja: "不適切な表現が含まれているため送信できません", en: "This comment can’t be sent because it contains inappropriate words" },
   "slowT": { ja: s=>`スローモード中です。あと${s}秒で送信できます`, en: s=>`Slow mode is on. You can send again in ${s} s` },
   "slowPh": { ja: "スローモード中（5秒に1回）", en: "Slow mode (one every 5 s)" },

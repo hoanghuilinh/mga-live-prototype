@@ -1,7 +1,8 @@
 'use client'
 // Màn fan khi chưa có hình: đang vào phòng (D11, scrJoining), chưa ai phát (P23, phase 2) và link của buổi đã kết thúc (P20, scrLinkEnded).
-import { LoaderCircle, X } from 'lucide-react'
+import { ChevronRight, LoaderCircle, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { tr, type AppKey } from '@/i18n/app'
 import { fanActions } from '@/lib/sim/fan'
@@ -52,34 +53,43 @@ export function FanJoining() {
   )
 }
 
-/** Thẻ buổi tiếp theo (upcomingItem của v2.29): Item outline, ảnh 16:9, nhãn 配信予定. */
-function Upcoming({ t }: { t: (k: AppKey) => string }) {
+/** Thẻ buổi tiếp theo (upcomingItem của v2.29): Item outline, ảnh 16:9, nhãn 配信予定; bấm được, có mũi tên cuối dòng (v3.03). */
+function Upcoming({ t, onOpen }: { t: (k: AppKey) => string; onOpen: () => void }) {
   return (
-    <div className="mt-4 flex items-center gap-3.5 rounded-[18px] border px-4 py-3.5" data-testid="upcoming">
-      <div aria-hidden className="ph-fill h-[54.6px] w-[98.3px] flex-none rounded-[8px] bg-[url(/assets/ph-thumbup.webp)]" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="text-base leading-[22px] font-medium">{t('prog2')}</h3>
-        <p className="flex items-center gap-1.5 text-sm leading-5 text-muted-foreground">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="mt-4 flex w-full items-center gap-3.5 rounded-[18px] border px-4 py-3.5 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 active:bg-muted"
+      data-testid="upcoming"
+    >
+      <span aria-hidden className="ph-fill h-[54.6px] w-[98.3px] flex-none rounded-[8px] bg-[url(/assets/ph-thumbup.webp)]" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-base leading-[22px] font-medium">{t('prog2')}</span>
+        <span className="flex items-center gap-1.5 text-sm leading-5 text-muted-foreground">
           <Badge variant="secondary">{t('upcoming')}</Badge>
           {t('prog2d')}
-        </p>
-      </div>
-    </div>
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-5 flex-none text-muted-foreground" />
+    </button>
   )
 }
 
 /** Chưa có người phát (P23) hoặc mở link của buổi đã kết thúc (P20): vùng video tối phía trên, thông tin chương trình bên dưới. */
 export function FanEmpty() {
-  const { lang, land } = usePhoneEnv()
+  const { lang } = usePhoneEnv()
   const t = (k: AppKey) => tr(lang, k)
-  const a = fanActions(useSimApi(), lang)
+  const api = useSimApi()
+  const a = fanActions(api, lang)
   const p2 = useSim((x) => x.p2)
   const ended = useSim((x) => x.linkEnded)
-  // Ngang (chỉ P20, scrLinkEnded của v2.29): cùng bố cục dọc, không có dải trạng thái nên không cộng VP, nền tối cả màn.
-  const vp = land ? 0 : VP
+  // Chỉ có ở chiều dọc: P20 không xoay ngang (Phone.tsx), P23 ngang có bố cục riêng (FanWatchScreen).
+  const vp = VP
   const box = { x: 0, y: 24 * K + vp, w: 393, h: 162 * K }
+  // Bấm thẻ buổi tiếp theo: app thật mở trang chương trình; prototype báo bằng toast (docs/01 mục 3c.10).
+  const openProg = () => api.showToast(t('openProgT'), { icon: 'info' })
   return (
-    <div className={cn('absolute inset-0 bg-background text-foreground', land && 'dark')} data-testid="screen-fanWatch" data-empty={ended ? 'ended' : 'wait'}>
+    <div className="absolute inset-0 bg-background text-foreground" data-testid="screen-fanWatch" data-empty={ended ? 'ended' : 'wait'}>
       <div aria-hidden className="dark absolute inset-x-0 top-0 bg-background" style={{ height: box.y + box.h }} />
       {ended ? (
         <>
@@ -107,14 +117,17 @@ export function FanEmpty() {
           <>
             <h2 className="text-xl leading-7 font-medium">{t('linkEnded')}</h2>
             <p className="text-sm leading-5 text-muted-foreground">{t('prog1')}</p>
-            <Upcoming t={t} />
+            <Upcoming t={t} onOpen={openProg} />
             <p className="mt-[14px] text-sm leading-5 text-muted-foreground">{t('linkEndedSub')}</p>
+            <Button variant="outline" className="mt-6 w-full" onClick={a.toList} data-testid="to-list">
+              {t('toList')}
+            </Button>
           </>
         ) : (
           <>
             <h2 className="text-lg leading-7 font-medium">{t('prog1')}</h2>
             <p className="text-sm leading-5 text-muted-foreground">{t('waitSub')}</p>
-            <Upcoming t={t} />
+            <Upcoming t={t} onOpen={openProg} />
           </>
         )}
       </div>

@@ -128,6 +128,13 @@ test('P20 link buổi đã kết thúc và P23 màn chờ: lề 16, thẻ buổi
   near(await rel(page, '[data-testid=upcoming]'), [16, 361.5, 361, 84.6], 'thẻ buổi tiếp theo')
   await expect(ph.getByTestId('share-btn')).toHaveCount(0)
   expect(await hit44(page)).toEqual([])
+  // v3.03: thẻ bấm được (mũi tên cuối dòng, báo toast thay trang chương trình), nút ライブ一覧へ về danh sách.
+  await expect(ph.getByTestId('upcoming').locator('svg')).toHaveCount(1)
+  await ph.getByTestId('upcoming').click()
+  await expect(ph.getByTestId('toast')).toContainText('番組ページを開きます')
+  near(await rel(page, '[data-testid=to-list]'), [16, 504, 361, 44], 'nút ライブ一覧へ')
+  await ph.getByTestId('to-list').click()
+  await expect(ph.getByTestId('screen-list')).toBeVisible()
   await open(page, 'p23?phase=2&zoom=real')
   await expect(ph.getByTestId('wait-hero')).toContainText('OFF AIR')
   // Lề 16 pt (v2.29 đặt cách mép 10,9 pt).
