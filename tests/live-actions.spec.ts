@@ -36,7 +36,8 @@ test('A12 hỏi xác nhận rồi về danh sách (phase 1); P15 sang màn tổn
 test('A6 video chờ: chip thời gian, camera/mic báo toast, đếm ngược 3 giây rồi sang camera', async ({ page }) => {
   await page.clock.install()
   const ph = await open(page, 'a6?zoom=real')
-  await expect(ph.getByTestId('cover-chip')).toHaveText('ふた絵映像を配信中 02:14')
+  // Đồng hồ giả vẫn chạy trong lúc trang tải: chấp nhận lệch 1 đến 2 giây quanh 02:14.
+  await expect(ph.getByTestId('cover-chip')).toHaveText(/^ふた絵映像を配信中 02:1[3-6]$/)
   await expect(ph.getByTestId('comments')).toHaveCount(0)
   await expect(ph.locator('[data-tile=a_haru]')).toHaveAttribute('data-kind', 'cover')
   near(await rel(page, '[data-tile=a_haru]'), [107.8, 368.4, 177.4, 177.4], 'ô video chờ')

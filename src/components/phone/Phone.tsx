@@ -18,7 +18,7 @@ import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
 import type { Device, Lang, Orientation } from '@/lib/url-state'
 
-const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet']
+const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet', 'mediaPick', 'mediaPrev', 'shareMenu']
 const LAND_SCREENS = ['live', 'viewer', 'fanWatch', 'fanStage']
 
 /** Màn ngang: nội dung nằm trong vùng chừa cạnh có camera (.phone.land .vp của v2.29). */
@@ -54,7 +54,9 @@ export function Phone({ id, def, p2, dev, or, lang }: Props) {
   // Thanh home trắng trên nền tối của màn live; tối khi bàn phím hoặc sheet sáng che đáy màn.
   const lightHome = useStore(store, (s) => (s.screen === 'live' || s.screen === 'viewer') && !s.kb && !SHEETS.includes(s.overlay ?? ''))
   // Chỉ màn live, màn xem mới xoay ngang; màn khác (danh sách, tổng kết) vẫn dọc (isLand của v2.29).
-  const land = or === 'land' && LAND_SCREENS.includes(screen)
+  // Đang chia sẻ ảnh/video thì luôn dọc (landable của v2.29).
+  const sharing = useStore(store, (s) => !!s.share)
+  const land = or === 'land' && LAND_SCREENS.includes(screen) && !sharing
 
   return (
     <SimContext.Provider value={store}>

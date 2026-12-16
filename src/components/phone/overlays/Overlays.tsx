@@ -1,6 +1,6 @@
 'use client'
 // Overlay theo S.overlay (overlayHTML của v2.29). Thêm dần theo từng đợt; tên chưa port thì không vẽ gì.
-import { EyeOff, Hand, LoaderCircle, MicOff, Pin, UserX } from 'lucide-react'
+import { EyeOff, Film, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Volume2, VolumeOff, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,10 @@ import { usePhoneEnv, useSim, useSimApi } from '@/lib/sim/context'
 import { displayName } from '@/i18n/app'
 import { commentText } from '../live/CommentList'
 import { SheetItem } from '../parts/SheetItem'
+import { SwitchMark } from '../parts/SwitchMark'
+import { Alert, AlertTitle } from '@/components/ui/alert'
+import { fmt } from '@/lib/format'
+import { MEDIA, myShare } from '@/lib/sim/types'
 import { Lines } from '../parts/Lines'
 import { AlertBox } from './AlertBox'
 import { Sheet } from './Sheet'
@@ -120,6 +124,15 @@ export function Overlays() {
           ]}
         />
       )
+    case 'mediaPick':
+      return <MediaPick a={a} />
+    case 'mediaPrev':
+      return <MediaPrev a={a} />
+    case 'shareMenu':
+      return <ShareMenu a={a} />
+    // E7: file không chia sẻ được; OK quay lại thư viện.
+    case 'fileErr':
+      return <AlertBox title={t('fileErrT')} message={t('fileErrS')} buttons={[{ label: 'OK', onClick: a.mediaPick }]} />
     case 'countdown':
       return <Countdown onCancel={a.close} />
     case 'tileMenu':
@@ -223,6 +236,136 @@ function CommentMenu({ a }: { a: Acts }) {
       )}
       {fan && <SheetItem icon={<Hand />} title={tr(lang, 'inviteStage')} onClick={a.inviteC} testId="cm-invite" />}
       {!own && <SheetItem icon={<EyeOff />} title={tr(lang, 'hideC')} onClick={a.hide} testId="cm-hide" />}
+    </Sheet>
+  )
+}
+
+/** Tiêu đề sheet có nút X (shh của v2.29): chữ 17 đậm ở lề 16, nút X 44 pt. */
+function SheetHead({ title, onClose }: { title: string; onClose: () => void }) {
+  const { lang } = usePhoneEnv()
+  return (
+    <header className="mx-4 mb-[10.92px] flex h-11 flex-none items-center">
+      <h2 className="min-w-0 flex-1 text-[17px] leading-[22px] font-semibold">{title}</h2>
+      <Button variant="ghost" size="icon" className="-mr-3 rounded-full" aria-label={tr(lang, 'closeL')} onClick={onClose} data-testid="sheet-x">
+        <X className="size-4!" />
+      </Button>
+    </header>
+  )
+}
+
+/** A17: thư viện ảnh mô phỏng, lưới 3 cột, video có thời lượng. */
+function MediaPick({ a }: { a: Acts }) {
+  const { lang } = usePhoneEnv()
+  const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
+  return (
+    <Sheet label={t('mediaTitle')} onClose={a.close} testId="media-pick">
+      <SheetHead title={t('mediaTitle')} onClose={a.close} />
+      <p className="mx-4 mb-[10.92px] text-sm leading-5 text-muted-foreground">
+        {t('recents')} · {t('pickLimit')}
+      </p>
+      <div className="px-4">
+        <div className="grid grid-cols-3 gap-[4.09px]">
+          {MEDIA.map((m, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={m.kind}
+              className="ph-fill relative aspect-square rounded-[5.46px] bg-black"
+              style={{ backgroundImage: `url(/assets/${m.c}.webp)` }}
+              onClick={() => a.mediaSel(i)}
+              data-testid="media-item"
+              data-hit="area"
+            >
+              {m.kind === 'video' && (
+                <span className="absolute right-[5.46px] bottom-[5.46px] inline-flex items-center gap-[4.09px] rounded-[5.46px] bg-black/55 px-[5.46px] py-px text-xs leading-[17.14px] font-bold text-white [&_svg]:size-[13.65px]">
+                  <Film aria-hidden />
+                  {m.d}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        <p className="mt-[10.92px] text-center text-sm leading-5 text-muted-foreground">{t('osLib')}</p>
+      </div>
+    </Sheet>
+  )
+}
+
+/** A18: xem trước nội dung; video có công tắc phát tiếng (bật thì mic tắt khi chia sẻ). */
+function MediaPrev({ a }: { a: Acts }) {
+  const { lang } = usePhoneEnv()
+  const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
+  const p = useSim((x) => x.pick)
+  const mine = useSim((x) => !!myShare(x))
+  if (!p) return null
+  const v = p.kind === 'video'
+  return (
+    <Sheet label={t('prevTitle')} onClose={a.close} testId="media-prev">
+      <SheetHead title={t('prevTitle')} onClose={a.close} />
+      <div className="px-4">
+        <div
+          className={cn('relative mb-[13.65px] h-[259.27px] overflow-hidden rounded-[18px] bg-black bg-contain bg-center bg-no-repeat')}
+          style={v ? undefined : { backgroundImage: `url(/assets/${p.c}.webp)` }}
+          data-testid="media-box"
+        >
+          {v && <video className="absolute inset-0 size-full object-contain" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />}
+        </div>
+      </div>
+      {v && (
+        <SheetItem
+          icon={p.audio ? <Volume2 /> : <VolumeOff />}
+          title={t('withAudio')}
+          desc={<span className={cn(p.audio && 'text-destructive')}>{t(p.audio ? 'micOffSub' : 'micOnSub')}</span>}
+          checked={p.audio}
+          end={<SwitchMark on={p.audio} />}
+          onClick={a.mediaAudio}
+          testId="media-audio"
+        />
+      )}
+      <div className="px-4">
+        <Alert className="w-auto">
+          <Info />
+          <AlertTitle className="text-sm leading-5 font-normal">
+            {v ? t('loopNote') : ''}
+            {t('prevNote')}
+          </AlertTitle>
+        </Alert>
+      </div>
+      <footer className="grid gap-2 px-4 py-4">
+        <Button className="w-full" onClick={a.shareStart} data-testid="share-start">
+          {t(mine ? 'switchShare' : 'startShare')}
+        </Button>
+        <Button variant="outline" className="w-full" onClick={a.mediaPick}>
+          {t('pickOther')}
+        </Button>
+      </footer>
+    </Sheet>
+  )
+}
+
+/** Menu của viên ■ 00:20 (v2.25): đang chia sẻ gì, 変更, 共有を停止. */
+function ShareMenu({ a }: { a: Acts }) {
+  const { lang } = usePhoneEnv()
+  const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
+  const sh = useSim(myShare)
+  const d = useSim((x) => (x.share ? fmt(x.now - x.share.start) : ''))
+  if (!sh) return null
+  const v = sh.kind === 'video'
+  const title = t(v ? 'sharingVideo' : 'sharingPhoto')
+  return (
+    <Sheet label={title} onClose={a.close} testId="share-menu">
+      <div className="flex w-full items-center gap-3.5 border border-transparent px-4 py-3.5">
+        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black" style={{ backgroundImage: `url(/assets/${sh.c}.webp)` }} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-base leading-[22px] font-medium">{title}</span>
+          <span className="text-sm leading-5 text-muted-foreground" data-testid="share-menu-sub">
+            <span className="tabular-nums">{d}</span>
+            {v && ' · ' + t(sh.audio ? 'micOffShort' : 'loopShort')}
+          </span>
+        </span>
+      </div>
+      <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.shareMenuChange} testId="share-change" />
+      <SheetItem icon={<Square />} title={t('stopShare')} onClick={a.shareStop} destructive testId="share-stop" />
     </Sheet>
   )
 }

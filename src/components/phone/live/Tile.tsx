@@ -1,6 +1,6 @@
 'use client'
 // Ô video của một người phát (tile() và tileInner() của v2.29).
-import { MicOff, Signal, VideoOff } from 'lucide-react'
+import { Film, Image as ImageIcon, MicOff, Signal, VideoOff, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { displayName, tr } from '@/i18n/app'
 import { usePhoneEnv, useSim } from '@/lib/sim/context'
@@ -35,7 +35,12 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
   const size = w288 < 110 ? 'sm' : w288 >= 200 ? 'lg' : 'md'
   const micOn = h.self ? (coverLive ? true : selfMic) : h.mic
 
-  let kind: 'photo' | 'blk' | 'nick' | 'cover' = 'photo'
+  // Ô đang chia sẻ ảnh/video (shareTile của v2.29): nền mờ, nội dung vừa khung, nhãn 共有中 xanh.
+  const share = useSim((s) =>
+    s.share && !s.share.feat && !h.guest && (h.self ? s.role === 'artist' && s.share.by === s.me : h.name === s.share.by) ? s.share : null,
+  )
+
+  let kind: 'photo' | 'blk' | 'nick' | 'cover' | 'share' = 'photo'
   let bg: string | undefined
   if (h.cover) {
     kind = 'cover'
@@ -45,7 +50,44 @@ export function Tile({ h, box, w288, onTap, strip, more }: TileProps) {
   else bg = h.self && !front ? 'ph-rear' : `ph-${h.name.toLowerCase()}`
 
   let body: ReactNode = null
-  if (h.nov) body = nameOk ? <Label size={size}>{displayName(h.name, lang)}</Label> : <Signal style={ICON} />
+  if (share) {
+    kind = 'share'
+    bg = undefined
+    const v = share.kind === 'video'
+    const snd = v && share.audio
+    const name = h.self ? tr(lang, 'you') : nameOk ? displayName(h.name, lang) : ''
+    const Ic = v ? Film : ImageIcon
+    body = (
+      <>
+        <div
+          aria-hidden
+          className="ph-fill absolute -inset-[19.1px] scale-[1.08] blur-[19.1px] brightness-50"
+          style={{ backgroundImage: `url(/assets/${share.c}.webp)` }}
+        />
+        {v ? (
+          <video className="absolute inset-0 size-full object-contain" src="/assets/cover.mp4" muted loop autoPlay={share.playing} playsInline aria-hidden />
+        ) : (
+          <div aria-hidden className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(/assets/${share.c}.webp)` }} />
+        )}
+        <span
+          className={cn(
+            'absolute z-3 inline-flex items-center gap-[4.09px] rounded-full bg-primary text-xs leading-[17.4px] font-bold whitespace-nowrap text-primary-foreground [&_svg]:size-[13.65px]',
+            size === 'sm' ? 'top-[4.09px] left-[4.09px] h-[20.47px] px-[5.46px]' : 'top-[6.82px] left-[6.82px] h-[24.56px] pr-[9.55px] pl-[8.19px]',
+          )}
+          data-testid="share-badge"
+        >
+          <Ic aria-hidden />
+          {size !== 'sm' && tr(lang, 'sharingTag')}
+        </span>
+        {(name || snd || !micOn) && (
+          <Label size={size}>
+            {snd ? <Volume2 aria-hidden /> : !micOn && <MicOff aria-hidden />}
+            {name}
+          </Label>
+        )}
+      </>
+    )
+  } else if (h.nov) body = nameOk ? <Label size={size}>{displayName(h.name, lang)}</Label> : <Signal style={ICON} />
   else if (h.bg)
     body = (
       <>

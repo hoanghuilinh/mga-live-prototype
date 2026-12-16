@@ -3,7 +3,7 @@
 import { tr } from '@/i18n/app'
 import { addComment, seed, sysMsg } from './live'
 import type { Sim } from './store'
-import { host, type Comment, type SimState } from './types'
+import { host, MEDIA, micLocked, myShare, type Comment, type SimState } from './types'
 import type { Lang } from '@/lib/url-state'
 
 export function listActions(s: Sim, lang: Lang) {
@@ -159,6 +159,47 @@ export function liveActions(s: Sim, lang: Lang) {
     openStore: () => {
       s.set({ overlay: null })
       s.showToast(tr(lang, 'storeT'), { icon: 'info' })
+    },
+    /** Nút ảnh cạnh ô bình luận: mở thư viện; nghệ sĩ khác đang chia sẻ thì báo lý do (A20). */
+    mediaPick: () => {
+      const x = s.get()
+      if (x.share && x.share.by !== x.me) {
+        s.set({ overlay: null })
+        return s.showToast(tr(lang, 'otherSharing'), { icon: 'image' })
+      }
+      s.set({ overlay: 'mediaPick' })
+    },
+    /** Chọn một mục: file không hợp lệ thì ERR (E7), còn lại sang xem trước (mặc định bật tiếng video). */
+    mediaSel: (i: number) => {
+      const it = MEDIA[i]
+      if (!it) return
+      if (it.bad) return s.set({ overlay: 'fileErr' })
+      s.set({ pick: { ...it, audio: true }, overlay: 'mediaPrev' })
+    },
+    mediaAudio: () => s.set((x) => (x.pick ? { pick: { ...x.pick, audio: !x.pick.audio } } : {})),
+    /** Bắt đầu (hoặc đổi) chia sẻ: video có tiếng thì mic tự tắt và khoá, dừng thì trả mic như trước (toast vì người dùng không tự thấy). */
+    shareStart: () => {
+      const x = s.get()
+      const p = x.pick
+      if (!p) return
+      const old = myShare(x)
+      const oldLock = micLocked(x)
+      const prevMic = oldLock ? old!.prevMic! : x.mic
+      const share = { by: x.me, kind: p.kind, c: p.c, playing: true, audio: p.kind === 'video' && p.audio, start: old ? old.start : Date.now(), prevMic }
+      const lock = share.kind === 'video' && share.audio
+      s.set({ share, mic: lock ? false : prevMic, overlay: null, focus: null })
+      if (lock) s.showToast(tr(lang, 'micOffToast'), { icon: 'micoff', ms: 3600 })
+      else if (oldLock && prevMic) s.showToast(tr(lang, 'micBackToast'), { icon: 'mic', ms: 3600 })
+    },
+    micLocked: () => s.showToast(tr(lang, 'micLockedT'), { icon: 'micoff', ms: 3600 }),
+    shareMenu: () => s.set({ overlay: 'shareMenu', ov: null }),
+    shareMenuChange: () => s.set({ overlay: 'mediaPick' }),
+    shareStop: () => {
+      const x = s.get()
+      const m = myShare(x)
+      const was = micLocked(x)
+      s.set({ share: null, overlay: null, ...(m && { mic: !!m.prevMic }) })
+      if (was && m?.prevMic) s.showToast(tr(lang, 'micBackToast'), { icon: 'mic' })
     },
     /** ERR-008 再接続: có mạng lại, toast 再接続しました (E1). */
     reconnect: () => {

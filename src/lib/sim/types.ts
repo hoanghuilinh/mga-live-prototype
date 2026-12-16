@@ -36,7 +36,20 @@ export type ListState = null | 'loading' | 'empty' | 'offline'
 /** Mạng: off là máy không có mạng (E8); temp là rớt mạng tạm trong buổi live (E1); lost là mất hẳn (E2). */
 export type Net = 'ok' | 'off' | 'weak' | 'temp' | 'lost'
 
-export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi'
+/** Ảnh hoặc video đang chia sẻ trong buổi live (S.share của v2.29). c là tên ảnh trong public/assets. */
+export type Share = { by: string; kind: 'photo' | 'video'; c: string; playing: boolean; audio: boolean; start: number; prevMic?: boolean; feat?: boolean }
+/** Mục trong thư viện ảnh mô phỏng (MEDIA của v2.29). bad: file không chia sẻ được (E7). */
+export type Media = { kind: 'photo' | 'video'; c: string; d?: string; bad?: boolean }
+export const MEDIA: Media[] = [
+  { kind: 'photo', c: 'ph-thumb2' },
+  { kind: 'video', c: 'ph-cover', d: '0:15' },
+  { kind: 'photo', c: 'ph-thumb1' },
+  { kind: 'video', c: 'ph-rear', d: '0:42', bad: true },
+  { kind: 'photo', c: 'ph-kai' },
+  { kind: 'photo', c: 'ph-ren' },
+]
+
+export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image'
 /** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
 export type Toast = { id: number; text: string; sub?: string; icon?: ToastIcon; action?: { label: string; run: () => void } }
 
@@ -108,6 +121,10 @@ export type SimState = {
   selfWeak: boolean
   /** Phase 2: đã bật nhận thông báo khi sân khấu có chỗ (P18). */
   slotOn: boolean
+  /** Đang chia sẻ ảnh/video (A19, A20). */
+  share: Share | null
+  /** Mục đang xem trước trước khi chia sẻ (A18). */
+  pick: (Media & { audio: boolean }) | null
   /** Giờ hiện tại, cập nhật mỗi giây (đồng hồ phiên live đọc từ đây, không gọi Date.now khi vẽ). */
   now: number
 }
@@ -160,8 +177,18 @@ export const fresh = (p2: boolean): SimState => ({
   netLeft: 10,
   selfWeak: false,
   slotOn: false,
+  share: null,
+  pick: null,
   now: Date.now(),
 })
+
+/** Chia sẻ của chính mình (myShare của v2.29). */
+export const myShare = (x: SimState) => (x.share && !x.share.feat && x.role === 'artist' && x.share.by === x.me ? x.share : null)
+/** Đang chia sẻ video có tiếng: mic bị khoá tắt (micLocked của v2.29). */
+export const micLocked = (x: SimState) => {
+  const m = myShare(x)
+  return !!(m && m.kind === 'video' && m.audio)
+}
 
 export const me = (o: Partial<Host> = {}): Host => ({ ...host('Haru'), self: true, ...o })
 export const gst = (name: string, o: Partial<Host> = {}): Host => host(name, { guest: true, ...o })

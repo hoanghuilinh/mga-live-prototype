@@ -1,13 +1,14 @@
 'use client'
 // Màn live của nghệ sĩ (scrLive của v2.29), chiều dọc.
 // Số đo theo v2.29: thanh trên top 62.75; chip top 114.6; sân khấu từ 161, cao 395.7; bình luận từ 567.6 đến cách đáy 87.3; ô nhập đáy cao 84.6.
-import { Eye, ImagePlus, Mic, MicOff, RefreshCcw, Repeat, Signal, Users, Video, VideoOff, X } from 'lucide-react'
+import { ChevronUp, Eye, ImagePlus, Mic, MicOff, RefreshCcw, Repeat, Signal, Users, Video, VideoOff, X } from 'lucide-react'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { tr, type AppKey } from '@/i18n/app'
 import { liveActions } from '@/lib/sim/actions'
 import { usePhoneEnv, useSim, useSimApi } from '@/lib/sim/context'
+import { micLocked, myShare } from '@/lib/sim/types'
 import { fmt, num } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { kbHeight } from '@/components/device/Keyboard'
@@ -15,7 +16,7 @@ import { CommentInput, KB_MOVE } from '../live/CommentInput'
 import { CommentList } from '../live/CommentList'
 import { focusPlace, K, place, STAGE_LAND, STAGE_PORT, VP, type Box } from '../live/geometry'
 import { Tile } from '../live/Tile'
-import { GlassButton } from '../parts/GlassButton'
+import { GLASS, GlassButton } from '../parts/GlassButton'
 import { DotsIcon, ShareIcon } from '../parts/icons'
 
 export function LiveScreen() {
@@ -29,11 +30,7 @@ export function LiveScreen() {
   const kbh = kbHeight(land)
   const lift = kb ? `translateY(${-kbh}px)` : undefined
 
-  const media = (
-    <GlassButton aria-label={t('mediaBtn')}>
-      <ImagePlus />
-    </GlassButton>
-  )
+  const media = <MediaButton a={a} />
   const share = p2 && (
     <GlassButton aria-label={t('share')}>
       <ShareIcon />
@@ -253,6 +250,32 @@ export function Stage({
   )
 }
 
+/** Nút chọn ảnh/video; khi mình đang chia sẻ thành viên kính mờ ■ 00:20 ⌃ mở menu 変更 / 共有を停止 (v2.25). */
+function MediaButton({ a }: { a: ReturnType<typeof liveActions> }) {
+  const { lang } = usePhoneEnv()
+  const mine = useSim((x) => myShare(x))
+  const d = useSim((x) => (x.share ? fmt(x.now - x.share.start) : ''))
+  if (!mine)
+    return (
+      <GlassButton aria-label={tr(lang, 'mediaBtn')} onClick={a.mediaPick} data-testid="media-btn">
+        <ImagePlus />
+      </GlassButton>
+    )
+  return (
+    <Button
+      variant="outline"
+      className={cn('h-11 shrink-0 gap-2 rounded-full pr-[10px] pl-[14px] text-sm font-semibold tabular-nums', GLASS, '[&_svg]:size-4!')}
+      aria-label={tr(lang, mine.kind === 'video' ? 'sharingVideo' : 'sharingPhoto')}
+      onClick={a.shareMenu}
+      data-testid="share-pill"
+    >
+      <i aria-hidden className="block size-[10px] flex-none rounded-[2px]" style={{ background: 'oklch(0.637 0.237 25.331)' }} />
+      <span>{d}</span>
+      <ChevronUp />
+    </Button>
+  )
+}
+
 /** Nút X kết thúc phát (v2.14): kính mờ, vẫn hỏi xác nhận. */
 export function EndButton({ onClick }: { onClick: () => void }) {
   const { lang } = usePhoneEnv()
@@ -281,6 +304,7 @@ function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
   const { lang } = usePhoneEnv()
   const cam = useSim((x) => x.cam)
   const mic = useSim((x) => x.mic)
+  const locked = useSim(micLocked)
   const t = (k: AppKey) => tr(lang, k)
   return (
     <>
@@ -290,9 +314,16 @@ function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
       <GlassButton aria-label={t('camera')} aria-pressed={cam} onClick={a.cam}>
         {cam ? <Video /> : <VideoOff />}
       </GlassButton>
-      <GlassButton aria-label={t('mic')} aria-pressed={mic} onClick={a.mic}>
-        {mic ? <Mic /> : <MicOff />}
-      </GlassButton>
+      {locked ? (
+        // Video có tiếng đang chia sẻ: mic khoá tắt, bấm thì báo lý do (v2.29).
+        <GlassButton aria-label={t('micLockedT')} aria-disabled className="opacity-50" onClick={a.micLocked} data-testid="mic-locked">
+          <MicOff />
+        </GlassButton>
+      ) : (
+        <GlassButton aria-label={t('mic')} aria-pressed={mic} onClick={a.mic}>
+          {mic ? <Mic /> : <MicOff />}
+        </GlassButton>
+      )}
     </>
   )
 }

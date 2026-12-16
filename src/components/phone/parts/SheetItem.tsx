@@ -11,14 +11,20 @@ type Props = {
   destructive?: boolean
   disabled?: boolean
   testId?: string
+  /** Phần cuối dòng (công tắc), luôn sát lề phải. */
+  end?: ReactNode
+  /** Dòng bật/tắt: role switch + aria-checked. */
+  checked?: boolean
 }
 
-export function SheetItem({ icon, title, desc, onClick, destructive, disabled, testId }: Props) {
+export function SheetItem({ icon, title, desc, onClick, destructive, disabled, testId, end, checked }: Props) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
+      role={checked !== undefined ? 'switch' : undefined}
+      aria-checked={checked}
       data-testid={testId}
       className={cn(
         'flex w-full items-center gap-3.5 border border-transparent px-4 py-3.5 text-left outline-none hover:bg-muted/50 focus-visible:bg-muted/50 disabled:pointer-events-none disabled:opacity-50',
@@ -30,6 +36,7 @@ export function SheetItem({ icon, title, desc, onClick, destructive, disabled, t
         <span className="text-base leading-[22px] font-medium">{title}</span>
         {desc && <span className="text-sm leading-5 text-muted-foreground">{desc}</span>}
       </span>
+      {end}
     </button>
   )
 }
