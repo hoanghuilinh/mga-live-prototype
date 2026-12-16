@@ -7,6 +7,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ui, type UiLang } from '@/i18n/ui'
 import type { ViewState } from '@/lib/url-state'
+import { ShotButton } from './ShotButton'
 
 type Props = {
   view: ViewState
@@ -16,10 +17,13 @@ type Props = {
   onChange: (patch: Partial<ViewState>) => void
   onReset: () => void
   onToggleSide: () => void
+  /** Case đang xem (tên tệp ảnh chụp); trang tài liệu không có điện thoại nên nút chụp tắt. */
+  caseId: string
+  isDoc: boolean
 }
 
-/** Thanh công cụ (toolbar của v2.29, trừ nút chụp màn hình: làm sau). */
-export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide }: Props) {
+/** Thanh công cụ (toolbar của v2.29). */
+export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide, caseId, isDoc }: Props) {
   const one = <T,>(v: T[], f: (x: T) => void) => v.length && f(v[0])
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="toolbar">
@@ -119,6 +123,8 @@ export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onT
         <RotateCcw data-icon="inline-start" />
         {ui(lang, 'reset')}
       </Button>
+
+      <ShotButton id={caseId} view={view} land={landscape && view.or === 'land'} lang={lang} disabled={isDoc} />
     </div>
   )
 }

@@ -95,6 +95,8 @@ export function Shell({ id }: { id: string }) {
           onChange={(p) => go(p)}
           onReset={() => setRun((n) => n + 1)}
           onToggleSide={() => setSideOpen((o) => !o)}
+          caseId={resolved.id}
+          isDoc={!!c.doc}
         />
         <div className="flex flex-1 flex-col pt-3">
           {c.doc ? (

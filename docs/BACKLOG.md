@@ -7,7 +7,7 @@ Feedback cho màn chưa port, làm khi port tới màn đó.
 
 ## Từ Đợt 1 (15/12/2026)
 
-- Nút スクリーンショット (phím tắt S, sao chép/tải ảnh): chưa port (còn lại duy nhất so với v2.29). Cần chọn thư viện chụp DOM (ngoài danh sách công nghệ đã chốt), hỏi Linh trước.
+- Xong ở v3.01 (16/12/2026): nút スクリーンショット (phím tắt S, sao chép/tải ảnh), thư viện `html-to-image` (Linh duyệt).
 - Bàn phím mô phỏng: xong ở Đợt 3b (16/12/2026).
 - Bản cũ nhớ lựa chọn trong trình duyệt (phase, 実寸, hiện mô tả); bản mới giữ trên link. Có cần nhớ thêm trong trình duyệt không: hỏi Linh nếu team thấy bất tiện.
 
