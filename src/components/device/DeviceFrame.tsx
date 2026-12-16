@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { BatteryFull, Signal } from 'lucide-react'
+import { BatteryFull, Signal, WifiOff } from 'lucide-react'
 import type { Device, Orientation } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
 import { geometry, HOME_INDICATOR, STATUS_BAR } from './geometry'
@@ -10,11 +10,13 @@ type Props = {
   /** Chữ thanh trạng thái màu sáng (màn nền tối). */
   darkStatus?: boolean
   lang: 'ja' | 'en'
+  /** Mạng của máy mô phỏng: 'off' thì thanh trạng thái hiện WifiOff (E8). */
+  net?: 'ok' | 'off' | 'weak'
   children: ReactNode
 }
 
 /** Khung máy thật, màn hình ở kích thước thật (1 pt = 1 px CSS). */
-export function DeviceFrame({ dev, or, darkStatus, lang, children }: Props) {
+export function DeviceFrame({ dev, or, darkStatus, lang, net = 'ok', children }: Props) {
   const g = geometry(dev, or)
   const px = (v: number) => v * g.s
   const land = or === 'land'
@@ -46,7 +48,7 @@ export function DeviceFrame({ dev, or, darkStatus, lang, children }: Props) {
         style={{ left: px(g.x), top: px(g.y), width: px(g.w), height: px(g.h), borderRadius: px(g.r) }}
       >
         {children}
-        {!land && <StatusBar dev={dev} />}
+        {!land && <StatusBar dev={dev} net={net} />}
         <HomeIndicator dev={dev} land={land} />
       </div>
       {/* Ảnh khung nằm trên cùng, không nhận thao tác. */}
@@ -59,7 +61,8 @@ export function DeviceFrame({ dev, or, darkStatus, lang, children }: Props) {
   )
 }
 
-function StatusBar({ dev }: { dev: Device }) {
+function StatusBar({ dev, net }: { dev: Device; net: Props['net'] }) {
+  const Net = net === 'off' ? WifiOff : Signal
   if (dev === 'ios') {
     const sb = STATUS_BAR.ios
     return (
@@ -71,7 +74,7 @@ function StatusBar({ dev }: { dev: Device }) {
       >
         <span className="justify-self-center tabular-nums">21:02</span>
         <span className="col-start-3 flex items-center justify-self-center" style={{ gap: 6.82 }}>
-          <Signal style={{ width: sb.signal, height: sb.signal }} />
+          <Net data-net={net} style={{ width: sb.signal, height: sb.signal }} />
           <BatteryFull style={{ width: sb.battery, height: sb.battery }} />
         </span>
       </div>
@@ -87,7 +90,7 @@ function StatusBar({ dev }: { dev: Device }) {
     >
       <span className="tabular-nums">21:02</span>
       <span className="flex items-center" style={{ gap: 6.82 }}>
-        <Signal style={{ width: sb.signal, height: sb.signal }} />
+        <Net data-net={net} style={{ width: sb.signal, height: sb.signal }} />
         <BatteryFull style={{ width: sb.battery, height: sb.battery }} />
       </span>
     </div>

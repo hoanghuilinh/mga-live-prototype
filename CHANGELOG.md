@@ -5,7 +5,7 @@ Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
 ## v3.00 (chưa phát hành)
 
-Tiến độ: Đợt 0 (khung repo) và Đợt 1 (khung trình bày, khung máy, link giữ trạng thái) xong 15/12/2026.
+Tiến độ: Đợt 0 (khung repo) và Đợt 1 (khung trình bày, khung máy, link giữ trạng thái) xong 15/12/2026. Đợt 2 phần 1 (màn danh sách live A1, D1, D22, D23, E8, P12: số đo khớp v2.29, toast, tải lại, trống, mất mạng) xong 16/12/2026.
 
 - **Phạm vi:** toàn bộ prototype
 - **Vấn đề:** bản HTML một file khó chia sẻ an toàn (ai có link cũng xem và sao chép được, không có mật khẩu), khó làm nhiều người, tốn công kiểm tra tay.

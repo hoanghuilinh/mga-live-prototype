@@ -1,0 +1,52 @@
+'use client'
+// Store mô phỏng: mỗi lần mở case (hoặc やり直す) tạo store mới, mọi hẹn giờ đi qua later() và bị huỷ khi đổi case.
+import { createStore } from 'zustand/vanilla'
+import { strCtx } from '@/i18n/app-strings'
+import { fresh, type SimState, type Toast } from './types'
+
+export type Sim = SimState & {
+  set: (patch: Partial<SimState> | ((s: SimState) => Partial<SimState>)) => void
+  later: (ms: number, fn: () => void) => void
+  showToast: (text: string, o?: { icon?: Toast['icon']; ms?: number }) => void
+  dispose: () => void
+}
+
+export type CaseSetup = { setup: (s: SimState, later: Sim['later'], set: Sim['set']) => void }
+
+export function createSim(p2: boolean, def?: CaseSetup) {
+  // Một trang chỉ có một điện thoại (F4 dùng iframe riêng), nên chuỗi theo phase đọc từ case đang mở.
+  strCtx.p2 = p2
+  const timers = new Set<ReturnType<typeof setTimeout>>()
+  let toastSeq = 0
+  const store = createStore<Sim>()((setState, get) => ({
+    ...fresh(p2),
+    set: (patch) => setState((s) => (typeof patch === 'function' ? patch(s) : patch)),
+    later: (ms, fn) => {
+      const id = setTimeout(() => {
+        timers.delete(id)
+        fn()
+      }, ms)
+      timers.add(id)
+    },
+    showToast: (text, o = {}) => {
+      const t: Toast = { id: ++toastSeq, text, icon: o.icon }
+      setState({ toast: t })
+      get().later(o.ms ?? 2800, () => {
+        if (get().toast?.id === t.id) setState({ toast: null })
+      })
+    },
+    dispose: () => {
+      timers.forEach(clearTimeout)
+      timers.clear()
+    },
+  }))
+  if (def) {
+    const s = { ...fresh(p2) }
+    const { later, set } = store.getState()
+    def.setup(s, later, set)
+    store.setState(s)
+  }
+  return store
+}
+
+export type SimStore = ReturnType<typeof createSim>

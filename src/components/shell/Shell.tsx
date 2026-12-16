@@ -4,6 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DeviceFrame } from '@/components/device/DeviceFrame'
 import { PlaceholderScreen } from '@/components/phone/PlaceholderScreen'
+import { Phone } from '@/components/phone/Phone'
+import { PORTED } from '@/cases/defs'
 import { caseForPhase, getCase, memberNames, resolveCase } from '@/cases/registry'
 import { ui, type UiLang } from '@/i18n/ui'
 import { caseHref, parseView, type Phase, type ViewState } from '@/lib/url-state'
@@ -100,9 +102,21 @@ export function Shell({ id }: { id: string }) {
           ) : (
             <div className="my-auto flex flex-wrap items-start justify-center gap-x-12 gap-y-9 py-2">
               <div ref={wrapRef} className="flex-none" style={{ zoom }} data-testid="phwrap">
-                <DeviceFrame dev={view.dev} or={or} lang={view.lang}>
-                  <PlaceholderScreen key={run} id={resolved.id} lang={view.lang} />
-                </DeviceFrame>
+                {PORTED[resolved.id] ? (
+                  <Phone
+                    key={`${resolved.id}:${run}`}
+                    id={resolved.id}
+                    def={PORTED[resolved.id]}
+                    p2={resolved.phase === 2}
+                    dev={view.dev}
+                    or={or}
+                    lang={view.lang}
+                  />
+                ) : (
+                  <DeviceFrame dev={view.dev} or={or} lang={view.lang}>
+                    <PlaceholderScreen key={run} id={resolved.id} lang={view.lang} />
+                  </DeviceFrame>
+                )}
               </div>
               {view.notes && <NotesPanel c={c} phase={resolved.phase} lang={lang} />}
             </div>

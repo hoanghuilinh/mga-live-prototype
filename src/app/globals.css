@@ -128,3 +128,44 @@
     @apply font-sans;
   }
 }
+/* ===== Điện thoại (luật của Linh, docs/01 mục 3c) ===== */
+/* Chữ tiếng Nhật xuống dòng theo cụm từ (v2.12). */
+.phone {
+  word-break: auto-phrase;
+  text-wrap: wrap;
+}
+.phone [data-slot="empty-title"] {
+  text-wrap: pretty;
+}
+/* Mọi nút trong điện thoại cao 44 pt; nút icon 44 × 44 (v2.01). Cỡ chữ, padding giữ theo cỡ gốc. */
+.phone [data-slot="button"] {
+  height: 44px;
+}
+.phone [data-slot="button"][data-size^="icon"] {
+  width: 44px;
+}
+/* Vùng bấm vô hình vuông ít nhất 44 × 44 pt: góc bo tròn của nút không làm hụt chạm (v2.01, hit44). */
+.phone [data-slot="button"] {
+  position: relative;
+}
+.phone [data-slot="button"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  translate: -50% -50%;
+}
+/* Ảnh dùng chung (đã tách khỏi file HTML cũ). */
+.ph-fill {
+  background-size: cover;
+  background-position: center;
+  background-color: #000;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-11px) scale(0.98);
+  }
+}
