@@ -5,7 +5,7 @@
 type T = { ja: string; vi: string }
 
 export type CompareOption = {
-  opt: 'A' | 'B' | null
+  opt: 'B' | null
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -28,8 +28,8 @@ export const COMPARE: Record<string, CompareTopic> = {
   'standby-golive': {
     title: { ja: 'ふた絵で配信開始：カウントダウンと配信画面', vi: 'Lên sóng bằng video chờ: đếm ngược và màn live' },
     question: {
-      ja: 'ふた絵を設定して「配信する」を押したあと、どの画面に入るか。カメラへの切り替えはどこで行うか。',
-      vi: 'Sau khi chọn video chờ và bấm 配信する, người phát vào màn nào? Chuyển sang camera ở đâu?',
+      ja: 'ふた絵を設定して「配信する」を押したあと、どの画面に入るか。カメラへの切り替えはどこで行うか。v3.05 までは読み込み後にふた絵専用の画面（コメントなし、「配信を開始する」ボタン）に入っていました。17/12 に A を採用。',
+      vi: 'Sau khi chọn video chờ và bấm 配信する, người phát vào màn nào? Chuyển sang camera ở đâu? Đến v3.05: tải 1 giây rồi vào màn video chờ riêng (không bình luận, nút 配信を開始する). Linh chọn A ngày 17/12/2026.',
     },
     cases: [
       { id: 'a4', label: { ja: 'A4 ふた絵を選ぶ', vi: 'A4 Chọn video chờ' }, hint: { ja: '動画を選んで「配信する」', vi: 'Chọn video rồi bấm 配信する' } },
@@ -39,23 +39,8 @@ export const COMPARE: Record<string, CompareTopic> = {
     options: [
       {
         opt: null,
-        name: { ja: '現在', vi: 'Bản hiện tại' },
-        tag: { ja: '現在', vi: 'Hiện tại' },
-        how: {
-          ja: '「配信する」で読み込み後、ふた絵専用の画面（コメントなし）に入り、下の「配信を開始する」でカウントダウン後カメラに切り替え。',
-          vi: '配信する: tải 1 giây rồi vào màn video chờ riêng (không có bình luận); nút 配信を開始する ở đáy đếm 3, 2, 1 rồi chuyển camera.',
-        },
-        pros: [{ ja: 'カメラに切り替える操作が一番目立つ', vi: 'Nút chuyển camera rõ nhất' }],
-        cons: [
-          { ja: 'もう配信中なのに「配信を開始する」と表示され、意味が矛盾する', vi: 'Đã lên sóng mà nút vẫn ghi 配信を開始する: nghĩa mâu thuẫn' },
-          { ja: '配信画面と見た目が違い、コメントが見えない（ファンの反応が分からない）', vi: 'Khác màn live thường, không thấy bình luận của fan' },
-          { ja: '配信開始のカウントダウンがない', vi: 'Không đếm ngược khi lên sóng' },
-        ],
-      },
-      {
-        opt: 'A',
         name: { ja: 'A：共有と同じ形のピル', vi: 'A: viên ふた絵 như viên chia sẻ' },
-        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        tag: { ja: '採用（v3.06）', vi: 'Đã chọn (v3.06)' },
         pick: true,
         how: {
           ja: '「配信する」で3・2・1のカウントダウン、そのまま通常の配信画面へ。自分のタイルにふた絵。コメント欄の横に「↻ 00:12 ⌃」のピル、押すと「カメラに切り替える／ふた絵を変更」。切り替え時も3・2・1。',

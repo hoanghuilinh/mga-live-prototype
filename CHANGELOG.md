@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.06 (17/12/2026)
+- Phạm vi: A2, A4, A6, E3 (nghệ sĩ lên sóng, video chờ), dọc và ngang, phase 1 và 2, 日本語 và English
+- Vấn đề: chọn video chờ rồi bấm 配信する thì vào một màn riêng không có bình luận, nút đáy ghi 配信を開始する dù đã lên sóng: vô lý và không đồng bộ với màn live, người phát không thấy phản ứng của fan. Bấm 配信する không đếm ngược như YouTube, TikTok LIVE, Instagram Live.
+- Thay đổi: Linh chọn phương án A (so sánh: /compare/standby-golive). Bấm 配信する luôn đếm 3, 2, 1 có nút キャンセル rồi lên sóng (camera hay video chờ). Đang phát video chờ là màn live bình thường (bình luận, ô nhập); ô của mình phát video chờ; cạnh ô bình luận có viên ふた絵 "↻ 00:12 ⌃" cùng kiểu viên chia sẻ (v2.25), bấm mở menu カメラに切り替える (đếm 3, 2, 1 với chữ カメラに切り替えます) / ふた絵を変更. Bỏ màn video chờ riêng và nút 配信を開始する. Thêm test: đếm ngược khi lên sóng và huỷ, viên ふた絵 cùng chỗ với viên chia sẻ, chuyển camera, cột bình luận ngang như A8.
+- 範囲: A2・A4・A6・E3（アーティストの配信開始、ふた絵）、縦・横、フェーズ1・2、日本語・English
+- 課題: ふた絵を設定して「配信する」を押すと、コメントのない専用画面に入り、配信中なのに下に「配信を開始する」と表示されていた。配信画面と揃っておらず、ファンの反応も見えない。「配信する」にカウントダウンがない（YouTube、TikTok LIVE、Instagram ライブにはある）。
+- 変更: A案を採用（比較：/compare/standby-golive）。「配信する」は常にキャンセル付きの3・2・1カウントダウン後に配信開始（カメラ・ふた絵とも）。ふた絵配信中も通常の配信画面（コメント・入力欄あり）。自分のタイルにふた絵、コメント欄の横に共有ピル（v2.25）と同じ形のふた絵ピル「↻ 00:12 ⌃」、押すと「カメラに切り替える」（「カメラに切り替えます」の3・2・1）／「ふた絵を変更」。ふた絵専用画面と「配信を開始する」ボタンは廃止。
+
 ## v3.05 (16/12/2026)
 - Phạm vi: trang Toàn cảnh luồng (/journey), máy tính và điện thoại, 日本語 và English
 - Vấn đề: giữ Ctrl (⌘) và cuộn chuột nhảy từ 16% lên 200% sau vài nấc (mỗi nấc nhân 2,7 lần); kéo, phóng chưa mượt vì mỗi khung hình vẽ lại toàn bộ cây React. Lọt qua kiểm tra vì test chỉ bấm nút + −, không thử cuộn chuột có nấc, không đo độ mượt.

@@ -42,7 +42,7 @@ export function ComparePage({ topic }: { topic: string }) {
   }, [caseId, lang, L, t.cases])
 
   const cur = t.cases.find((c) => c.id === caseId)!
-  const src = (opt: 'A' | 'B' | null) => `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
+  const src = (opt: 'B' | null) => `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -82,7 +82,7 @@ export function ComparePage({ topic }: { topic: string }) {
           {t.question[L]} <span className="text-foreground">{cur.hint[L]}</span>
         </p>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <div className={`mt-5 grid gap-5 ${t.options.length > 2 ? 'lg:grid-cols-3' : 'max-w-5xl lg:grid-cols-2'}`}>
           {t.options.map((o) => (
             <Card key={o.opt ?? 'cur'} data-testid={`cmp-opt-${o.opt ?? 'cur'}`}>
               <CardHeader>

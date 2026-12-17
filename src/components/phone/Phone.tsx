@@ -45,7 +45,7 @@ type Props = {
   or: Orientation
   lang: Lang
   /** Phương án trên trang so sánh (?opt=), chỉ dùng trong /embed. */
-  opt?: 'A' | 'B' | null
+  opt?: 'B' | null
 }
 
 export function Phone({ id, def, p2, dev, or, lang, opt = null }: Props) {

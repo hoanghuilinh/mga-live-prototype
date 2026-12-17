@@ -24,17 +24,17 @@ export function LiveScreen() {
   const t = (k: AppKey, ...v: (string | number)[]) => tr(lang, k, ...v)
   const a = liveActions(useSimApi(), lang)
   const p2 = useSim((x) => x.p2)
+  // v3.06: đang phát video chờ vẫn là màn live bình thường (bình luận, ô nhập); viên ふた絵 cạnh ô nhập để chuyển sang camera.
+  // Phương án B của /compare/standby-golive (?opt=B): không có viên, chip trên cùng và nút camera để chuyển.
   const coverMode = useSim((x) => x.mode === 'cover')
   const opt = useSim((x) => x.opt)
-  // Bản chính: màn video chờ riêng (nút 配信を開始する). Phương án A/B của /compare/standby-golive: màn live bình thường.
-  const cover = coverMode && !opt
   const kb = useSim((x) => x.kb)
   const selfWeak = useSim((x) => x.selfWeak)
   const kbh = kbHeight(land)
   const lift = kb ? `translateY(${-kbh}px)` : undefined
 
   const reqN = useSim((x) => (x.prop === 'req' && x.requestsOpen ? x.requests.length : 0))
-  const media = coverMode && opt === 'A' ? <CoverPill onOpen={a.coverMenu} /> : coverMode && opt === 'B' ? null : <MediaButton a={a} />
+  const media = !coverMode ? <MediaButton a={a} /> : opt === 'B' ? null : <CoverPill onOpen={a.coverMenu} />
   const share = p2 && (
     <GlassButton aria-label={t('share')}>
       <ShareIcon />
@@ -79,28 +79,20 @@ export function LiveScreen() {
           <CtrlButtons a={a} />
           {parts}
         </div>
-        <Stage cover={cover} onTile={a.tile} onMore={a.tileMenu} />
+        <Stage onTile={a.tile} onMore={a.tileMenu} />
         {kbScrim}
         <CommentList
           style={{
             right: 21.83,
             width: 245.63,
             top: 21.83,
-            bottom: (cover ? 102 : 58) * K,
+            bottom: 58 * K,
             transform: lift,
           }}
           className={cn(KB_MOVE, 'z-5', kb && 'z-11')}
           onComment={a.cmenu}
           onPinned={a.pinBar}
         />
-        {cover && (
-          <div className="absolute right-[19.1px] bottom-[76.42px] z-6 w-[251.08px]">
-            <Button className="w-full" onClick={a.toCamera} data-testid="to-camera">
-              <Video data-icon="inline-start" />
-              {t('goLive')}
-            </Button>
-          </div>
-        )}
         <CommentInput
           extra={
             <>
@@ -121,59 +113,41 @@ export function LiveScreen() {
         <CtrlButtons a={a} />
       </div>
       <div className="absolute inset-x-4 z-6 flex items-center gap-[8.19px]" style={{ top: 114.6 }}>
-        {cover ? (
-          <CoverChip />
-        ) : (
-          <>
-            <StageChip onOpen={a.parts} />
-            <Viewers />
-            {coverMode && opt === 'B' && <CoverChip />}
-          </>
-        )}
+        <StageChip onOpen={a.parts} />
+        <Viewers />
+        {coverMode && opt === 'B' && <CoverChip />}
       </div>
-      <Stage cover={cover} onTile={a.tile} onMore={a.tileMenu} />
-      {cover ? (
-        <div className="absolute inset-x-4 z-6" style={{ bottom: 22 * K }}>
-          <Button size="lg" className="w-full" onClick={a.toCamera} data-testid="to-camera">
-            <Video data-icon="inline-start" />
-            {t('goLive')}
-          </Button>
-          <p className="mt-[8.19px] text-center text-xs text-muted-foreground">{t('switchHint')}</p>
-        </div>
-      ) : (
-        <>
-          {selfWeak && (
-            // E6: mạng của mình yếu, báo hạ chất lượng; bình luận lùi xuống dưới thông báo.
-            <Alert className="absolute inset-x-4 z-6 w-auto" style={{ top: 396 * K + VP }} role="status" data-testid="self-weak">
-              <Signal />
-              <AlertTitle className="text-base leading-[22px]">{t('selfWeak')}</AlertTitle>
-            </Alert>
-          )}
-          {kbScrim}
-          <CommentList
-            style={{
-              left: 16,
-              right: 16,
-              top: (selfWeak ? 440 : 398) * K + VP,
-              bottom: 64 * K,
-              transform: lift,
-            }}
-            className={cn(KB_MOVE, kb && 'z-11')}
-            onComment={a.cmenu}
-            onPinned={a.pinBar}
-          />
-          <CommentInput
-            pin
-            extra={
-              <>
-                {media}
-                {share}
-                {parts}
-              </>
-            }
-          />
-        </>
+      <Stage onTile={a.tile} onMore={a.tileMenu} />
+      {selfWeak && (
+        // E6: mạng của mình yếu, báo hạ chất lượng; bình luận lùi xuống dưới thông báo.
+        <Alert className="absolute inset-x-4 z-6 w-auto" style={{ top: 396 * K + VP }} role="status" data-testid="self-weak">
+          <Signal />
+          <AlertTitle className="text-base leading-[22px]">{t('selfWeak')}</AlertTitle>
+        </Alert>
       )}
+      {kbScrim}
+      <CommentList
+        style={{
+          left: 16,
+          right: 16,
+          top: (selfWeak ? 440 : 398) * K + VP,
+          bottom: 64 * K,
+          transform: lift,
+        }}
+        className={cn(KB_MOVE, kb && 'z-11')}
+        onComment={a.cmenu}
+        onPinned={a.pinBar}
+      />
+      <CommentInput
+        pin
+        extra={
+          <>
+            {media}
+            {share}
+            {parts}
+          </>
+        }
+      />
     </div>
   )
 }
@@ -262,10 +236,17 @@ export function Stage({
 }
 
 /** Nút chọn ảnh/video; khi mình đang chia sẻ thành viên kính mờ ■ 00:20 ⌃ mở menu 変更 / 共有を停止 (v2.25). */
-/** Phương án A: viên ふた絵 cạnh ô bình luận (cùng kiểu viên chia sẻ v2.25), mở menu chuyển sang camera. */
+/** v3.06: viên ふた絵 cạnh ô bình luận (cùng kiểu viên chia sẻ v2.25), mở menu chuyển sang camera. */
 function CoverPill({ onOpen }: { onOpen: () => void }) {
-  const { lang } = usePhoneEnv()
+  const { lang, land } = usePhoneEnv()
   const d = useSim((x) => fmt(x.now - x.coverStart))
+  // Màn ngang: hàng ô nhập chỉ rộng 251 pt, viên có thời gian ép ô nhập (phase 2 còn nút chia sẻ): dùng nút tròn, thời gian xem trong menu.
+  if (land)
+    return (
+      <GlassButton aria-label={tr(lang, 'coverLive')} onClick={onOpen} data-testid="cover-pill">
+        <Repeat />
+      </GlassButton>
+    )
   return (
     <Button
       variant="outline"

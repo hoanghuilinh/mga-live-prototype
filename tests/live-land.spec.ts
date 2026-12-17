@@ -31,11 +31,15 @@ test('A8 ngang (Android): vùng màn chừa 30 pt bên trái', async ({ page }) 
   near(await rel(page, '[data-testid=comment-form]'), [603.2, 329.9, 251.1, 44], 'ô nhập')
 })
 
-test('A6 ngang: nút 配信を開始する trên ô nhập, vẫn có bình luận', async ({ page }) => {
+test('A6 ngang (v3.06): cột bình luận đủ dài, viên ふた絵 cạnh ô nhập', async ({ page }) => {
   const ph = await open(page, 'a6?or=land&zoom=real')
-  near(await rel(page, '[data-testid=to-camera]'), [581.8, 272.6, 251.1, 44], 'nút 配信を開始する')
-  near(await rel(page, '[data-testid=comments]'), [584.5, 21.8, 245.6, 232], 'cột bình luận ngắn lại')
-  await expect(ph.getByTestId('cover-chip')).toHaveCount(0)
+  await expect(ph.getByTestId('to-camera')).toHaveCount(0)
+  await expect(ph.getByTestId('cover-pill')).toBeVisible()
+  const a8 = await open(page, 'a8?or=land&zoom=real')
+  await expect(a8.getByTestId('comments')).toBeVisible()
+  const full = await rel(page, '[data-testid=comments]')
+  await open(page, 'a6?or=land&zoom=real')
+  near(await rel(page, '[data-testid=comments]'), full, 'cột bình luận như A8')
 })
 
 test('A9 ngang: phóng to ô, dải ô nhỏ dọc', async ({ page }) => {
@@ -82,8 +86,17 @@ test('màn ngang: mọi nút giữ trọn vùng bấm 44 pt', async ({ page }) =
 test('A6 ngang: số đếm ngược nằm giữa màn', async ({ page }) => {
   await page.clock.install()
   const ph = await open(page, 'a6?or=land&zoom=real')
-  await ph.getByTestId('to-camera').click()
+  await ph.getByTestId('cover-pill').click()
+  await ph.getByTestId('cover-to-camera').click()
   const [, y, , h] = await rel(page, '[data-testid=countdown]')
   expect(y).toBe(0)
   expect(h).toBe(393)
+})
+
+test('A6 ngang phase 2 (v3.06): viên ふた絵 thu thành nút tròn, ô nhập còn đủ rộng ở English', async ({ page }) => {
+  const ph = await open(page, 'a6?or=land&lang=en&phase=2&zoom=real')
+  const pill = await rel(page, '[data-testid=cover-pill]')
+  expect(pill[2]).toBeCloseTo(44, 0)
+  expect((await rel(page, '[data-testid=comment-input]'))[2]).toBeGreaterThan(120)
+  await expect(ph.getByTestId('comment-input')).toHaveAttribute('placeholder', 'Add a comment')
 })

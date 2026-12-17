@@ -76,18 +76,18 @@ test('A5 chưa cấp quyền: ẩn cột nút, khoá 配信する; 設定へ m�
   await expect(ph.getByRole('button', { name: '配信する' })).toBeEnabled()
 })
 
-test('E3 lỗi khi phát: ERR-001, 再試行 thì lên sóng', async ({ page }) => {
+test('E3 lỗi khi phát: đếm 3, 2, 1 rồi ERR-001, 再試行 thì lên sóng (v3.06)', async ({ page }) => {
   await page.clock.install()
   const ph = await open(page, 'e3?zoom=real')
   await ph.getByRole('button', { name: '配信する' }).click()
-  await page.clock.runFor(1200)
+  await page.clock.runFor(3200)
   near(await rel(page, '[role=alertdialog]'), [36.5, 334, 320, 184], 'hộp thoại ERR-001')
   await ph.getByRole('button', { name: '閉じる' }).click()
   await expect(ph.getByTestId('screen-prep')).toBeVisible()
   await ph.getByRole('button', { name: '配信する' }).click()
-  await page.clock.runFor(1200)
+  await page.clock.runFor(3200)
   await ph.getByRole('button', { name: '再試行' }).click()
-  await page.clock.runFor(1200)
+  await page.clock.runFor(3200)
   await expect(ph.getByTestId('screen-prep')).toHaveCount(0)
 })
 

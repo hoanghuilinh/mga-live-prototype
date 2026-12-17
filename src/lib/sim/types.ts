@@ -106,7 +106,7 @@ export type SimState = {
   /** Đếm ngược để làm gì: lên sóng từ màn chuẩn bị (start) hay chuyển video chờ sang camera (camera). */
   cdGo: 'start' | 'camera'
   /** Phương án đang thử trên trang so sánh /compare (tham số ?opt=); null là bản chính. */
-  opt: 'A' | 'B' | null
+  opt: 'B' | null
   /** Đối tượng của overlay đang mở (bình luận, ô video). */
   ov: { id: number | string } | null
   lastHidden: number | null

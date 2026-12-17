@@ -59,7 +59,7 @@ export function liveLoops(
     const viewers = Math.max(0, s.viewers + Math.round(r() * 11 - 3))
     set({ now: Date.now(), viewers, peak: Math.max(s.peak, viewers) })
     // Đếm ngược 3, 2, 1 rồi chuyển từ video chờ sang camera (A6).
-    // Phương án A/B của /compare/standby-golive: cũng đếm 3, 2, 1 khi bấm 配信する ở màn chuẩn bị rồi lên sóng.
+    // Từ v3.06 cũng đếm 3, 2, 1 khi bấm 配信する ở màn chuẩn bị rồi lên sóng (start).
     if (s.overlay === 'countdown') {
       if (s.cd > 1) set({ cd: s.cd - 1 })
       else if (s.cdGo === 'start') set(s.failStream ? { overlay: 'err001', cd: 3 } : { ...goLivePatch(s), cd: 3 })

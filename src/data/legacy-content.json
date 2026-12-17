@@ -493,32 +493,32 @@
     "ja": "ふた絵で配信を開始"
    },
    "try": {
-    "vi": "Thử tắt mic (chỉ đổi lựa chọn), rồi bấm 配信を開始する để thấy đếm ngược và chuyển sang camera.",
-    "ja": "マイクをOFFにしてみて（選択だけが変わります）、「配信を開始する」でカウントダウンとカメラへの切り替えを確認してください。"
+    "vi": "Bấm viên ↻ 00:12 cạnh ô bình luận, chọn カメラに切り替える: đếm 3, 2, 1 rồi chuyển sang camera. Thử tắt mic trước (chỉ đổi lựa chọn).",
+    "ja": "コメント欄の横の「↻ 00:12」を押して「カメラに切り替える」を選ぶと、3・2・1のカウントダウン後にカメラに切り替わります。先にマイクをOFFにしてみてください（選択だけが変わります）。"
    },
    "summary": {
     "ja": [
      "ふた絵で配信を始め、カメラに切り替える",
      "ふた絵を設定して配信した",
-     "「ふた絵映像を配信中」と経過時間が出る（自分だけのカメラ枠はなし）。「配信を開始する」で3秒カウントダウン後にカメラへ切り替わる"
+     "通常の配信画面（コメント・入力欄あり）で、自分のタイルにふた絵。コメント欄の横のふた絵ピル（経過時間）から「カメラに切り替える」で3秒カウントダウン後にカメラへ切り替わる"
     ],
     "en": [
      "Go live with the cover video, then switch to camera",
      "Cover art is set and the stream started",
-     "“Streaming cover video” with elapsed time (no private camera preview); Go live counts down 3 s, then switches to camera"
+     "The normal live screen (comments, input) with your tile showing the cover video; the cover pill next to the input (elapsed time) opens Switch to camera, which counts down 3 s and switches"
     ],
     "sp": "UI-52, UI-53, FR-24, FR-25",
     "vi": [
      "Lên sóng bằng video chờ rồi chuyển sang camera",
      "Đã đặt video chờ và bấm 配信する",
-     "Nhãn đang phát video chờ và thời gian, khung xem trước chỉ mình thấy; 配信を開始する đếm 3 giây rồi chuyển sang camera"
+     "Màn live bình thường (bình luận, ô nhập), ô của mình phát video chờ; viên ふた絵 cạnh ô nhập (thời gian đã phát) mở カメラに切り替える, đếm 3 giây rồi chuyển sang camera"
     ]
    },
    "timeline": [
     {
      "at": 0,
-     "vi": "Bấm 配信を開始する",
-     "ja": "「配信を開始する」を押す"
+     "vi": "Bấm viên ふた絵 → カメラに切り替える",
+     "ja": "ふた絵ピル →「カメラに切り替える」を押す"
     },
     {
      "at": 3,
@@ -529,14 +529,14 @@
    "notes": [
     {
      "kind": "s",
-     "vi": "Nhãn ふた絵映像を配信中 và thời gian đếm lên. Ô của bạn trên lưới là video chờ (nhãn ふた絵 / STANDBY).",
-     "ja": "「ふた絵映像を配信中」ラベルと経過時間。グリッド上のあなたのタイルはふた絵（ラベル：ふた絵／STANDBY）。",
+     "vi": "Ô của bạn trên lưới là video chờ (nhãn ふた絵 / STANDBY). Thời gian đã phát nằm trên viên ふた絵 cạnh ô bình luận.",
+     "ja": "グリッド上のあなたのタイルはふた絵（ラベル：ふた絵／STANDBY）。経過時間はコメント欄の横のふた絵ピルに表示。",
      "ref": "UI-52, FR-24"
     },
     {
      "kind": "n",
-     "vi": "Bỏ khung camera “chỉ mình thấy” (Only you) để tập trung vào ô video chờ đang phát; camera chỉ hiện sau khi bấm 配信を開始する.",
-     "ja": "「自分だけに表示」のカメラ枠は削除し、配信中のふた絵のタイルに集中できるようにしました。カメラは「配信を開始する」を押した後に表示されます。",
+     "vi": "v3.06 (Linh chọn phương án A, so sánh: /compare/standby-golive): bỏ màn video chờ riêng (không bình luận, nút 配信を開始する) vì đã lên sóng mà nút vẫn ghi 配信を開始する, và người phát không thấy bình luận. Giờ cùng một màn live như khi phát bằng camera hay chia sẻ video; viên ふた絵 cùng kiểu viên chia sẻ (v2.25), menu カメラに切り替える / ふた絵を変更.",
+     "ja": "v3.06（A案を採用、比較：/compare/standby-golive）：ふた絵専用の画面（コメントなし、「配信を開始する」ボタン）を廃止。配信中なのに「配信を開始する」と表示され、コメントも見えなかったため。カメラ配信や動画共有と同じ配信画面にし、ふた絵ピルは共有ピル（v2.25）と同じ形、メニューは「カメラに切り替える／ふた絵を変更」。",
      "ref": null
     },
     {
@@ -550,6 +550,12 @@
      "vi": "Thay dialog xác nhận LIVE配信を開始します。 bằng đếm ngược 3 giây có nút huỷ: vẫn chống bấm nhầm mà không chặn màn hình.",
      "ja": "確認ダイアログ「LIVE配信を開始します。」の代わりに、キャンセル付きの3秒カウントダウン：誤操作を防ぎつつ画面を塞ぎません。",
      "ref": "thay UI-54; UI-53, FR-25"
+    },
+    {
+     "kind": "p",
+     "vi": "Bấm 配信する ở màn chuẩn bị cũng đếm 3, 2, 1 có nút huỷ (như YouTube, TikTok LIVE, Instagram Live), dù lên sóng bằng camera hay video chờ.",
+     "ja": "準備画面の「配信する」でも、カメラ・ふた絵どちらの場合もキャンセル付きの3・2・1カウントダウン（YouTube、TikTok LIVE、Instagram ライブと同様）。",
+     "ref": null
     }
    ],
    "doc": null,

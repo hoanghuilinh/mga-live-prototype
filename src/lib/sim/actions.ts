@@ -1,7 +1,7 @@
 'use client'
 // Hành động của điện thoại (A của v2.29). Mỗi hàm đọc/ghi qua set() và hẹn giờ qua later() của store.
 import { tr } from '@/i18n/app'
-import { addComment, goLivePatch, seed, sysMsg } from './live'
+import { addComment, seed, sysMsg } from './live'
 import type { Sim } from './store'
 import { host, MEDIA, micLocked, myShare, slotsLeft, type Comment, type SimState } from './types'
 import type { Lang } from '@/lib/url-state'
@@ -32,17 +32,10 @@ export function listActions(s: Sim, lang: Lang) {
   }
 }
 
-/** Lên sóng (goLiveNow của v2.29): thêm mình vào danh sách người phát, sang màn live (Đợt 3). */
-function goLiveNow(s: Sim) {
-  s.set(goLivePatch)
-}
-
 export function prepActions(s: Sim) {
   const stream = () => {
-    // Phương án A/B (/compare/standby-golive): đếm 3, 2, 1 rồi lên sóng (vòng lặp mỗi giây trong live.ts).
-    if (s.get().opt) return s.set({ overlay: 'countdown', cd: 3, cdGo: 'start' })
-    s.set({ overlay: 'loading' })
-    s.later(1100, () => (s.get().failStream ? s.set({ overlay: 'err001' }) : goLiveNow(s)))
+    // v3.06 (Linh chọn phương án A, /compare/standby-golive): đếm 3, 2, 1 có nút huỷ rồi lên sóng; vòng lặp mỗi giây trong live.ts.
+    s.set({ overlay: 'countdown', cd: 3, cdGo: 'start' })
   }
   return {
     toList: () => s.set((x) => ({ screen: 'list', overlay: null, focus: null, net: 'ok', hosts: x.role === 'fan' ? x.hosts.filter((h) => !h.self) : x.hosts })),
@@ -134,7 +127,7 @@ export function liveActions(s: Sim, lang: Lang) {
           : { overlay: null, peak: Math.max(x.peak, x.viewers), screen: 'list', hosts: x.hosts.filter((h) => !h.self && !h.guest) },
       ),
     toCamera: () => s.set({ overlay: 'countdown', cd: 3, cdGo: 'camera' }),
-    /** Phương án A: viên ふた絵 cạnh ô bình luận mở menu: chuyển sang camera, đổi video chờ. */
+    /** Viên ふた絵 cạnh ô bình luận (v3.06) mở menu: chuyển sang camera, đổi video chờ. */
     coverMenu: () => s.set({ overlay: 'coverMenu' }),
     coverChange: () => s.set({ overlay: 'coverSheet' }),
     /** Bấm ô: phóng to ô đó và hiện dải ô nhỏ; bấm lại để thu về. */

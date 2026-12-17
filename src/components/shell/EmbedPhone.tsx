@@ -13,7 +13,7 @@ import { parseView } from '@/lib/url-state'
 export function EmbedPhone({ id }: { id: string }) {
   const sp = useSearchParams()
   const view = parseView(sp)
-  const opt = sp.get('opt') === 'A' ? 'A' : sp.get('opt') === 'B' ? 'B' : null
+  const opt = sp.get('opt') === 'B' ? 'B' : null
   const r = resolveCase(id, view.phase)
   const or = getCase(r.id)?.landscape ? view.or : 'port'
   const wrap = useRef<HTMLDivElement>(null)

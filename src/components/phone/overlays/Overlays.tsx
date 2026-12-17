@@ -203,7 +203,7 @@ type Acts = ReturnType<typeof liveActions>
 function Countdown({ onCancel }: { onCancel: () => void }) {
   const { lang, land } = usePhoneEnv()
   const cd = useSim((x) => x.cd)
-  const toCam = useSim((x) => !!x.opt && x.cdGo === 'camera')
+  const toCam = useSim((x) => x.cdGo === 'camera')
   return (
     <>
       <div aria-hidden className="absolute inset-0 z-40 bg-black/75" />
@@ -223,7 +223,7 @@ function Countdown({ onCancel }: { onCancel: () => void }) {
   )
 }
 
-/** Phương án A (/compare/standby-golive): menu của viên ふた絵 cạnh ô bình luận, cùng kiểu menu chia sẻ (v2.25). */
+/** v3.06: menu của viên ふた絵 cạnh ô bình luận, cùng kiểu menu chia sẻ (v2.25). */
 function CoverMenu({ a }: { a: Acts }) {
   const { lang } = usePhoneEnv()
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
