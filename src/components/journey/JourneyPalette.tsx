@@ -72,8 +72,15 @@ export function JourneyPalette({ items, placeholder, hint, empty, groups, onClos
           className={cn('flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm', k === i && 'bg-muted')}
         >
           {it.code && <b className="w-9 flex-none text-xs tabular-nums text-muted-foreground">{it.code}</b>}
-          <span className="min-w-0 flex-1 truncate">{it.title}</span>
-          {it.meta && <span className="max-w-[45%] flex-none truncate text-xs text-muted-foreground">{it.meta}</span>}
+          {/* v3.09: màn hẹp thì nhánh xuống dòng dưới tên màn; màn rộng thì nằm bên phải, cắt gọn trong dòng. */}
+          <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+            <span className="truncate sm:min-w-0 sm:flex-1">{it.title}</span>
+            {it.meta && (
+              <span className="truncate text-xs text-muted-foreground sm:max-w-[45%] sm:min-w-0 sm:shrink sm:text-right" title={it.meta}>
+                {it.meta}
+              </span>
+            )}
+          </span>
           {k === i && <CornerDownLeft className="size-3.5 flex-none text-muted-foreground" aria-hidden />}
         </button>
       </li>
@@ -82,7 +89,7 @@ export function JourneyPalette({ items, placeholder, hint, empty, groups, onClos
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]" data-testid="j-pal" data-noscroll>
       <div aria-hidden className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-label={placeholder} className="relative grid max-h-[min(560px,76vh)] w-full max-w-xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-4xl bg-popover text-popover-foreground shadow-xl ring-1 ring-foreground/5">
+      <div role="dialog" aria-modal="true" aria-label={placeholder} className="relative grid max-h-[min(560px,76vh)] w-full max-w-2xl grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-4xl bg-popover text-popover-foreground shadow-xl ring-1 ring-foreground/5">
         <label className="flex items-center gap-3 border-b px-5">
           <Search className="size-4 flex-none text-muted-foreground" aria-hidden />
           <input
@@ -119,7 +126,7 @@ export function JourneyPalette({ items, placeholder, hint, empty, groups, onClos
             className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <ul ref={list} id="j-pal-list" role="listbox" aria-label={placeholder} className="grid content-start overflow-y-auto p-2">
+        <ul ref={list} id="j-pal-list" role="listbox" aria-label={placeholder} className="grid grid-cols-[minmax(0,1fr)] content-start overflow-x-hidden overflow-y-auto p-2">
           {ordered.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">{empty}</li>}
           {screens.length > 0 && (
             <li role="presentation" className="px-3 pt-1 pb-1 text-xs font-medium text-muted-foreground">

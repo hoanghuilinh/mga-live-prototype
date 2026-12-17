@@ -245,3 +245,24 @@ test('thanh bên và F3 có link tới Toàn cảnh luồng', async ({ page }) =
   await expect(page).toHaveURL(/\/journey$/)
   await expect(page.getByTestId('j-canvas')).toBeVisible()
 })
+
+test('bảng lệnh: danh sách không tràn ngang, chữ bên phải cắt gọn trong dòng (v3.09, Linh gửi ảnh)', async ({ browser }) => {
+  for (const [w, h] of [[1280, 800], [1900, 1000], [390, 844]])
+    for (const lang of ['en', 'ja']) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+      const page = await ctx.newPage()
+      await page.goto(`/journey?lang=${lang}&phase=2`)
+      await ready(page)
+      await page.keyboard.press('Control+k')
+      const list = page.locator('#j-pal-list')
+      await expect(list).toBeVisible()
+      const m = await list.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const out = [...el.querySelectorAll('[data-testid=j-pal-item] *')].filter((c) => c.getBoundingClientRect().right > box.right - 8 + 0.5).length
+        return { sw: el.scrollWidth, cw: el.clientWidth, out }
+      })
+      expect(m.sw, `${w} ${lang}: scrollWidth`).toBeLessThanOrEqual(m.cw)
+      expect(m.out, `${w} ${lang}: phần tử lấn ra ngoài dòng`).toBe(0)
+      await ctx.close()
+    }
+})

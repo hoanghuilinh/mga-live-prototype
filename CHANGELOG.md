@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.09 (17/12/2026)
+- Phạm vi: Toàn cảnh luồng (/journey), bảng lệnh ⌘K, máy tính và điện thoại, 日本語 và English
+- Vấn đề: danh sách trong bảng lệnh hiện thanh cuộn ngang, chữ nhánh bên phải bị cắt ở mép. Nguyên nhân: danh sách là lưới không khai báo cột nên cột rộng theo dòng dài nhất; chữ bên phải không được co.
+- Thay đổi: cột danh sách co theo khung (không còn cuộn ngang); bảng rộng hơn (672 thay 576). Màn rộng: chữ nhánh nằm bên phải, dài quá thì cắt gọn trong dòng, rê chuột xem đủ. Màn hẹp (điện thoại): chữ nhánh xuống dòng dưới tên màn để tên không bị cắt. Thêm test: không tràn ngang ở 1280, 1900 và 390, cả hai ngôn ngữ.
+- 範囲: 全体フロー（/journey）のコマンドパレット（⌘K）、PC・スマートフォン、日本語・English
+- 課題: コマンドパレットの一覧に横スクロールバーが出て、右側の分岐名が端で切れていた。一覧のグリッドに列幅の指定がなく、最も長い行に合わせて広がっていたため。
+- 変更: 一覧の列を枠に合わせて縮小（横スクロールなし）、パレットの幅を672に拡大。広い画面では分岐名を右側に表示し、長い場合は行内で省略（ホバーで全文）。狭い画面（スマートフォン）では分岐名を画面名の下の行に表示。1280・1900・390の幅、両言語で横にはみ出さないことをテストに追加。
+
 ## v3.08 (17/12/2026)
 - Phạm vi: A4, A6, E5 (chọn và đổi ふた絵), dọc và ngang, phase 1 và 2, 日本語 và English
 - Vấn đề: v3.07 lọc thư viện ふた絵 chỉ còn video (theo FR-22 cũ "待機動画"). Linh chốt: ふた絵 chọn được cả ảnh lẫn video vì đều lặp lại trong buổi live; thư viện phải giống A17.
