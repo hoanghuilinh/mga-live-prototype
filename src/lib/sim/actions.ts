@@ -52,16 +52,25 @@ export function prepActions(s: Sim) {
     flip: () => s.set((x) => (x.cam ? { front: !x.front } : {})),
     permOk: () => s.set({ perm: true }),
     pickCover: () => s.set({ overlay: 'coverSheet' }),
-    pickRoll: () => {
+    /** v3.07: カメラロール mở thư viện (chỉ video), không tự gán như trước. */
+    pickRoll: () => s.set({ overlay: 'coverLib' }),
+    /** Chọn một video: tải, lỗi thì ERR-006 (E5); đang phát video chờ thì video mới phát từ đầu. */
+    coverSel: (c: string) => {
       s.set({ overlay: 'loading' })
-      s.later(900, () => (s.get().failVideo ? s.set({ overlay: 'err006' }) : s.set({ cover: true, overlay: null })))
+      s.later(900, () => {
+        const x = s.get()
+        if (x.failVideo) return s.set({ overlay: 'err006' })
+        s.set({ cover: true, coverC: c, overlay: null, ...(x.mode === 'cover' && { coverStart: Date.now() }) })
+      })
     },
     removeCover: () => s.set({ overlay: 'removeCover' }),
     removeCoverOk: () => s.set({ cover: false, overlay: null }),
     thumbEdit: () => s.set({ overlay: 'thumbSheet' }),
-    thumbRoll: () => {
+    /** v3.07: mở thư viện (chỉ ảnh). */
+    thumbRoll: () => s.set({ overlay: 'thumbLib' }),
+    thumbSel: (c: string) => {
       s.set({ overlay: 'loading' })
-      s.later(700, () => s.set({ thumbMine: true, overlay: null }))
+      s.later(700, () => s.set({ thumbMine: true, thumbC: c, overlay: null }))
     },
     thumbReset: () => s.set({ thumbMine: false, overlay: null }),
     prepToggle: () => s.set((x) => ({ prepMin: !x.prepMin })),

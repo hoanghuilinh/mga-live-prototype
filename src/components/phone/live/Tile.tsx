@@ -32,6 +32,7 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
   const selfMic = useSim((s) => s.mic)
   const front = useSim((s) => s.front)
   const coverLive = useSim((s) => s.mode === 'cover' && s.screen === 'live')
+  const coverC = useSim((s) => s.coverC)
   const talk = useSim((s) => s.talk === h.id)
   const weak = useSim((s) => !!h.weak || (!!h.self && s.selfWeak))
   // Phase 1 chưa hiện tên người khác (cần BE); chỉ ô của mình ghi あなた.
@@ -50,7 +51,7 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
   let bg: string | undefined
   if (h.cover) {
     kind = 'cover'
-    bg = 'ph-cover'
+    bg = coverC
   } else if (h.nov || h.bg) kind = 'blk'
   else if (!(h.self ? selfCam : h.cam)) kind = 'nick'
   else bg = h.self && !front ? 'ph-rear' : `ph-${h.name.toLowerCase()}`
@@ -175,7 +176,7 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
     >
       {kind === 'cover' && (
         <>
-          <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />
+          {coverC === 'ph-cover' && <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />}
           <span className="absolute top-[5.46px] left-[5.46px] rounded-[6px] bg-black/60 px-[6.82px] text-xs leading-[20.47px] font-bold text-white">
             {tr(lang, 'coverBadge')}
           </span>

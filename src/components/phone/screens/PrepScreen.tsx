@@ -77,7 +77,7 @@ export function PrepScreen() {
           <section className="flex flex-col">
             {s.p2 && (
               <Row
-                media={<div className={cn('ph-fill h-[51.8px] w-[90.1px] rounded-[8px]', s.thumbMine ? 'bg-[url(/assets/ph-thumbup.webp)]' : 'bg-[url(/assets/ph-thumb1.webp)]')} />}
+                media={<div className={cn('ph-fill h-[51.8px] w-[90.1px] rounded-[8px]', '')} style={{ backgroundImage: `url(/assets/${s.thumbMine ? s.thumbC : 'ph-thumb1'}.webp)` }} />}
                 title={t('thumb')}
                 desc={s.thumbMine ? t('thumbMine') : t('thumbSub')}
                 action={
@@ -207,8 +207,8 @@ function CoverRow({ s, t, onPick, onRemove }: { s: SimState; t: (k: AppKey) => s
     <Row
       media={
         <span className="relative block size-[90.1px]" data-testid="cover-set">
-          <span className="ph-fill relative block size-full overflow-hidden rounded-[8px] bg-[url(/assets/ph-cover.webp)]" role="img" aria-label={t('cover')}>
-            <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />
+          <span className="ph-fill relative block size-full overflow-hidden rounded-[8px]" style={{ backgroundImage: `url(/assets/${s.coverC}.webp)` }} role="img" aria-label={t('cover')}>
+            {s.coverC === 'ph-cover' && <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />}
             <span className="absolute right-[4.09px] bottom-[2.73px] text-xs text-white">0:04</span>
           </span>
           {/* Nút X tròn ở góc ảnh (v2.10): nhìn thấy 24, vùng bấm 44. */}

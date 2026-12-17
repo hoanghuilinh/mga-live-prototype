@@ -84,6 +84,14 @@ test('A6 đếm ngược có thể huỷ; ふた絵を変更 mở sheet chọn v
   await ph.getByTestId('cover-pill').click()
   await ph.getByTestId('cover-change').click()
   await expect(ph.getByTestId('pick-sheet')).toBeVisible()
+  // v3.07 (Linh gửi ảnh): カメラロール mở thư viện video; chọn video khác thì ô và viên phát video mới từ đầu.
+  await ph.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
+  await expect(ph.getByTestId('cover-lib')).toBeVisible()
+  await ph.getByTestId('cover-lib').getByTestId('media-item').nth(1).click()
+  await page.clock.runFor(1000)
+  await expect(ph.getByTestId('cover-lib')).toHaveCount(0)
+  await expect(ph.locator('[style*=ph-thumbup]').first()).toBeVisible()
+  await expect(ph.getByTestId('cover-pill')).toHaveText(/^00:0[0-2]$/)
 })
 
 test('A2, A4 (v3.06): 配信する đếm 3, 2, 1 có nút huỷ rồi lên sóng; huỷ thì ở lại màn chuẩn bị', async ({ page }) => {
@@ -101,6 +109,7 @@ test('A2, A4 (v3.06): 配信する đếm 3, 2, 1 có nút huỷ rồi lên són
 
   const p4 = await open(page, 'a4?zoom=real')
   await p4.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
+  await p4.getByTestId('media-item').first().click()
   await page.clock.runFor(1000)
   await p4.getByRole('button', { name: '配信する' }).click()
   await page.clock.runFor(3200)

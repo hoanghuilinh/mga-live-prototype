@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.07 (17/12/2026)
+- Phạm vi: A4, A6, E5 (chọn và đổi video chờ), A2, P21 (đổi thumbnail), dọc và ngang, phase 1 và 2, 日本語 và English
+- Vấn đề: bấm カメラロールから動画を選択 (ở màn chuẩn bị và khi đổi video chờ giữa buổi live) chỉ hiện vòng tải rồi tự gán video, không có bước chọn trong thư viện máy như khi chia sẻ ảnh, video (A17). Nút カメラロールから選択 của thumbnail cũng vậy. Lỗi có từ bản HTML cũ; test chỉ kiểm tra kết quả cuối (đã có video chờ), không kiểm tra bước chọn.
+- Thay đổi: hai nút mở sheet thư viện cùng kiểu A17 (lưới 3 cột, nút X, chú thích thư viện mô phỏng): video chờ chỉ hiện video (4 mục, có thời lượng), thumbnail chỉ hiện ảnh (6 mục), như bộ chọn iOS, Android có lọc loại; màn ngang lưới 6 cột (cả thư viện chia sẻ A17) để không phải cuộn. Chọn xong mới tải; ô video, ảnh ở màn chuẩn bị, menu ふた絵 dùng đúng video, ảnh đã chọn; đổi video giữa buổi thì đồng hồ viên ふた絵 chạy lại từ 00:00. Thêm test cho cả 3 lối vào (A4, A6 ふた絵を変更, P21) và vùng bấm 44 pt của thư viện.
+- 範囲: A4・A6・E5（ふた絵の選択・変更）、A2・P21（サムネイル変更）、縦・横、フェーズ1・2、日本語・English
+- 課題: 「カメラロールから動画を選択」（準備画面、配信中のふた絵変更）を押すと読み込み表示のあとすぐ動画が設定され、写真・動画の共有（A17）のようなライブラリからの選択手順がなかった。サムネイルの「カメラロールから選択」も同様。旧HTML版からの不具合で、テストは最終結果のみ確認していた。
+- 変更: 2つのボタンでA17と同じ形のライブラリシート（3列グリッド、×ボタン、イメージである旨の注記）を表示。ふた絵は動画のみ（4件、再生時間付き）、サムネイルは写真のみ（6件）。iOS・Androidの種類指定ピッカーと同じ。横画面は6列（A17の共有ライブラリも）でスクロール不要。選んでから読み込み、タイル・準備画面・ふた絵メニューに選んだ動画／画像を表示。配信中に変更するとふた絵ピルの時間は00:00から。3つの入口（A4、A6「ふた絵を変更」、P21）とライブラリのタップ領域44ptのテストを追加。
+
 ## v3.06 (17/12/2026)
 - Phạm vi: A2, A4, A6, E3 (nghệ sĩ lên sóng, video chờ), dọc và ngang, phase 1 và 2, 日本語 và English
 - Vấn đề: chọn video chờ rồi bấm 配信する thì vào một màn riêng không có bình luận, nút đáy ghi 配信を開始する dù đã lên sóng: vô lý và không đồng bộ với màn live, người phát không thấy phản ứng của fan. Bấm 配信する không đếm ngược như YouTube, TikTok LIVE, Instagram Live.

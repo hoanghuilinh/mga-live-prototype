@@ -49,6 +49,22 @@ export const MEDIA: Media[] = [
   { kind: 'photo', c: 'ph-ren' },
 ]
 
+/** v3.07: thư viện mô phỏng khi chọn video chờ (chỉ video) và thumbnail (chỉ ảnh), như bộ chọn của hệ điều hành có lọc loại. */
+export const COVER_LIB: Media[] = [
+  { kind: 'video', c: 'ph-cover', d: '0:15' },
+  { kind: 'video', c: 'ph-thumbup', d: '0:28' },
+  { kind: 'video', c: 'ph-full-kai', d: '0:48' },
+  { kind: 'video', c: 'ph-rear', d: '0:42' },
+]
+export const THUMB_LIB: Media[] = [
+  { kind: 'photo', c: 'ph-thumbup' },
+  { kind: 'photo', c: 'ph-thumb2' },
+  { kind: 'photo', c: 'ph-kai' },
+  { kind: 'photo', c: 'ph-ren' },
+  { kind: 'photo', c: 'ph-sho' },
+  { kind: 'photo', c: 'ph-aoi' },
+]
+
 export type ToastIcon = 'x' | 'check' | 'cam' | 'camoff' | 'mic' | 'micoff' | 'eyeslash' | 'send' | 'info' | 'wifi' | 'image' | 'clock' | 'warn' | 'kick' | 'ban' | 'flag' | 'hand'
 /** Toast trên cùng: tiêu đề, dòng phụ (sub) và nút hành động (ví dụ 元に戻す). */
 /** tk: chuỗi dịch lúc vẽ (toast do nhịp nền tạo ra, nơi chưa biết ngôn ngữ). */
@@ -83,6 +99,9 @@ export type SimState = {
   prepMin: boolean
   /** P21: nghệ sĩ đã tự đổi thumbnail. */
   thumbMine: boolean
+  /** v3.07: ảnh của video chờ và thumbnail đã chọn trong thư viện. */
+  coverC: string
+  thumbC: string
   /** P21: nghệ sĩ tạo chương trình (thấy nút đổi thumbnail); false khi vào phát cùng. */
   owner: boolean
   /** Cách lên sóng: camera hoặc video chờ (goLiveNow). */
@@ -200,6 +219,8 @@ export const fresh = (p2: boolean): SimState => ({
   oldApp: false,
   prepMin: false,
   thumbMine: false,
+  coverC: 'ph-cover',
+  thumbC: 'ph-thumbup',
   owner: true,
   mode: null,
   comments: [],

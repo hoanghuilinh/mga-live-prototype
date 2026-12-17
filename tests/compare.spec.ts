@@ -8,7 +8,8 @@ const VI = /[ăâđêôơưĂÂĐÊÔƠƯàảãáạằẳẵắặầẩẫấ
 async function pickAndStream(p: Page, opt: string) {
   await p.goto(`/embed/a4${opt ? `?opt=${opt}` : ''}`)
   await p.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
-  await expect(p.getByTestId('pick-sheet')).toHaveCount(0)
+  await p.getByTestId('media-item').first().click()
+  await expect(p.getByTestId('cover-set')).toBeVisible()
   await p.getByTestId('prep-sheet').getByRole('button', { name: '配信する' }).click()
 }
 

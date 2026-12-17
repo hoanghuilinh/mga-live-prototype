@@ -14,7 +14,7 @@ import { SheetItem } from '../parts/SheetItem'
 import { SwitchMark } from '../parts/SwitchMark'
 import { Alert, AlertTitle } from '@/components/ui/alert'
 import { fmt } from '@/lib/format'
-import { MEDIA, myShare, slotsLeft, type Comment } from '@/lib/sim/types'
+import { COVER_LIB, MEDIA, THUMB_LIB, myShare, slotsLeft, type Comment, type Media } from '@/lib/sim/types'
 import { Lines } from '../parts/Lines'
 import { AlertBox } from './AlertBox'
 import { Sheet } from './Sheet'
@@ -61,6 +61,10 @@ export function Overlays() {
           {t('pickRoll')}
         </Button>,
       )
+    case 'coverLib':
+      return <LibSheet title={t('libVideoT')} sub={`${t('recents')} · ${t('libVideos')}`} items={COVER_LIB} onSel={(m) => a.coverSel(m.c)} onClose={a.close} testId="cover-lib" />
+    case 'thumbLib':
+      return <LibSheet title={t('libPhotoT')} sub={`${t('recents')} · ${t('libPhotos')}`} items={THUMB_LIB} onSel={(m) => a.thumbSel(m.c)} onClose={a.close} testId="thumb-lib" />
     case 'thumbSheet':
       return pick(
         t('thumbPickT'),
@@ -228,10 +232,11 @@ function CoverMenu({ a }: { a: Acts }) {
   const { lang } = usePhoneEnv()
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
   const d = useSim((x) => fmt(x.now - x.coverStart))
+  const c = useSim((x) => x.coverC)
   return (
     <Sheet label={t('coverLive')} onClose={a.close} testId="cover-menu">
       <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
-        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: 'url(/assets/ph-cover.webp)' }} />
+        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: `url(/assets/${c}.webp)` }} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-base leading-[22px] font-medium">{t('coverLive')}</span>
           <span className="text-sm leading-5 text-muted-foreground tabular-nums">{d}</span>
@@ -376,22 +381,31 @@ export function SheetHead({ title, onClose }: { title: string; onClose: () => vo
 function MediaPick({ a }: { a: Acts }) {
   const { lang } = usePhoneEnv()
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
+  return <LibSheet title={t('mediaTitle')} sub={`${t('recents')} · ${t('pickLimit')}`} items={MEDIA} onSel={(_, i) => a.mediaSel(i)} onClose={a.close} testId="media-pick" />
+}
+
+/**
+ * Thư viện ảnh mô phỏng (bộ chọn của hệ điều hành): lưới 3 cột, video có thời lượng.
+ * Dùng cho chia sẻ (A17), chọn video chờ (A4, A6) và thumbnail (A2), v3.07.
+ */
+function LibSheet({ title, sub, items, onSel, onClose, testId }: { title: string; sub: string; items: Media[]; onSel: (m: Media, i: number) => void; onClose: () => void; testId: string }) {
+  const { lang, land } = usePhoneEnv()
+  const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
   return (
-    <Sheet label={t('mediaTitle')} onClose={a.close} testId="media-pick">
-      <SheetHead title={t('mediaTitle')} onClose={a.close} />
-      <p className="mx-4 mb-[10.92px] text-sm leading-5 text-muted-foreground">
-        {t('recents')} · {t('pickLimit')}
-      </p>
+    <Sheet label={title} onClose={onClose} testId={testId}>
+      <SheetHead title={title} onClose={onClose} />
+      <p className="mx-4 mb-[10.92px] text-sm leading-5 text-muted-foreground">{sub}</p>
       <div className="px-4">
-        <div className="grid grid-cols-3 gap-[4.09px]">
-          {MEDIA.map((m, i) => (
+        {/* Màn ngang: 6 cột để thấy cả thư viện không phải cuộn (v3.07). */}
+        <div className={cn('grid gap-[4.09px]', land ? 'grid-cols-6' : 'grid-cols-3')}>
+          {items.map((m, i) => (
             <button
               key={i}
               type="button"
-              aria-label={m.kind}
+              aria-label={m.kind === 'video' ? `${t('libVideo')} ${m.d}` : `${t('libPhoto')} ${i + 1}`}
               className="ph-fill relative aspect-square rounded-[5.46px] bg-black"
               style={{ backgroundImage: `url(/assets/${m.c}.webp)` }}
-              onClick={() => a.mediaSel(i)}
+              onClick={() => onSel(m, i)}
               data-testid="media-item"
               data-hit="area"
             >
