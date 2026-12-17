@@ -30,7 +30,7 @@ Prototype bấm được (clickable) cho tính năng live nhiều người phát
 - shadcn/ui preset **b2pjIZwOW**: style Luma, base Neutral, theme Green, chart Green, font Inter, icon Lucide, radius 0.625rem. Khởi tạo bằng `npx shadcn@latest init --preset b2pjIZwOW` (xem docs/02). Không dùng preset khác (Rhea b1au7YYAi, Luma Blue b1aIcEacC, Vega b2oWHw1HU đều đã bỏ).
 - Icon: chỉ `lucide-react`. Không emoji làm icon, không tự vẽ SVG icon.
 - Deploy: Vercel (preview cho mỗi PR, production từ `main`), có lớp mật khẩu (docs/05).
-- Link chính để xem và chia sẻ luôn là Vercel. Khi Vercel hết lượt deploy trong ngày: KHÔNG tự dựng link tạm (artifact claude.ai không gửi được cho người khác, không dùng). Báo Linh, chỉ deploy lên Netlify khi Linh yêu cầu (Linh chốt 17/12/2026).
+- Link chính để xem và chia sẻ luôn là Vercel. Khi Vercel hết lượt deploy trong ngày: KHÔNG tự dựng link tạm (artifact claude.ai không gửi được cho người khác, không dùng). Báo Linh, chỉ deploy lên Netlify khi Linh yêu cầu (Linh chốt 17/12/2026). Khi Vercel deploy được thì không hỏi, không nhắc đến Netlify; chỉ gửi link Vercel.
 - Test: Playwright (TS) chạy lại toàn bộ bộ kiểm tra của prototype cũ (docs/06).
 
 ## 4. Luật giao diện điện thoại (tóm tắt, chi tiết ở docs/01 mục 3c)
