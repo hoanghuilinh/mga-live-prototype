@@ -21,7 +21,7 @@ import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
 import type { Device, Lang, Orientation } from '@/lib/url-state'
 
-const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet', 'mediaPick', 'mediaPrev', 'shareMenu', 'parts', 'fanInvite', 'share', 'osShare']
+const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'thumbSheet', 'mediaPick', 'mediaPrev', 'shareMenu', 'coverMenu', 'parts', 'fanInvite', 'share', 'osShare']
 const LAND_SCREENS = ['live', 'viewer', 'fanWatch', 'fanStage']
 
 /** Màn ngang: nội dung nằm trong vùng chừa cạnh có camera (.phone.land .vp của v2.29). */
@@ -44,10 +44,12 @@ type Props = {
   dev: Device
   or: Orientation
   lang: Lang
+  /** Phương án trên trang so sánh (?opt=), chỉ dùng trong /embed. */
+  opt?: 'A' | 'B' | null
 }
 
-export function Phone({ id, def, p2, dev, or, lang }: Props) {
-  const [store] = useState(() => createSim(p2, def, lang))
+export function Phone({ id, def, p2, dev, or, lang, opt = null }: Props) {
+  const [store] = useState(() => createSim(p2, def, lang, opt))
   useEffect(() => {
     store.getState().start()
     return () => store.getState().dispose()

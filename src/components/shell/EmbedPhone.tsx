@@ -11,7 +11,9 @@ import { parseView } from '@/lib/url-state'
 
 /** Máy đứng một mình, thu nhỏ cho vừa khung (iframe), không phóng to quá 100%. */
 export function EmbedPhone({ id }: { id: string }) {
-  const view = parseView(useSearchParams())
+  const sp = useSearchParams()
+  const view = parseView(sp)
+  const opt = sp.get('opt') === 'A' ? 'A' : sp.get('opt') === 'B' ? 'B' : null
   const r = resolveCase(id, view.phase)
   const or = getCase(r.id)?.landscape ? view.or : 'port'
   const wrap = useRef<HTMLDivElement>(null)
@@ -33,7 +35,7 @@ export function EmbedPhone({ id }: { id: string }) {
     <main className="grid h-dvh place-items-center overflow-hidden bg-transparent">
       <div ref={wrap} style={{ zoom }} data-testid="phwrap">
         {PORTED[r.id] ? (
-          <Phone id={r.id} def={PORTED[r.id]} p2={r.phase === 2} dev={view.dev} or={or} lang={view.lang} />
+          <Phone id={r.id} def={PORTED[r.id]} p2={r.phase === 2} dev={view.dev} or={or} lang={view.lang} opt={opt} />
         ) : (
           <DeviceFrame dev={view.dev} or={or} lang={view.lang}>
             <PlaceholderScreen id={r.id} lang={view.lang} />

@@ -1,7 +1,7 @@
 'use client'
 // Hành động của điện thoại (A của v2.29). Mỗi hàm đọc/ghi qua set() và hẹn giờ qua later() của store.
 import { tr } from '@/i18n/app'
-import { addComment, seed, sysMsg } from './live'
+import { addComment, goLivePatch, seed, sysMsg } from './live'
 import type { Sim } from './store'
 import { host, MEDIA, micLocked, myShare, slotsLeft, type Comment, type SimState } from './types'
 import type { Lang } from '@/lib/url-state'
@@ -34,25 +34,13 @@ export function listActions(s: Sim, lang: Lang) {
 
 /** Lên sóng (goLiveNow của v2.29): thêm mình vào danh sách người phát, sang màn live (Đợt 3). */
 function goLiveNow(s: Sim) {
-  const now = Date.now()
-  s.set((x) => {
-    const y: SimState = { ...x, comments: x.comments }
-    if (!y.comments.length) seed(y, 4)
-    return {
-      hosts: [...x.hosts.filter((h) => !h.self), { ...host(x.me), mic: x.mic, cam: x.cam, self: true, cover: x.cover }],
-      mode: x.cover ? 'cover' : 'camera',
-      screen: 'live',
-      overlay: null,
-      focus: null,
-      liveStart: now,
-      coverStart: now,
-      comments: y.comments,
-    }
-  })
+  s.set(goLivePatch)
 }
 
 export function prepActions(s: Sim) {
   const stream = () => {
+    // Phương án A/B (/compare/standby-golive): đếm 3, 2, 1 rồi lên sóng (vòng lặp mỗi giây trong live.ts).
+    if (s.get().opt) return s.set({ overlay: 'countdown', cd: 3, cdGo: 'start' })
     s.set({ overlay: 'loading' })
     s.later(1100, () => (s.get().failStream ? s.set({ overlay: 'err001' }) : goLiveNow(s)))
   }
@@ -126,6 +114,7 @@ export function liveActions(s: Sim, lang: Lang) {
     /** Video chờ đang phát: camera, mic chỉ đổi khi chuyển sang camera, báo bằng toast. */
     cam: () => {
       if (!coverLive()) return p.cam()
+      if (s.get().opt === 'B') return s.set({ overlay: 'countdown', cd: 3, cdGo: 'camera' })
       const v = !s.get().cam
       s.set({ cam: v })
       s.showToast(tr(lang, 'applyLaterCam', v ? 1 : 0), { icon: v ? 'cam' : 'camoff', ms: 2600 })
@@ -144,7 +133,10 @@ export function liveActions(s: Sim, lang: Lang) {
           ? { overlay: null, peak: Math.max(x.peak, x.viewers), screen: 'summary', endAt: Date.now() }
           : { overlay: null, peak: Math.max(x.peak, x.viewers), screen: 'list', hosts: x.hosts.filter((h) => !h.self && !h.guest) },
       ),
-    toCamera: () => s.set({ overlay: 'countdown', cd: 3 }),
+    toCamera: () => s.set({ overlay: 'countdown', cd: 3, cdGo: 'camera' }),
+    /** Phương án A: viên ふた絵 cạnh ô bình luận mở menu: chuyển sang camera, đổi video chờ. */
+    coverMenu: () => s.set({ overlay: 'coverMenu' }),
+    coverChange: () => s.set({ overlay: 'coverSheet' }),
     /** Bấm ô: phóng to ô đó và hiện dải ô nhỏ; bấm lại để thu về. */
     tile: (id: string) => s.set((x) => ({ focus: x.focus === id ? null : id })),
     tileMenu: (id: string) => s.set({ overlay: 'tileMenu', ov: { id } }),

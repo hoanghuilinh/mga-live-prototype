@@ -24,14 +24,17 @@ export function LiveScreen() {
   const t = (k: AppKey, ...v: (string | number)[]) => tr(lang, k, ...v)
   const a = liveActions(useSimApi(), lang)
   const p2 = useSim((x) => x.p2)
-  const cover = useSim((x) => x.mode === 'cover')
+  const coverMode = useSim((x) => x.mode === 'cover')
+  const opt = useSim((x) => x.opt)
+  // Bản chính: màn video chờ riêng (nút 配信を開始する). Phương án A/B của /compare/standby-golive: màn live bình thường.
+  const cover = coverMode && !opt
   const kb = useSim((x) => x.kb)
   const selfWeak = useSim((x) => x.selfWeak)
   const kbh = kbHeight(land)
   const lift = kb ? `translateY(${-kbh}px)` : undefined
 
   const reqN = useSim((x) => (x.prop === 'req' && x.requestsOpen ? x.requests.length : 0))
-  const media = <MediaButton a={a} />
+  const media = coverMode && opt === 'A' ? <CoverPill onOpen={a.coverMenu} /> : coverMode && opt === 'B' ? null : <MediaButton a={a} />
   const share = p2 && (
     <GlassButton aria-label={t('share')}>
       <ShareIcon />
@@ -124,6 +127,7 @@ export function LiveScreen() {
           <>
             <StageChip onOpen={a.parts} />
             <Viewers />
+            {coverMode && opt === 'B' && <CoverChip />}
           </>
         )}
       </div>
@@ -258,6 +262,25 @@ export function Stage({
 }
 
 /** Nút chọn ảnh/video; khi mình đang chia sẻ thành viên kính mờ ■ 00:20 ⌃ mở menu 変更 / 共有を停止 (v2.25). */
+/** Phương án A: viên ふた絵 cạnh ô bình luận (cùng kiểu viên chia sẻ v2.25), mở menu chuyển sang camera. */
+function CoverPill({ onOpen }: { onOpen: () => void }) {
+  const { lang } = usePhoneEnv()
+  const d = useSim((x) => fmt(x.now - x.coverStart))
+  return (
+    <Button
+      variant="outline"
+      className={cn('h-11 shrink-0 gap-2 rounded-full pr-[10px] pl-[14px] text-sm font-semibold tabular-nums', GLASS, '[&_svg]:size-4!')}
+      aria-label={tr(lang, 'coverLive')}
+      onClick={onOpen}
+      data-testid="cover-pill"
+    >
+      <Repeat />
+      <span>{d}</span>
+      <ChevronUp />
+    </Button>
+  )
+}
+
 function MediaButton({ a }: { a: ReturnType<typeof liveActions> }) {
   const { lang } = usePhoneEnv()
   const mine = useSim((x) => myShare(x))
@@ -312,14 +335,16 @@ export function CtrlButtons({ a }: { a: ReturnType<typeof liveActions> }) {
   const cam = useSim((x) => x.cam)
   const mic = useSim((x) => x.mic)
   const locked = useSim(micLocked)
+  // Phương án B: đang phát video chờ thì nút camera là nút chuyển sang camera (icon camera tắt).
+  const coverB = useSim((x) => x.opt === 'B' && x.mode === 'cover' && x.screen === 'live')
   const t = (k: AppKey) => tr(lang, k)
   return (
     <>
       <GlassButton aria-label={t('flip')} className={cn(!cam && 'opacity-50')} aria-disabled={!cam || undefined} onClick={a.flip}>
         <RefreshCcw />
       </GlassButton>
-      <GlassButton aria-label={t('camera')} aria-pressed={cam} onClick={a.cam}>
-        {cam ? <Video /> : <VideoOff />}
+      <GlassButton aria-label={coverB ? t('toCameraItem') : t('camera')} aria-pressed={coverB ? false : cam} onClick={a.cam} data-testid={coverB ? 'cam-switch' : undefined}>
+        {cam && !coverB ? <Video /> : <VideoOff />}
       </GlassButton>
       {locked ? (
         // Video có tiếng đang chia sẻ: mic khoá tắt, bấm thì báo lý do (v2.29).

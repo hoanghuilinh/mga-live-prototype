@@ -103,6 +103,10 @@ export type SimState = {
   cnt: number
   /** Đếm ngược chuyển từ video chờ sang camera (A6). */
   cd: number
+  /** Đếm ngược để làm gì: lên sóng từ màn chuẩn bị (start) hay chuyển video chờ sang camera (camera). */
+  cdGo: 'start' | 'camera'
+  /** Phương án đang thử trên trang so sánh /compare (tham số ?opt=); null là bản chính. */
+  opt: 'A' | 'B' | null
   /** Đối tượng của overlay đang mở (bình luận, ô video). */
   ov: { id: number | string } | null
   lastHidden: number | null
@@ -210,6 +214,8 @@ export const fresh = (p2: boolean): SimState => ({
   peak: 3482,
   cnt: 12904,
   cd: 3,
+  cdGo: 'camera',
+  opt: null,
   ov: null,
   lastHidden: null,
   endAt: null,

@@ -1,7 +1,7 @@
 'use client'
 // Overlay theo S.overlay (overlayHTML của v2.29). Thêm dần theo từng đợt; tên chưa port thì không vẽ gì.
 import { PersonAvatar } from '../parts/PersonAvatar'
-import { Ban, EyeOff, Film, Flag, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Volume2, VolumeOff, X } from 'lucide-react'
+import { Ban, EyeOff, Film, Flag, Hand, Info, LoaderCircle, MicOff, Pin, RefreshCcw, Square, UserX, Video, Volume2, VolumeOff, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -168,6 +168,8 @@ export function Overlays() {
       return <AlertBox title={t('fileErrT')} message={t('fileErrS')} buttons={[{ label: 'OK', onClick: a.mediaPick }]} />
     case 'countdown':
       return <Countdown onCancel={a.close} />
+    case 'coverMenu':
+      return <CoverMenu a={a} />
     case 'tileMenu':
       return <TileMenu a={a} />
     case 'cmenu':
@@ -201,6 +203,7 @@ type Acts = ReturnType<typeof liveActions>
 function Countdown({ onCancel }: { onCancel: () => void }) {
   const { lang, land } = usePhoneEnv()
   const cd = useSim((x) => x.cd)
+  const toCam = useSim((x) => !!x.opt && x.cdGo === 'camera')
   return (
     <>
       <div aria-hidden className="absolute inset-0 z-40 bg-black/75" />
@@ -208,7 +211,7 @@ function Countdown({ onCancel }: { onCancel: () => void }) {
         className={cn('dark absolute inset-x-0 bottom-0 z-41 flex flex-col items-center justify-center gap-[19.1px] text-foreground', land ? 'top-0' : 'top-[24.5px]')}
         data-testid="countdown"
       >
-        <p className="text-sm font-medium">{tr(lang, 'startingIn')}</p>
+        <p className="text-sm font-medium">{tr(lang, toCam ? 'switchingIn' : 'startingIn')}</p>
         <div className="text-[87.33px] leading-none font-extrabold tabular-nums" role="timer" aria-live="assertive">
           {cd}
         </div>
@@ -217,6 +220,26 @@ function Countdown({ onCancel }: { onCancel: () => void }) {
         </Button>
       </div>
     </>
+  )
+}
+
+/** Phương án A (/compare/standby-golive): menu của viên ふた絵 cạnh ô bình luận, cùng kiểu menu chia sẻ (v2.25). */
+function CoverMenu({ a }: { a: Acts }) {
+  const { lang } = usePhoneEnv()
+  const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
+  const d = useSim((x) => fmt(x.now - x.coverStart))
+  return (
+    <Sheet label={t('coverLive')} onClose={a.close} testId="cover-menu">
+      <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
+        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: 'url(/assets/ph-cover.webp)' }} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="text-base leading-[22px] font-medium">{t('coverLive')}</span>
+          <span className="text-sm leading-5 text-muted-foreground tabular-nums">{d}</span>
+        </span>
+      </div>
+      <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
+      <SheetItem icon={<RefreshCcw />} title={t('coverChangeItem')} onClick={a.coverChange} testId="cover-change" />
+    </Sheet>
   )
 }
 

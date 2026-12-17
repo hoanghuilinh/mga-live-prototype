@@ -19,7 +19,7 @@ export type Sim = SimState & {
 
 export type CaseSetup = { setup: (s: SimState, later: Sim['later'], set: Sim['set'], lang: Lang) => void }
 
-export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
+export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja', opt: SimState['opt'] = null) {
   // Một trang chỉ có một điện thoại (F4 dùng iframe riêng), nên chuỗi theo phase đọc từ case đang mở.
   strCtx.p2 = p2
   const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -74,8 +74,9 @@ export function createSim(p2: boolean, def?: CaseSetup, lang: Lang = 'ja') {
     const s = { ...fresh(p2) }
     const { later, set } = store.getState()
     def.setup(s, later, set, lang)
-    store.setState(s)
+    store.setState({ ...s, opt })
   }
+  if (!def) store.setState({ opt })
   return store
 }
 
