@@ -46,7 +46,7 @@ Chỉ deploy khi Linh yêu cầu (Linh chốt 17/12/2026). Link chính vẫn là
 
 - Site: https://mga-live-prototype.netlify.app (tài khoản Netlify của Linh, gói Free, site id `788dd2da-4ad0-429a-b1ca-0506ca179d10`). Đã tắt nhãn "Powered by Netlify" (`built_with_badge_enabled: false`) vì nó đè nút zoom của /journey.
 - Mã Netlify lưu trong network secret của môi trường Claude cho `api.netlify.com`; không có trong repo.
-- Mật khẩu: như Vercel, `src/proxy.ts` chỉ khoá khi có `SITE_PASSWORD` trong biến môi trường của site Netlify (hiện để trống, link mở, vẫn noindex).
+- Vai trò: link Netlify chỉ để Linh xem và góp ý; khi ổn mới gửi link Vercel cho khách. Không đặt mật khẩu cho Netlify (Linh chốt 17/12/2026); vẫn noindex.
 - Cách deploy (chạy trên bản sao repo ngoài thư mục làm việc, không thêm gói vào package.json):
   1. `git archive HEAD | tar -x -C <thư mục>`, bỏ `legacy/`, chép `node_modules` bằng `cp -al`, tạo `netlify.toml` với `command = "pnpm build"`, `publish = ".next"`.
   2. `export NODE_USE_ENV_PROXY=1 NETLIFY_AUTH_TOKEN=proxy-injected` (Node fetch không tự đi qua proxy; proxy thay mã thật vào).
