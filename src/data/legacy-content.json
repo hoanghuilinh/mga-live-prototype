@@ -383,8 +383,8 @@
     "ja": "配信準備：ふた絵を選ぶ"
    },
    "try": {
-    "vi": "Bấm カメラロールから動画を選択, chọn một video trong thư viện (chỉ hiện video), thử 解除する, chọn lại rồi bấm 配信する để lên sóng bằng video chờ.",
-    "ja": "「カメラロールから動画を選択」を押してライブラリ（動画のみ表示）から動画を選び、「解除する」を試してから再度選び、「配信する」でふた絵配信を開始してください。"
+    "vi": "Bấm カメラロールから写真・動画を選択, chọn một ảnh hoặc video trong thư viện, thử 解除する, chọn lại rồi bấm 配信する để lên sóng bằng ふた絵.",
+    "ja": "「カメラロールから写真・動画を選択」を押してライブラリから写真または動画を選び、「解除する」を試してから再度選び、「配信する」でふた絵配信を開始してください。"
    },
    "summary": {
     "ja": [
@@ -440,6 +440,12 @@
      "kind": "p",
      "vi": "v3.07: nút カメラロールから動画を選択 mở thư viện máy (chỉ hiện video, như bộ chọn iOS và Android có lọc loại); chọn xong mới tải và gán. Trước đây nút này tự gán video ngay, không có bước chọn. Nút カメラロールから選択 của thumbnail (P21) cũng mở thư viện, chỉ hiện ảnh.",
      "ja": "v3.07：「カメラロールから動画を選択」で端末のライブラリ（動画のみ表示。iOS・Androidの種類指定ピッカーと同じ）が開き、選んでから読み込みます。以前は選択の手順がなく、すぐに動画が設定されていました。サムネイル（P21）の「カメラロールから選択」も写真のみのライブラリを開きます。",
+     "ref": null
+    },
+    {
+     "kind": "p",
+     "vi": "v3.08 (Linh chốt 17/12/2026): ふた絵 chọn được ảnh hoặc video, vì cả hai đều lặp lại trong buổi live; thư viện giống A17 (cả ảnh và video). Gợi ý định dạng: thời lượng 60 giây, 100 MB và âm thanh chỉ áp dụng cho video.",
+     "ja": "v3.08（2026/12/17 決定）：ふた絵には写真・動画のどちらも選べます（配信中はくり返し表示）。ライブラリはA17と同じく写真と動画を表示。60秒・100MB・音声の推奨は動画のみが対象です。",
      "ref": null
     }
    ],

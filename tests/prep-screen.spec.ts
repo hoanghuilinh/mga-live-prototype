@@ -45,12 +45,20 @@ test('A4, E5: chọn video chờ, xoá có hỏi lại; bảng không nhảy chi
   await expect(ph.getByTestId('pick-sheet')).toBeVisible()
   near(await rel(page, '[data-testid=pick-sheet]'), [0, 520, 393, 332], 'sheet chọn video')
   const h0 = (await rel(page, '[data-testid=prep-sheet]'))[3]
-  await ph.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
-  // v3.07: mở thư viện (chỉ video), không tự gán.
+  await ph.getByRole('button', { name: 'カメラロールから写真・動画を選択' }).click()
+  // v3.07: mở thư viện, không tự gán. v3.08 (Linh chốt): thư viện như A17, cả ảnh và video.
   await expect(ph.getByTestId('cover-lib')).toBeVisible()
-  await expect(ph.getByTestId('cover-lib').getByTestId('media-item')).toHaveCount(4)
-  await expect(ph.getByTestId('cover-lib')).toContainText('動画のみ表示')
+  await expect(ph.getByTestId('cover-lib').getByTestId('media-item')).toHaveCount(6)
+  await expect(ph.getByTestId('cover-lib').getByRole('button', { name: /^動画 \d/ })).toHaveCount(2)
+  await expect(ph.getByTestId('cover-lib').getByRole('button', { name: /^写真 \d$/ })).toHaveCount(4)
+  // Chọn ảnh làm ふた絵: ô ふた絵 hiện ảnh, không có thời lượng video.
   await ph.getByTestId('cover-lib').getByTestId('media-item').first().click()
+  await page.clock.runFor(1000)
+  await expect(ph.locator('[data-testid=cover-set] [style*=ph-thumb2]')).toHaveCount(1)
+  await expect(ph.getByTestId('cover-set')).not.toContainText('0:04')
+  await ph.getByRole('button', { name: '変更する' }).last().click()
+  await ph.getByRole('button', { name: 'カメラロールから写真・動画を選択' }).click()
+  await ph.getByTestId('cover-lib').getByTestId('media-item').nth(1).click()
   await expect(ph.getByTestId('loading')).toBeVisible()
   await page.clock.runFor(1000)
   await expect(ph.getByTestId('cover-set')).toBeVisible()
@@ -64,7 +72,7 @@ test('A4, E5: chọn video chờ, xoá có hỏi lại; bảng không nhảy chi
 
   await open(page, 'e5?zoom=real')
   await ph.getByRole('button', { name: '設定する' }).click()
-  await ph.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
+  await ph.getByRole('button', { name: 'カメラロールから写真・動画を選択' }).click()
   await ph.getByTestId('media-item').first().click()
   await page.clock.runFor(1000)
   await expect(ph.getByRole('alertdialog')).toContainText('ファイルの取得に失敗しました')
@@ -135,7 +143,7 @@ test('màn chuẩn bị: mọi nút giữ trọn vùng bấm 44 pt', async ({ pa
   }
   const ph = await open(page, 'a2?zoom=real')
   await ph.getByRole('button', { name: '設定する' }).click()
-  await ph.getByRole('button', { name: 'カメラロールから動画を選択' }).click()
+  await ph.getByRole('button', { name: 'カメラロールから写真・動画を選択' }).click()
   expect(await hit44(page), 'thư viện video').toEqual([])
   await ph.getByTestId('media-item').first().click()
   await page.clock.runFor(1000)

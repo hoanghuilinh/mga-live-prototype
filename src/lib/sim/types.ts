@@ -49,13 +49,9 @@ export const MEDIA: Media[] = [
   { kind: 'photo', c: 'ph-ren' },
 ]
 
-/** v3.07: thư viện mô phỏng khi chọn video chờ (chỉ video) và thumbnail (chỉ ảnh), như bộ chọn của hệ điều hành có lọc loại. */
-export const COVER_LIB: Media[] = [
-  { kind: 'video', c: 'ph-cover', d: '0:15' },
-  { kind: 'video', c: 'ph-thumbup', d: '0:28' },
-  { kind: 'video', c: 'ph-full-kai', d: '0:48' },
-  { kind: 'video', c: 'ph-rear', d: '0:42' },
-]
+/** v3.08 (Linh chốt): ふた絵 chọn được ảnh hoặc video (lặp trong buổi live), thư viện giống A17; file lỗi của A17 (E7) ở đây đọc được. */
+export const COVER_LIB: Media[] = MEDIA.map((m) => ({ kind: m.kind, c: m.c, d: m.d }))
+/** v3.07: thumbnail chỉ nhận ảnh nên thư viện chỉ hiện ảnh. */
 export const THUMB_LIB: Media[] = [
   { kind: 'photo', c: 'ph-thumbup' },
   { kind: 'photo', c: 'ph-thumb2' },
@@ -101,6 +97,7 @@ export type SimState = {
   thumbMine: boolean
   /** v3.07: ảnh của video chờ và thumbnail đã chọn trong thư viện. */
   coverC: string
+  coverKind: 'photo' | 'video'
   thumbC: string
   /** P21: nghệ sĩ tạo chương trình (thấy nút đổi thumbnail); false khi vào phát cùng. */
   owner: boolean
@@ -220,6 +217,7 @@ export const fresh = (p2: boolean): SimState => ({
   prepMin: false,
   thumbMine: false,
   coverC: 'ph-cover',
+  coverKind: 'video',
   thumbC: 'ph-thumbup',
   owner: true,
   mode: null,

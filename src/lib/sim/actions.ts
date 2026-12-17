@@ -52,15 +52,15 @@ export function prepActions(s: Sim) {
     flip: () => s.set((x) => (x.cam ? { front: !x.front } : {})),
     permOk: () => s.set({ perm: true }),
     pickCover: () => s.set({ overlay: 'coverSheet' }),
-    /** v3.07: カメラロール mở thư viện (chỉ video), không tự gán như trước. */
+    /** v3.07: カメラロール mở thư viện (ảnh và video, v3.08), không tự gán như trước. */
     pickRoll: () => s.set({ overlay: 'coverLib' }),
     /** Chọn một video: tải, lỗi thì ERR-006 (E5); đang phát video chờ thì video mới phát từ đầu. */
-    coverSel: (c: string) => {
+    coverSel: (c: string, kind: 'photo' | 'video') => {
       s.set({ overlay: 'loading' })
       s.later(900, () => {
         const x = s.get()
         if (x.failVideo) return s.set({ overlay: 'err006' })
-        s.set({ cover: true, coverC: c, overlay: null, ...(x.mode === 'cover' && { coverStart: Date.now() }) })
+        s.set({ cover: true, coverC: c, coverKind: kind, overlay: null, ...(x.mode === 'cover' && { coverStart: Date.now() }) })
       })
     },
     removeCover: () => s.set({ overlay: 'removeCover' }),

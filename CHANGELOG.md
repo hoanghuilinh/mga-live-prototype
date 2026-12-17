@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.08 (17/12/2026)
+- Phạm vi: A4, A6, E5 (chọn và đổi ふた絵), dọc và ngang, phase 1 và 2, 日本語 và English
+- Vấn đề: v3.07 lọc thư viện ふた絵 chỉ còn video (theo FR-22 cũ "待機動画"). Linh chốt: ふた絵 chọn được cả ảnh lẫn video vì đều lặp lại trong buổi live; thư viện phải giống A17.
+- Thay đổi: thư viện ふた絵 hiện cả ảnh và video như A17 (6 mục, tiêu đề 写真・動画を選択, dòng phụ 動画はくり返し再生されます). Nút đổi thành カメラロールから写真・動画を選択, tiêu đề sheet ふた絵にする写真・動画を選択してください, gợi ý ghi rõ 60 giây, 100 MB và âm thanh chỉ áp dụng cho video. Chọn ảnh thì ô video, ô ở màn chuẩn bị, menu ふた絵 hiện ảnh đó (không có thời lượng). Thumbnail giữ chỉ ảnh. Test: thư viện có 2 video và 4 ảnh, chọn ảnh làm ふた絵 ở A4 và A6.
+- 範囲: A4・A6・E5（ふた絵の選択・変更）、縦・横、フェーズ1・2、日本語・English
+- 課題: v3.07でふた絵のライブラリを動画のみに絞っていた（旧FR-22「待機動画」に基づく）。決定：ふた絵は配信中くり返し表示されるため写真・動画のどちらも選べる。ライブラリはA17と同じにする。
+- 変更: ふた絵のライブラリはA17と同じく写真と動画を表示（6件、タイトル「写真・動画を選択」、補足「動画はくり返し再生されます」）。ボタンは「カメラロールから写真・動画を選択」、シートのタイトルは「ふた絵にする写真・動画を選択してください。」、推奨の60秒・100MB・音声は動画のみと明記。写真を選ぶとタイル・準備画面・ふた絵メニューにその写真を表示（再生時間なし）。サムネイルは写真のみのまま。テスト：ライブラリの動画2件・写真4件、A4・A6で写真をふた絵に選択。
+
 ## v3.07 (17/12/2026)
 - Phạm vi: A4, A6, E5 (chọn và đổi video chờ), A2, P21 (đổi thumbnail), dọc và ngang, phase 1 và 2, 日本語 và English
 - Vấn đề: bấm カメラロールから動画を選択 (ở màn chuẩn bị và khi đổi video chờ giữa buổi live) chỉ hiện vòng tải rồi tự gán video, không có bước chọn trong thư viện máy như khi chia sẻ ảnh, video (A17). Nút カメラロールから選択 của thumbnail cũng vậy. Lỗi có từ bản HTML cũ; test chỉ kiểm tra kết quả cuối (đã có video chờ), không kiểm tra bước chọn.

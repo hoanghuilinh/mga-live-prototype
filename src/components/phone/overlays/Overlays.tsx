@@ -62,7 +62,7 @@ export function Overlays() {
         </Button>,
       )
     case 'coverLib':
-      return <LibSheet title={t('libVideoT')} sub={`${t('recents')} · ${t('libVideos')}`} items={COVER_LIB} onSel={(m) => a.coverSel(m.c)} onClose={a.close} testId="cover-lib" />
+      return <LibSheet title={t('libCoverT')} sub={`${t('recents')} · ${t('pickLimit')}`} items={COVER_LIB} onSel={(m) => a.coverSel(m.c, m.kind)} onClose={a.close} testId="cover-lib" />
     case 'thumbLib':
       return <LibSheet title={t('libPhotoT')} sub={`${t('recents')} · ${t('libPhotos')}`} items={THUMB_LIB} onSel={(m) => a.thumbSel(m.c)} onClose={a.close} testId="thumb-lib" />
     case 'thumbSheet':

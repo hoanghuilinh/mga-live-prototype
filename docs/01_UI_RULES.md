@@ -42,6 +42,7 @@
 - **v2.28** (`mga-live-multihost_v2.28_toast-hop-ly.html`): rà toàn bộ toast (xem 3c mục 10). Bỏ 19 toast có kết quả đã hiện trên màn hình. Sự kiện của người khác (nghệ sĩ bắt đầu/kết thúc phát, khách vào/rời sân khấu) chuyển thành dòng hệ thống mờ trong bình luận (`sysMsg`, `.m-sys`). Đã lên link chung 15/12/2026.
 - **v2.29** (`mga-live-multihost_v2.29_chip-nguoi.html`): phase 2, chip 1/12 (mở danh sách người tham gia) trước là nút 44 pt nhìn thấy; giờ là chip 20 pt giống chip số người xem (`button.badge.m-chipbtn`), vùng bấm 44 pt vô hình của kit dịch xuống 5 pt để không lấn nút X phía trên (khoảng trống 7,9 pt). Đã lên link chung 15/12/2026.
 - **v3.06** (Next.js, 17/12/2026): Linh chọn phương án A (so sánh: https://mga-live-prototype.netlify.app/compare/standby-golive). Bấm 配信する luôn đếm 3, 2, 1 có nút huỷ. Đang phát video chờ là màn live bình thường (bình luận, ô nhập), viên ふた絵 cạnh ô bình luận cùng kiểu viên chia sẻ v2.25, menu カメラに切り替える / ふた絵を変更. Bỏ màn video chờ riêng có nút 配信を開始する. Nguyên tắc: một kiểu màn live duy nhất cho camera, video chờ và chia sẻ.
+- **v3.07, v3.08** (17/12/2026): nút カメラロール mở thư viện mô phỏng (trước tự gán). ふた絵 chọn được ảnh hoặc video (Linh chốt: đều lặp lại trong buổi live), thư viện giống A17; thumbnail chỉ ảnh.
 - Khung thiết bị: iPhone 16 Black thật (`.device-iphone`), Pixel 8 thật (`.device-android`), chung `.device-real`. Giữ nguyên.
 
 ## 2. Chuẩn phải theo
