@@ -39,3 +39,16 @@ Kiểm tra lại giá và tên tính năng trên trang Vercel trước khi chọ
 
 - Bản ổn định hiện tại là 16.5 (tháng 12/2026). Next.js có đợt vá bảo mật định kỳ (đợt ngày 15/12/2026): luôn cài bản vá mới nhất của dòng 16.5.x (`pnpm up next`).
 - Từ Next.js 16, file chặn request ở tầng mạng tên là `proxy.ts` (trước đây `middleware.ts`). Đọc tài liệu đúng phiên bản trong `package.json` trước khi viết.
+
+## 6. Netlify (dự phòng khi Vercel hết lượt deploy)
+
+Chỉ deploy khi Linh yêu cầu (Linh chốt 17/12/2026). Link chính vẫn là Vercel.
+
+- Site: https://mga-live-prototype.netlify.app (tài khoản Netlify của Linh, gói Free, site id `788dd2da-4ad0-429a-b1ca-0506ca179d10`). Đã tắt nhãn "Powered by Netlify" (`built_with_badge_enabled: false`) vì nó đè nút zoom của /journey.
+- Mã Netlify lưu trong network secret của môi trường Claude cho `api.netlify.com`; không có trong repo.
+- Mật khẩu: như Vercel, `src/proxy.ts` chỉ khoá khi có `SITE_PASSWORD` trong biến môi trường của site Netlify (hiện để trống, link mở, vẫn noindex).
+- Cách deploy (chạy trên bản sao repo ngoài thư mục làm việc, không thêm gói vào package.json):
+  1. `git archive HEAD | tar -x -C <thư mục>`, bỏ `legacy/`, chép `node_modules` bằng `cp -al`, tạo `netlify.toml` với `command = "pnpm build"`, `publish = ".next"`.
+  2. `export NODE_USE_ENV_PROXY=1 NETLIFY_AUTH_TOKEN=proxy-injected` (Node fetch không tự đi qua proxy; proxy thay mã thật vào).
+  3. `npx -y netlify-cli link --id <site id>`, rồi `npx -y netlify-cli build --offline` (bỏ bước lấy extensions, bị 403 vì mã chỉ gắn cho api.netlify.com).
+  4. `npx -y netlify-cli deploy --no-build --prod --dir .netlify/static`. Phải có `--dir .netlify/static`: thiếu thì ảnh, robots.txt và file trong public/ báo 404.
