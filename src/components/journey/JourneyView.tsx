@@ -603,7 +603,7 @@ export function JourneyView() {
                   decoding="async"
                   draggable={false}
                   className={cn(
-                    'block rounded-[28px] bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
+                    'block bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
                     n.error && 'ring-destructive/40',
                     hi === n.id && 'ring-3 ring-primary',
                   )}

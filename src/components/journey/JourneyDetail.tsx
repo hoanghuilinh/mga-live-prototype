@@ -257,11 +257,11 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
                 key={id + lang}
                 src={`/journey/${lang}/${id}.webp`}
                 alt={name(c.title)}
-                width={394}
+                width={393}
                 height={852}
                 draggable={false}
                 data-testid="jd-img"
-                className="block h-auto max-h-full w-auto max-w-full rounded-[28px] lg:rounded-[40px] bg-muted object-contain shadow-xl ring-1 ring-foreground/10 transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]"
+                className="block h-auto max-h-full w-auto max-w-full bg-muted object-contain shadow-xl ring-1 ring-foreground/10 transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]"
                 style={{ translate: `${z.x}px ${z.y}px`, scale: String(z.s) }}
               />
             </div>

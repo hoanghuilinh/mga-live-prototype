@@ -266,3 +266,28 @@ test('bảng lệnh: danh sách không tràn ngang, chữ bên phải cắt gọ
       await ctx.close()
     }
 })
+
+test('ảnh màn phẳng như nút Chụp màn hình: không bo, không khung, không góc đen (v3.10, Linh gửi ảnh)', async ({ page }) => {
+  await page.goto('/journey?lang=ja')
+  await ready(page)
+  const img = page.locator('[data-testid=j-card][data-id=a1] img')
+  await expect(img).toBeVisible()
+  const r = await img.evaluate(async (el: HTMLImageElement) => {
+    await el.decode()
+    const c = document.createElement('canvas')
+    c.width = el.naturalWidth
+    c.height = el.naturalHeight
+    const g = c.getContext('2d')!
+    g.drawImage(el, 0, 0)
+    const px = (x: number, y: number) => [...g.getImageData(x, y, 1, 1).data].slice(0, 3)
+    const w = c.width - 1
+    const h = c.height - 1
+    return { w: el.naturalWidth, h: el.naturalHeight, radius: getComputedStyle(el).borderTopLeftRadius, corners: [px(0, 0), px(w, 0), px(0, h), px(w, h), px(0, h >> 1), px(w, h >> 1)] }
+  })
+  expect([r.w, r.h]).toEqual([786, 1704])
+  expect(r.radius).toBe('0px')
+  // A1 nền trắng: mọi góc và mép phải sáng (trước đây là viền khung máy màu đen).
+  for (const c of r.corners) expect(Math.min(...c), JSON.stringify(r.corners)).toBeGreaterThan(230)
+  await page.locator('[data-testid=j-card][data-id=a1]').click()
+  await expect(page.getByTestId('jd-img')).toHaveCSS('border-top-left-radius', '0px')
+})

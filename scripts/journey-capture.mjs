@@ -1,7 +1,8 @@
 // Chụp ảnh màn điện thoại thật của mọi case cho trang Toàn cảnh luồng (/journey).
 // Chạy khi giao diện đổi: pnpm build && pnpm exec next start -p 3300, rồi
 //   BASE=http://localhost:3300 node scripts/journey-capture.mjs [id ...]
-// Ảnh: public/journey/<ja|en>/<id>.webp, 393 × 852 (iPhone, dọc, kích thước thật), chụp sau 1,8 giây như khi mở case.
+// Ảnh: public/journey/<ja|en>/<id>.webp, 786 × 1704 (iPhone, dọc, gấp 2 kích thước thật), chụp sau 1,8 giây như khi mở case.
+// v3.10 (Linh): ảnh phẳng như nút Chụp màn hình: không khung máy, không bo góc, không thanh home, không viền đen.
 import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
@@ -11,7 +12,9 @@ const only = process.argv.slice(2)
 const ids = Object.keys(data.cases).filter((id) => !data.cases[id].doc && (!only.length || only.includes(id)))
 
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, reducedMotion: 'reduce' })
+// deviceScaleFactor 2: ảnh nét khi phóng to ở màn chi tiết; vị trí lẻ nửa điểm của máy thành số nguyên điểm ảnh nên mép không bị pha màu.
+const page = await browser.newPage({ viewport: { width: 1600, height: 1200 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })
+const FLAT = '[data-testid=device] > [aria-hidden]{display:none!important}[data-testid=phone]{border-radius:0!important}[data-testid=home-indicator]{display:none!important}'
 for (const lang of ['ja', 'en']) {
   mkdirSync(new URL(`../public/journey/${lang}/`, import.meta.url), { recursive: true })
   for (const id of ids) {
@@ -19,8 +22,9 @@ for (const lang of ['ja', 'en']) {
     await page.goto(`${BASE}/case/${id}?lang=${lang}&dev=ios&or=port&phase=${phase}&zoom=real`)
     const ph = page.locator('[data-testid=phone]:visible')
     await ph.waitFor()
+    await page.addStyleTag({ content: FLAT })
     await page.waitForTimeout(1800)
-    const png = await ph.screenshot()
+    const png = await page.screenshot({ clip: (await ph.boundingBox()) ?? undefined })
     // Đổi sang WebP ngay trong trình duyệt (không cần thêm thư viện ảnh).
     const b64 = await page.evaluate(async (src) => {
       const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob())

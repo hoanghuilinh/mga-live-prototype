@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.10 (17/12/2026)
+- Phạm vi: Toàn cảnh luồng (/journey): ảnh 77 màn trên canvas và ở màn chi tiết, 日本語 và English
+- Vấn đề: ảnh màn chụp cả phần khung máy: góc màn bo 54 pt nhưng khung hiển thị bo 28 (40) nên lộ khoảng đen ở 4 góc, mép trái có vạch đen 1 px vì máy nằm ở vị trí lẻ nửa điểm. Ảnh chỉ 393 × 852 nên mờ khi phóng to.
+- Thay đổi: chụp lại 154 ảnh phẳng như nút Chụp màn hình: không khung máy, không bo góc, không thanh home, gấp 2 (786 × 1704) cho nét. Toàn cảnh luồng và màn chi tiết hiện ảnh chữ nhật, không bo. Thêm test: ảnh đúng cỡ, không bo, 4 góc và 2 mép của A1 đều sáng.
+- 範囲: 全体フロー（/journey）：キャンバスと詳細ビューの77画面の画像、日本語・English
+- 課題: 画面画像に端末フレームの一部が写り、画面の角丸54ptと表示の角丸28（40）の差で四隅に黒い部分、左端に1pxの黒い線（端末が0.5pt単位の位置にあったため）。393×852のため拡大するとぼやける。
+- 変更: スクリーンショットボタンと同じく、フレーム・角丸・ホームバーなしのフラットな画像（2倍、786×1704）で154枚を撮り直し。全体フローと詳細ビューは角丸なしの長方形で表示。画像サイズ・角丸なし・A1の四隅と左右端が明るいことのテストを追加。
+
 ## v3.09 (17/12/2026)
 - Phạm vi: Toàn cảnh luồng (/journey), bảng lệnh ⌘K, máy tính và điện thoại, 日本語 và English
 - Vấn đề: danh sách trong bảng lệnh hiện thanh cuộn ngang, chữ nhánh bên phải bị cắt ở mép. Nguyên nhân: danh sách là lưới không khai báo cột nên cột rộng theo dòng dài nhất; chữ bên phải không được co.

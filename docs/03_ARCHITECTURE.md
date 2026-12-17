@@ -40,7 +40,7 @@ src/
     journey/page.tsx           Toàn cảnh luồng (v3.04, làm lại v3.05 theo ui-journey-review): canvas mọi màn; dữ liệu src/data/journey.ts,
                                bố cục src/lib/journey-layout.ts (khung nhánh giữ chỗ), camera src/lib/journey-camera.ts (chạy ngoài React:
                                không đưa vị trí camera vào state, mọi cử chỉ ghi thẳng transform), bảng lệnh JourneyPalette, chi tiết JourneyDetail;
-                               ảnh public/journey/<ja|en>/<id>.webp chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
+                               ảnh public/journey/<ja|en>/<id>.webp (786 × 1704, phẳng như nút Chụp màn hình: không khung, không bo; v3.10) chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
   components/
     ui/                        component shadcn (sinh bằng CLI, không sửa tay trừ khi cần)
     shell/                     Sidebar, PhaseSwitcher, Toolbar, NotesPanel, CaseSearch
