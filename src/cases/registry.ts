@@ -2,6 +2,7 @@
 // Dữ liệu sinh bằng scripts/extract-legacy.mjs từ legacy/ (không sửa tay file JSON).
 import content from '@/data/legacy-content.json'
 import type { Phase } from '@/lib/url-state'
+import { enUi } from '@/data/ui-glossary'
 
 export type Text = { vi: string; ja: string }
 export type NoteKind = 's' | 'p' | 'n'
@@ -80,7 +81,9 @@ export function groupOf(id: string, phase: Phase): SideGroup | undefined {
   return phaseGroups(phase).find((g) => g.items.some((x) => x.id === id))
 }
 
-/** Đổi tên thành viên trong ghi chú theo ngôn ngữ (nmSub của v2.29). */
+/** Đổi tên thành viên trong ghi chú theo ngôn ngữ (nmSub của v2.29). Chế độ English: tên nút tiếng Nhật trong chữ
+ *  tiếng Việt đổi sang chữ English của app (v3.11). */
 export function memberNames(s: string, ja: boolean) {
-  return s.replace(/\b(Ren|Haru|Kai)\b/g, (m) => MEMBERS[m][ja ? 'ja' : 'en'])
+  const out = s.replace(/\b(Ren|Haru|Kai)\b/g, (m) => MEMBERS[m][ja ? 'ja' : 'en'])
+  return ja ? out : enUi(out)
 }

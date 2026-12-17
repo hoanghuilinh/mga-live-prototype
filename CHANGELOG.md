@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.11 (17/12/2026)
+- Phạm vi: Toàn cảnh luồng (/journey) và ghi chú case, tài liệu F1 đến F4; 日本語 và English
+- Vấn đề: (1) 14 ảnh không đúng tên màn (A13, A14, P13, C4, C5, D6, D13, D22, E3, E4, E5, P4, P9, P15), ví dụ E4 không có hộp thoại cập nhật app, E3 không có lỗi khi lên sóng. Nguyên nhân: mọi ảnh chụp ở giây 1,8 khi mở case, không bấm nút và không chờ sự kiện đến sau. (2) Chế độ English, chữ tiếng Việt vẫn gọi nút bằng tên tiếng Nhật (“Bấm 配信を開始する”) vì được viết từ thời app chỉ có tiếng Nhật.
+- Thay đổi: (1) Mỗi màn cần bấm hoặc chờ có cách chụp riêng (scripts/journey-shots.mjs) kèm dấu hiệu bắt buộc; script chụp dừng, không ghi ảnh khi không thấy dấu hiệu. Chụp lại 28 ảnh. Test: mỗi cách chụp đưa tới đúng màn; case mới có diễn biến muộn phải được xếp loại. (2) Bảng đổi tên nút JA sang chữ English của app (src/data/ui-glossary.ts), áp cho nhãn luồng, màn chi tiết, thanh bên, ghi chú, tài liệu: “Bấm Go Live”. Test: mọi chữ tiếng Việt sau khi đổi không còn chữ Nhật. Nhật ký F2 giữ nguyên (lịch sử).
+- 範囲: 全体フロー（/journey）、ケースのメモ、資料F1〜F4、日本語・English
+- 課題: (1) 14枚の画像が画面名と合っていない（A13、A14、P13、C4、C5、D6、D13、D22、E3、E4、E5、P4、P9、P15）。例：E4にアプリ更新ダイアログがない、E3に配信開始時のエラーがない。すべてケースを開いて1.8秒で撮影し、ボタン操作や後から来るイベントを待たなかったため。(2) English表示のベトナム語説明で、ボタン名が日本語のまま（「配信を開始する」）。アプリが日本語のみだった時期に書いたため。
+- 変更: (1) 操作や待ちが必要な画面ごとに撮影手順と必須の目印を定義（scripts/journey-shots.mjs）。目印が見えないと撮影を中止し画像を保存しない。28枚を撮り直し。各手順が正しい画面に届くこと、遅いイベントを持つ新しいケースが分類されていることをテスト。(2) 日本語のボタン名をアプリの英語表記に置き換える対応表（src/data/ui-glossary.ts）をフロー、詳細ビュー、サイドバー、メモ、資料に適用（「Go Live」）。置換後のベトナム語に日本語が残らないことをテスト。F2の変更履歴は履歴のためそのまま。
+
 ## v3.10 (17/12/2026)
 - Phạm vi: Toàn cảnh luồng (/journey): ảnh 77 màn trên canvas và ở màn chi tiết, 日本語 và English
 - Vấn đề: ảnh màn chụp cả phần khung máy: góc màn bo 54 pt nhưng khung hiển thị bo 28 (40) nên lộ khoảng đen ở 4 góc, mép trái có vạch đen 1 px vì máy nằm ở vị trí lẻ nửa điểm. Ảnh chỉ 393 × 852 nên mờ khi phóng to.

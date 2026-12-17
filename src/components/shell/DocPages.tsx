@@ -8,12 +8,13 @@ import { buttonVariants } from '@/components/ui/button'
 import { getCase, groupOf, memberNames } from '@/cases/registry'
 import { CHANGELOG } from '@/data/changelog'
 import { DECISIONS } from '@/data/decisions'
+import { enUi } from '@/data/ui-glossary'
 import type { UiLang } from '@/i18n/ui'
 import { caseHref, type ViewState } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
 
 type P = { id: string; view: ViewState; lang: UiLang }
-const J = (lang: UiLang, vi: string, ja: string) => (lang === 'ja' ? ja : vi)
+const J = (lang: UiLang, vi: string, ja: string) => (lang === 'ja' ? ja : enUi(vi))
 
 function Head({ id, view, lang, title, lead }: P & { title: string; lead: string }) {
   const g = groupOf(id, view.phase)
@@ -85,8 +86,8 @@ export function DecisionsDoc(p: P) {
         head={head}
         widths={['22%', undefined, '14%']}
         rows={DECISIONS.map((d) => [
-          <b key="t">{lang === 'ja' ? d.topic.ja : d.topic.vi}</b>,
-          lang === 'ja' ? d.text.ja : d.text.vi,
+          <b key="t">{lang === 'ja' ? d.topic.ja : enUi(d.topic.vi)}</b>,
+          lang === 'ja' ? d.text.ja : enUi(d.text.vi),
           <div key="c" className="flex flex-wrap gap-1">
             {d.cases.map((c) => (
               <CaseChip key={c} code={c} view={view} />
