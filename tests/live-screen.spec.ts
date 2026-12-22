@@ -19,6 +19,15 @@ for (const dev of ['ios', 'android'] as const) {
   })
 }
 
+test('chip số người trên sân khấu và chip người xem nằm thẳng hàng ở cả hai giai đoạn (v3.23)', async ({ page }) => {
+  for (const q of ['a8?', 'p13?phase=2&', 'p14?phase=2&']) {
+    await open(page, `${q}zoom=real`)
+    const [, a] = await rel(page, '[data-testid=stage-chip] [data-slot=badge], [data-slot=badge][data-testid=stage-chip]')
+    const [, b] = await rel(page, '[data-testid=viewers]')
+    expect(Math.abs(a - b), q).toBeLessThan(0.5)
+  }
+})
+
 test('icon trong mọi nút kính mờ là 20 pt (màn live và màn chuẩn bị)', async ({ page }) => {
   for (const q of ['a8', 'a2']) {
     await open(page, `${q}?zoom=real`)

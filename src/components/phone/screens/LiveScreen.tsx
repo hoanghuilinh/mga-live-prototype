@@ -358,7 +358,7 @@ export function StageChip({ onOpen }: { onOpen?: () => void }) {
     return (
       <button
         type="button"
-        className="relative h-5 shrink-0 rounded-full"
+        className="relative flex h-5 shrink-0 rounded-full"
         aria-label={`${tr(lang, 'participants')} ${n}/12`}
         onClick={onOpen}
         data-testid="stage-chip"

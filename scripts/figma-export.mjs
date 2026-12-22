@@ -3,10 +3,10 @@
 // Chạy: pnpm build && pnpm exec next start -p 3300, rồi
 //   BASE=http://localhost:3300 OUT=<thư mục tạm> node scripts/figma-export.mjs [id ...]
 // Ra <OUT>/<ja|en>-<số>.html (tối đa 20 màn mỗi tệp, mỗi màn là một .screen) và <OUT>/manifest.json.
-// Tự kiểm: vẽ lại từng màn từ HTML đã xuất rồi so điểm ảnh với màn thật (viền lệch nửa điểm và khung video đang chạy tạo ra tới 6%).
+// Tự kiểm: vẽ lại từng màn từ HTML đã xuất rồi so điểm ảnh với màn thật; lệch quá 1% là có lỗi thật, phải xem (bình thường dưới 0,4%).
 import { chromium } from '@playwright/test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { SHOTS } from './journey-shots.mjs'
+import { openCase } from './phone-open.mjs'
 
 const BASE = process.env.BASE ?? 'http://localhost:3300'
 const OUT = process.env.OUT
@@ -30,34 +30,9 @@ async function uri(page, url) {
   return cache.get(url)
 }
 
-async function capture(page, lang, id) {
-  const phase = /^p\d/.test(id) ? 2 : 1
-  await page.goto(`${BASE}/case/${id}?lang=${lang}&dev=ios&or=port&phase=${phase}&zoom=real`)
-  const ph = page.locator('[data-testid=phone]:visible')
-  await ph.waitFor()
-  await page.addStyleTag({ content: FLAT })
-  const shot = SHOTS[id]
-  if (shot?.steps) {
-    await page.waitForTimeout(1200)
-    for (const st of shot.steps) {
-      let scope = ph
-      if (st.within === 'alertdialog') scope = ph.getByRole('alertdialog')
-      else if (st.within) scope = ph.getByTestId(st.within)
-      await (st.testid ? ph.getByTestId(st.testid).first() : scope.getByRole('button', { name: st[lang], exact: true })).click()
-      await page.waitForTimeout(500)
-    }
-  }
-  await page.waitForTimeout(shot?.wait ?? 1800)
-  if (shot?.see) {
-    const see = shot.see
-    const mark = see.testid ? ph.getByTestId(see.testid).first() : see.slot ? ph.locator(`[data-slot=${see.slot}]`).first() : ph.getByText(see[lang]).first()
-    if (!(await mark.isVisible())) throw new Error(`${id} (${lang}): không thấy dấu hiệu màn ${JSON.stringify(see)}`)
-  }
-  // Đưa điện thoại về toạ độ nguyên để ảnh so sánh không lệch nửa điểm.
-  await ph.evaluate((el) => {
-    const r = el.getBoundingClientRect()
-    el.style.translate = `${Math.round(r.left) - r.left}px ${Math.round(r.top) - r.top}px`
-  })
+async function capture(lang, id) {
+  const ph = await openCase(browser, BASE, lang, id)
+  const page = ph.page()
   // Lấy HTML trước, chụp ngay sau: bình luận mẫu chạy liên tục nên hai việc phải sát nhau.
   const html = await ph.evaluate(async (el) => {
     const abs = (u) => new URL(u, location.href).href
@@ -73,7 +48,7 @@ async function capture(page, lang, id) {
       const cs = getComputedStyle(t.parentElement)
       const near = prev && t.previousSibling === prev.t ? prev.last : null // hai đoạn chữ liền nhau trong cùng một thẻ
       prev = { t, last: null }
-      if (t.data.trim().length < 2 || cs.textOverflow === 'ellipsis') return null
+      if (!t.data.trim() || cs.textOverflow === 'ellipsis') return null
       const range = document.createRange()
       const cut = []
       let last = near
@@ -95,25 +70,27 @@ async function capture(page, lang, id) {
     wraps.forEach((cut, i) => {
       if (!cut) return
       const t = copies[i]
-      // Chữ một dòng: khoá không cho Figma tự xuống dòng (chữ của Figma rộng hơn trình duyệt chút ít).
-      if (!cut.length) {
-        if (t.parentElement.childNodes.length === 1) t.parentElement.style.whiteSpace = 'nowrap'
-        else {
-          const one = document.createElement('span')
-          one.style.whiteSpace = 'nowrap'
-          t.replaceWith(one)
-          one.append(t)
-        }
-        return
-      }
       const box = document.createElement('span')
-      if (cut[0] === 0) t.before(document.createElement('br'))
-      ;[...new Set([0, ...cut])].forEach((from, k, all) => {
-        if (k) box.append(document.createElement('br'))
-        box.append(t.data.slice(from, all[k + 1]).trim())
-      })
+      box.dataset.one = ''
       box.style.whiteSpace = 'nowrap'
-      t.replaceWith(box)
+      if (cut[0] === 0) t.before(document.createElement('br'))
+      // Chữ một dòng cũng khoá: chữ của Figma rộng hơn trình duyệt chút ít nên có thể tự xuống dòng.
+      if (!cut.length) {
+        t.before(box)
+        box.append(t)
+      } else {
+        ;[...new Set([0, ...cut])].forEach((from, k, all) => {
+          if (k) box.append(document.createElement('br'))
+          box.append(t.data.slice(from, all[k + 1]).trim())
+        })
+        t.replaceWith(box)
+      }
+      // Hai đoạn chữ liền nhau ("1" và "/12") phải ở chung một thẻ, nếu không khoảng cách flex sẽ chen vào giữa.
+      const before = box.previousSibling
+      if (before?.nodeType === 1 && before.dataset.one === '') {
+        before.append(...box.childNodes)
+        box.remove()
+      }
     })
     for (const [i, s] of src.entries()) {
       const d = dst[i]
@@ -122,17 +99,21 @@ async function capture(page, lang, id) {
         const c = getComputedStyle(s)
         for (const k of ['opacity', 'transform', 'translate', 'scale', 'rotate', 'background-color', 'clip-path']) d.style.setProperty(k, c.getPropertyValue(k), 'important')
       }
-      // Video thành ảnh của khung hình đang thấy, đặt đúng vùng hình (contain); sọc chéo thành ảnh (Figma không có gradient lặp).
+      // Video thành ảnh của khung hình đang thấy, đặt đúng vùng hình (contain hoặc cover); sọc chéo thành ảnh (Figma không có gradient lặp).
       if (s.tagName === 'VIDEO') {
         const c = document.createElement('canvas')
         c.width = s.videoWidth
         c.height = s.videoHeight
         c.getContext('2d').drawImage(s, 0, 0)
-        const k = Math.min(s.offsetWidth / c.width, s.offsetHeight / c.height)
+        const fit = getComputedStyle(s).objectFit === 'cover' ? Math.max : Math.min
+        const k = fit(s.offsetWidth / c.width, s.offsetHeight / c.height)
         const [vw, vh] = [c.width * k, c.height * k]
         const pic = document.createElement('div')
         pic.style.cssText = `position:absolute;left:${(s.offsetWidth - vw) / 2}px;top:${(s.offsetHeight - vh) / 2}px;width:${vw}px;height:${vh}px;background:url(${c.toDataURL('image/webp', 0.9)}) center/cover`
-        d.replaceWith(pic)
+        const clip = document.createElement('div')
+        clip.style.cssText = `position:absolute;left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${s.offsetWidth}px;height:${s.offsetHeight}px;overflow:hidden`
+        clip.append(pic)
+        d.replaceWith(clip)
         continue
       }
       // Figma chỉ có blur, không có brightness, grayscale, saturate: tính sẵn vào ảnh nền (kể cả bộ lọc của thẻ cha).
@@ -173,6 +154,18 @@ async function capture(page, lang, id) {
         }
         d.style.setProperty('background', `url(${c.toDataURL('image/png')}) center/cover`, 'important')
       }
+      // Chữ số đều chiều rộng: Figma bỏ mất, bù bằng giãn chữ để "21:02" rộng như thật.
+      if (s.children.length === 0 && s.textContent.trim() && getComputedStyle(s).fontVariantNumeric.includes('tabular-nums')) {
+        const wide = document.createRange()
+        wide.selectNodeContents(s)
+        const w1 = wide.getBoundingClientRect().width
+        s.style.fontVariantNumeric = 'normal'
+        const w2 = wide.getBoundingClientRect().width
+        s.style.fontVariantNumeric = ''
+        const own = parseFloat(getComputedStyle(s).letterSpacing) || 0
+        d.style.setProperty('font-variant-numeric', 'normal', 'important')
+        d.style.setProperty('letter-spacing', `${(own + (w1 - w2) / s.textContent.trim().length).toFixed(3)}px`, 'important')
+      }
       if (s.tagName === 'INPUT') d.setAttribute('value', s.value)
       if (s.tagName === 'TEXTAREA') d.textContent = s.value
       if (s.tagName === 'IMG') {
@@ -209,6 +202,7 @@ async function capture(page, lang, id) {
   })
   const png = await page.screenshot({ clip: await ph.boundingBox() })
   const env = await page.evaluate(() => ({ html: document.documentElement.className, body: document.body.className, css: [...document.styleSheets].map((s) => s.href).filter(Boolean) }))
+  await page.context().close()
   return { html, png, env }
 }
 
@@ -252,7 +246,7 @@ async function embed(page, html, sheet) {
     return text
   }
   const style = await fill(`${faces.join('\n')}${rest}`)
-  // Chỉ thay đường dẫn trong style và src; tên class như bg-[url(/assets/…)] phải giữ nguyên để khớp với CSS.
+  // Chỉ thay đường dẫn trong style và src; tên class có chứa đường dẫn ảnh phải giữ nguyên để khớp với CSS.
   let out = ''
   for (const part of html.split(/( (?:style|src)="[^"]*")/)) {
     if (!/^ (style|src)=/.test(part)) {
@@ -273,12 +267,12 @@ await Promise.all(
     const got = []
     // 3 trang cùng lúc cho mỗi ngôn ngữ; giữ thứ tự màn.
     let next = 0
-    const pages = [page, await ctx.newPage(), await ctx.newPage()]
+    const lanes = [0, 1, 2]
     await Promise.all(
-      pages.map(async (pg) => {
+      lanes.map(async () => {
         while (next < ids.length) {
           const i = next++
-          got[i] = { id: ids[i], ...(await capture(pg, lang, ids[i])) }
+          got[i] = { id: ids[i], ...(await capture(lang, ids[i])) }
         }
       }),
     )
@@ -313,7 +307,7 @@ await Promise.all(
           [g.png.toString('base64'), again.toString('base64')],
         )
         writeFileSync(`${OUT}/${lang}-${g.id}.png`, g.png)
-        if (diff > 0.07) writeFileSync(`${OUT}/${lang}-${g.id}.redraw.png`, again)
+        if (diff > 0.01) writeFileSync(`${OUT}/${lang}-${g.id}.redraw.png`, again)
         manifest.push({ lang, id: g.id, file, diff: Number((diff * 100).toFixed(2)) })
       }
     }
@@ -344,5 +338,5 @@ const layout = await map.evaluate(() => {
 writeFileSync(`${OUT}/layout.json`, JSON.stringify(layout))
 await browser.close()
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest, null, 1))
-const off = manifest.filter((m) => m.diff > 7)
-console.log(`${manifest.length} màn, ${off.length} màn lệch quá 7%:`, off.map((m) => `${m.lang}/${m.id} ${m.diff}%`).join(', '))
+const off = manifest.filter((m) => m.diff > 1)
+console.log(`${manifest.length} màn, ${off.length} màn lệch quá 1%:`, off.map((m) => `${m.lang}/${m.id} ${m.diff}%`).join(', '))

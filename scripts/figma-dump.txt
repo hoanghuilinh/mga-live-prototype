@@ -1,0 +1,17 @@
+// Mã plugin Figma (dán vào use_figma), chỉ đọc. Lấy chữ và vị trí của mọi màn trong một trang để so bằng scripts/figma-audit.mjs.
+// Đổi PAGE thành 0:1 (ja) hoặc 3:2 (en), chạy mỗi trang một lần, lưu kết quả thành <OUT>/figma-ja.json và <OUT>/figma-en.json.
+const PAGE = '@PAGE'
+const p = figma.root.children.find((x) => x.id === PAGE)
+await figma.setCurrentPageAsync(p)
+const T = (n) => (n.type === 'TEXT' ? [n] : n.findAllWithCriteria({ types: ['TEXT'] }))
+const board = p.children.find((n) => n.name.startsWith('全体'))
+const screens = p.children
+  .filter((n) => n !== board)
+  .map((f) => {
+    const [head, s] = f.children
+    const link = T(head).find((t) => t.hyperlink)
+    const name = T(head).map((t) => t.characters).join('')
+    const text = T(s).filter((t) => t.visible).map((t) => t.characters.replace(/\s+/g, '')).join('|')
+    return [f.name, f.x, f.y + s.y, name + '>' + (link ? link.hyperlink.value : ''), text]
+  })
+return { screens }
