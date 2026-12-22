@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.12 (22/12/2026)
+- Phạm vi: A6, A19 và mọi màn phát ふた絵 hoặc chia sẻ ảnh, video (nghệ sĩ), dọc và ngang, 日本語 và English
+- Vấn đề: ふた絵 và chia sẻ đều là nội dung phát thay camera của mình nhưng khác nhau: icon trên viên (⇄ và ô vuông đỏ), nhãn trên ô (khối đen và viên xanh), thứ tự và chữ trong menu; ふた絵 là ảnh vẫn ghi 映像. Nguyên nhân: v3.06 chép hình dạng viên chia sẻ, không dùng chung component.
+- Thay đổi: Linh chọn phương án A (/compare/media-controls). Dùng chung: viên có ảnh tròn nhỏ của nội dung đang phát, thời gian, ⌃ (màn ngang là nút tròn 44 pt); nhãn trên ô là viên xanh có icon, cùng vị trí; menu 変更 trước, mục dừng màu đỏ sau. ふた絵を停止 ghi rõ カメラに切り替わります, đếm 3, 2, 1 rồi sang camera. Tiêu đề thành ふた絵を配信中. Sửa ghi chú A19 còn tả thanh điều khiển đã bỏ từ v2.25. Test: hai bên phải cùng kiểu viên, nhãn, thứ tự menu, màu mục dừng.
+- 範囲: A6・A19、ふた絵または写真・動画の共有中のすべての画面（アーティスト）、縦・横、日本語・English
+- 課題: ふた絵と共有はどちらも自分のカメラの代わりに流す内容なのに、ピルのアイコン（⇄と赤い■）、タイルのラベル（黒い角丸と緑のピル）、メニューの順序と言葉が不統一。写真のふた絵でも「映像」と表示。v3.06で共有ピルの形だけを写し、部品を共通化していなかったため。
+- 変更: A案を採用（/compare/media-controls）。共通のピル（内容の丸いサムネイル・時間・⌃、横向きは44ptの丸ボタン）、同じ位置の緑のアイコン付きラベル、「変更」が先で赤い停止が後のメニューに統一。「ふた絵を停止」には「カメラに切り替わります」と明記し、3・2・1のあとカメラへ。タイトルは「ふた絵を配信中」。v2.25で廃止した操作バーの説明が残っていたA19のメモを修正。ピル・ラベル・メニュー順・停止の色が一致することをテスト。
+
 ## v3.11 (17/12/2026)
 - Phạm vi: Toàn cảnh luồng (/journey) và ghi chú case, tài liệu F1 đến F4; 日本語 và English
 - Vấn đề: (1) 14 ảnh không đúng tên màn (A13, A14, P13, C4, C5, D6, D13, D22, E3, E4, E5, P4, P9, P15), ví dụ E4 không có hộp thoại cập nhật app, E3 không có lỗi khi lên sóng. Nguyên nhân: mọi ảnh chụp ở giây 1,8 khi mở case, không bấm nút và không chờ sự kiện đến sau. (2) Chế độ English, chữ tiếng Việt vẫn gọi nút bằng tên tiếng Nhật (“Bấm 配信を開始する”) vì được viết từ thời app chỉ có tiếng Nhật.

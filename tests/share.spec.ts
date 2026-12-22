@@ -45,7 +45,7 @@ test('A19 đang chia sẻ video: viên 00:19, menu 変更 / 共有を停止, mic
   const pill = ph.getByTestId('share-pill')
   // Đồng hồ giả vẫn chạy trong lúc trang tải: chấp nhận lệch 1 đến 2 giây.
   await expect(pill).toContainText(/00:(19|20|21)/)
-  near(await rel(page, '[data-testid=share-pill]'), [269, 778.2, 108, 44], 'viên 00:19')
+  near(await rel(page, '[data-testid=share-pill]'), [260, 778.2, 117, 44], 'viên 00:19 (v3.12: thêm ảnh nhỏ, mép phải giữ 377)')
   near(await rel(page, '[data-tile=a_haru] [data-testid=share-badge]'), [206, 368.4, 71.5, 24.5], 'nhãn 共有中')
   const t0 = Number((await pill.innerText()).match(/00:(\d\d)/)![1])
   await page.clock.runFor(2000)

@@ -235,38 +235,16 @@ export function Stage({
   )
 }
 
-/** Nút chọn ảnh/video; khi mình đang chia sẻ thành viên kính mờ ■ 00:20 ⌃ mở menu 変更 / 共有を停止 (v2.25). */
-/** v3.06: viên ふた絵 cạnh ô bình luận (cùng kiểu viên chia sẻ v2.25), mở menu chuyển sang camera. */
+/** Viên ふた絵 cạnh ô bình luận: cùng component với viên chia sẻ (v3.12), mở menu 変更 / ふた絵を停止. */
 function CoverPill({ onOpen }: { onOpen: () => void }) {
-  const { lang, land } = usePhoneEnv()
+  const { lang } = usePhoneEnv()
   const d = useSim((x) => fmt(x.now - x.coverStart))
-  const unify = useSim((x) => x.opt === 'M1' || x.opt === 'M2')
   const coverC = useSim((x) => x.coverC)
-  if (unify) return <ContentPill thumb={coverC} time={d} label={tr(lang, 'coverOn')} onOpen={onOpen} testId="cover-pill" />
-  // Màn ngang: hàng ô nhập chỉ rộng 251 pt, viên có thời gian ép ô nhập (phase 2 còn nút chia sẻ): dùng nút tròn, thời gian xem trong menu.
-  if (land)
-    return (
-      <GlassButton aria-label={tr(lang, 'coverLive')} onClick={onOpen} data-testid="cover-pill">
-        <Repeat />
-      </GlassButton>
-    )
-  return (
-    <Button
-      variant="outline"
-      className={cn('h-11 shrink-0 gap-2 rounded-full pr-[10px] pl-[14px] text-sm font-semibold tabular-nums', GLASS, '[&_svg]:size-4!')}
-      aria-label={tr(lang, 'coverLive')}
-      onClick={onOpen}
-      data-testid="cover-pill"
-    >
-      <Repeat />
-      <span>{d}</span>
-      <ChevronUp />
-    </Button>
-  )
+  return <ContentPill thumb={coverC} time={d} label={tr(lang, 'coverOn')} onOpen={onOpen} testId="cover-pill" />
 }
 
 /**
- * Trang so sánh media-controls (opt M1, M2): một viên chung cho ふた絵 và chia sẻ ảnh/video.
+ * Một viên chung cho ふた絵 và chia sẻ ảnh/video (v3.12, Linh chọn phương án A ở /compare/media-controls).
  * Ảnh nhỏ của nội dung đang phát (tròn 24, cách mép ngoài 10 = viền 1 + đệm 9: góc đồng tâm với viên cao 44) + thời gian + ⌃.
  * Màn ngang (hàng ô nhập hẹp): cả hai thành nút tròn 44 chỉ có ảnh nhỏ, thời gian xem trong menu.
  */
@@ -301,33 +279,19 @@ function ContentPill({ thumb, time, label, onOpen, testId }: { thumb: string; ti
   )
 }
 
+/** Nút chọn ảnh/video; khi mình đang chia sẻ thành viên chung, mở menu 変更 / 共有を停止. */
 function MediaButton({ a }: { a: ReturnType<typeof liveActions> }) {
   const { lang } = usePhoneEnv()
   const mine = useSim((x) => myShare(x))
   const d = useSim((x) => (x.share ? fmt(x.now - x.share.start) : ''))
-  const unify = useSim((x) => x.opt === 'M1' || x.opt === 'M2')
-  if (mine && unify)
+  if (mine)
     return (
       <ContentPill thumb={mine.c} time={d} label={tr(lang, mine.kind === 'video' ? 'sharingVideo' : 'sharingPhoto')} onOpen={a.shareMenu} testId="share-pill" />
     )
-  if (!mine)
-    return (
-      <GlassButton aria-label={tr(lang, 'mediaBtn')} onClick={a.mediaPick} data-testid="media-btn">
-        <ImagePlus />
-      </GlassButton>
-    )
   return (
-    <Button
-      variant="outline"
-      className={cn('h-11 shrink-0 gap-2 rounded-full pr-[10px] pl-[14px] text-sm font-semibold tabular-nums', GLASS, '[&_svg]:size-4!')}
-      aria-label={tr(lang, mine.kind === 'video' ? 'sharingVideo' : 'sharingPhoto')}
-      onClick={a.shareMenu}
-      data-testid="share-pill"
-    >
-      <i aria-hidden className="block size-[10px] flex-none rounded-[2px]" style={{ background: 'oklch(0.637 0.237 25.331)' }} />
-      <span>{d}</span>
-      <ChevronUp />
-    </Button>
+    <GlassButton aria-label={tr(lang, 'mediaBtn')} onClick={a.mediaPick} data-testid="media-btn">
+      <ImagePlus />
+    </GlassButton>
   )
 }
 

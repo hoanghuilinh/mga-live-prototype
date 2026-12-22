@@ -1,5 +1,5 @@
 // Trang so sánh /compare/media-controls (Linh gửi ảnh 22/12: ふた絵 và chia sẻ "đều là chia sẻ nhưng bất đồng bộ").
-// Phương án M1 (A, đề xuất) và M2 (B) chỉ bật bằng ?opt=; bản chính không đổi tới khi Linh chọn.
+// Linh chọn A (v3.12, là bản chính, không opt); B còn giữ để đối chiếu (?opt=M2).
 import { test, expect, type Page } from '@playwright/test'
 
 test.use({ viewport: { width: 500, height: 960 } })
@@ -8,8 +8,8 @@ const VI = /[ăâđêôơưĂÂĐÊÔƠƯàảãáạằẳẵắặầẩẫấ
 
 const menuItems = (p: Page, id: string) => p.getByTestId(id).locator('button[data-testid]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))
 
-for (const opt of ['M1', 'M2']) {
-  test(`phương án ${opt}: viên, nhãn trên ô và menu của ふた絵 (A6) và chia sẻ (A19) cùng một kiểu`, async ({ page }) => {
+for (const opt of ['', 'M2']) {
+  test(`phương án ${opt || 'A (bản chính)'}: viên, nhãn trên ô và menu của ふた絵 (A6) và chia sẻ (A19) cùng một kiểu`, async ({ page }) => {
     await page.goto(`/embed/a6?opt=${opt}`)
     const coverPill = page.getByTestId('cover-pill')
     await expect(coverPill.getByTestId('pill-thumb')).toBeVisible()
@@ -36,12 +36,12 @@ for (const opt of ['M1', 'M2']) {
     expect(await menuItems(page, 'share-menu')).toEqual(['share-change', 'share-stop'])
     const shareStopRed = await page.getByTestId('share-stop').evaluate((e) => e.classList.contains('text-destructive'))
     expect(shareStopRed).toBe(coverStopRed)
-    expect(shareStopRed).toBe(opt === 'M1')
+    expect(shareStopRed).toBe(opt === '')
   })
 }
 
-test('phương án M1: ふた絵を停止 đếm 3, 2, 1 rồi sang camera', async ({ page }) => {
-  await page.goto('/embed/a6?opt=M1')
+test('bản chính: ふた絵を停止 đếm 3, 2, 1 rồi sang camera', async ({ page }) => {
+  await page.goto('/embed/a6')
   await page.getByTestId('cover-pill').click()
   await page.getByTestId('cover-to-camera').click()
   await expect(page.getByTestId('countdown')).toBeVisible()
@@ -49,18 +49,12 @@ test('phương án M1: ふた絵を停止 đếm 3, 2, 1 rồi sang camera', asy
   await expect(page.getByTestId('media-btn')).toBeVisible()
 })
 
-test('bản chính (không opt) giữ nguyên tới khi Linh chọn', async ({ page }) => {
-  await page.goto('/embed/a6')
-  await expect(page.getByTestId('cover-pill').getByTestId('pill-thumb')).toHaveCount(0)
-  await expect(page.getByTestId('cover-badge')).toHaveCount(0)
-})
-
-test('trang so sánh media-controls: 3 máy, đổi case; 日本語 không còn tiếng Việt', async ({ page }) => {
+test('trang so sánh media-controls: 2 máy (A đã chọn, B), đổi case; 日本語 không còn tiếng Việt', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 })
   await page.goto('/compare/media-controls')
-  for (const k of ['cur', 'M1', 'M2']) await expect(page.getByTestId(`cmp-opt-${k}`)).toBeVisible()
+  for (const k of ['cur', 'M2']) await expect(page.getByTestId(`cmp-opt-${k}`)).toBeVisible()
   await page.getByTestId('cmp-case-a19').click()
-  await expect(page.locator('iframe[src*="/embed/a19"]')).toHaveCount(3)
+  await expect(page.locator('iframe[src*="/embed/a19"]')).toHaveCount(2)
   const text = await page.locator('body').innerText()
   expect(text.split('\n').filter((l) => VI.test(l))).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1600)

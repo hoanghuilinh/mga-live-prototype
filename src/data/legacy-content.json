@@ -505,32 +505,32 @@
     "ja": "ふた絵で配信を開始"
    },
    "try": {
-    "vi": "Bấm viên ↻ 00:12 cạnh ô bình luận, chọn カメラに切り替える: đếm 3, 2, 1 rồi chuyển sang camera. Thử tắt mic trước (chỉ đổi lựa chọn).",
-    "ja": "コメント欄の横の「↻ 00:12」を押して「カメラに切り替える」を選ぶと、3・2・1のカウントダウン後にカメラに切り替わります。先にマイクをOFFにしてみてください（選択だけが変わります）。"
+    "vi": "Bấm viên có ảnh nhỏ và thời gian cạnh ô bình luận, chọn ふた絵を停止: đếm 3, 2, 1 rồi chuyển sang camera. Thử tắt mic trước (chỉ đổi lựa chọn).",
+    "ja": "コメント欄の横のサムネイルと時間のピルを押して「ふた絵を停止」を選ぶと、3・2・1のカウントダウン後にカメラに切り替わります。先にマイクをOFFにしてみてください（選択だけが変わります）。"
    },
    "summary": {
     "ja": [
      "ふた絵で配信を始め、カメラに切り替える",
      "ふた絵を設定して配信した",
-     "通常の配信画面（コメント・入力欄あり）で、自分のタイルにふた絵。コメント欄の横のふた絵ピル（経過時間）から「カメラに切り替える」で3秒カウントダウン後にカメラへ切り替わる"
+     "通常の配信画面（コメント・入力欄あり）で、自分のタイルにふた絵。コメント欄の横のふた絵ピル（経過時間）から「ふた絵を停止」を選ぶと3秒カウントダウン後にカメラへ切り替わる"
     ],
     "en": [
      "Go live with the cover video, then switch to camera",
      "Cover art is set and the stream started",
-     "The normal live screen (comments, input) with your tile showing the cover video; the cover pill next to the input (elapsed time) opens Switch to camera, which counts down 3 s and switches"
+     "The normal live screen (comments, input) with your tile showing the cover video; the cover pill next to the input (elapsed time) opens Stop standby, which counts down 3 s and switches to the camera"
     ],
     "sp": "UI-52, UI-53, FR-24, FR-25",
     "vi": [
      "Lên sóng bằng video chờ rồi chuyển sang camera",
      "Đã đặt video chờ và bấm 配信する",
-     "Màn live bình thường (bình luận, ô nhập), ô của mình phát video chờ; viên ふた絵 cạnh ô nhập (thời gian đã phát) mở カメラに切り替える, đếm 3 giây rồi chuyển sang camera"
+     "Màn live bình thường (bình luận, ô nhập), ô của mình phát video chờ; viên ふた絵 cạnh ô nhập (thời gian đã phát) mở ふた絵を停止, đếm 3 giây rồi chuyển sang camera"
     ]
    },
    "timeline": [
     {
      "at": 0,
-     "vi": "Bấm viên ふた絵 → カメラに切り替える",
-     "ja": "ふた絵ピル →「カメラに切り替える」を押す"
+     "vi": "Bấm viên ふた絵 → ふた絵を停止",
+     "ja": "ふた絵ピル →「ふた絵を停止」を押す"
     },
     {
      "at": 3,
@@ -544,6 +544,12 @@
      "vi": "Ô của bạn trên lưới là video chờ (nhãn ふた絵 / STANDBY). Thời gian đã phát nằm trên viên ふた絵 cạnh ô bình luận.",
      "ja": "グリッド上のあなたのタイルはふた絵（ラベル：ふた絵／STANDBY）。経過時間はコメント欄の横のふた絵ピルに表示。",
      "ref": "UI-52, FR-24"
+    },
+    {
+     "kind": "n",
+     "vi": "v3.12 (Linh chọn phương án A, so sánh: /compare/media-controls): ふた絵 và chia sẻ dùng chung một kiểu. Viên: ảnh nhỏ của nội dung đang phát, thời gian, ⌃. Nhãn trên ô: viên xanh có icon. Menu: 変更 trước, mục dừng màu đỏ sau (ふた絵を停止 / 共有を停止). Dừng ふた絵 thì đếm 3, 2, 1 rồi sang camera.",
+     "ja": "v3.12（A案を採用、比較：/compare/media-controls）：ふた絵と共有を同じ形に統一。ピルは配信中の内容のサムネイル・時間・⌃。タイルのラベルはアイコン付きの緑のピル。メニューは「変更」が先、赤い停止（「ふた絵を停止」／「共有を停止」）が後。ふた絵を停止すると3・2・1のあとカメラに切り替わります。",
+     "ref": null
     },
     {
      "kind": "n",
@@ -1245,24 +1251,24 @@
     "ja": "動画を共有中（共有者）"
    },
    "try": {
-    "vi": "Bấm nút mic (đang khoá) để xem lý do; bấm 変更 rồi chọn một ảnh để thấy mic bật lại; bấm 停止 để trở về camera.",
-    "ja": "ロック中のマイクを押して理由を確認し、「変更」で写真を選ぶとマイクがONに戻ります。「停止」でカメラに戻ります。"
+    "vi": "Bấm nút mic (đang khoá) để xem lý do; bấm viên cạnh ô bình luận, chọn 変更 rồi chọn một ảnh để thấy mic bật lại; chọn 共有を停止 để trở về camera.",
+    "ja": "ロック中のマイクを押して理由を確認し、コメント欄の横のピルから「変更」で写真を選ぶとマイクがONに戻ります。「共有を停止」でカメラに戻ります。"
    },
    "summary": {
     "ja": [
      "自分が動画を共有している",
      "「共有を開始」を押した（動画の音声ON）",
-     "自分のタイルに共有内容と「共有中」、コメントの上に操作バー（変更・停止）。マイクはOFFでロック"
+     "自分のタイルに共有内容と「共有中」。コメント欄の横のピル（サムネイル・時間）からメニュー（変更・共有を停止）。マイクはOFFでロック"
     ],
     "en": [
      "You’re sharing a video",
      "You tapped Start sharing with the video’s sound on",
-     "Your tile shows the content with a Sharing badge; a bar above the comments with Change and Stop; your mic is off and locked"
+     "Your tile shows the content with a Sharing badge; the pill next to the input (thumbnail, time) opens Change and Stop sharing; your mic is off and locked"
     ],
     "vi": [
      "Bạn đang chia sẻ một video",
      "Đã bấm 共有を開始, bật tiếng video",
-     "Ô của bạn hiện nội dung kèm nhãn 共有中; thanh điều khiển trên bình luận (変更, 停止); mic tắt và khoá"
+     "Ô của bạn hiện nội dung kèm nhãn 共有中; viên cạnh ô bình luận (ảnh nhỏ, thời gian) mở menu 変更, 共有を停止; mic tắt và khoá"
     ],
     "sp": "NEW-MED-03"
    },
@@ -1270,8 +1276,8 @@
    "notes": [
     {
      "kind": "p",
-     "vi": "Nội dung thay hình camera ngay trong ô của người chia sẻ, lưới giữ nguyên. Ô của mình hiện đúng thứ fan thấy, kèm nhãn 共有中 và thời gian chia sẻ, để nghệ sĩ không tưởng mình vẫn lên hình.",
-     "ja": "共有内容は共有者のタイルでカメラ映像と置き換わり、グリッドはそのまま。自分のタイルにもファンと同じ内容を表示し、「共有中」と共有時間を表示。カメラが映っていると誤解しないようにします。",
+     "vi": "Nội dung thay hình camera ngay trong ô của người chia sẻ, lưới giữ nguyên. Ô của mình hiện đúng thứ fan thấy, kèm nhãn 共有中, để nghệ sĩ không tưởng mình vẫn lên hình.",
+     "ja": "共有内容は共有者のタイルでカメラ映像と置き換わり、グリッドはそのまま。自分のタイルにもファンと同じ内容を表示し、「共有中」と表示。カメラが映っていると誤解しないようにします。",
      "ref": null
     },
     {
@@ -1282,8 +1288,8 @@
     },
     {
      "kind": "n",
-     "vi": "Thanh điều khiển ngay trên bình luận: ảnh thu nhỏ, loại nội dung, thời gian, trạng thái mic; 変更 đổi nội dung không cần dừng; 停止 dừng ngay, không hỏi lại (giống Zoom, Google Meet).",
-     "ja": "コメントの上に操作バー：サムネイル、種類、共有時間、マイクの状態。「変更」で停止せずに内容を切り替え、「停止」は確認なしですぐ停止（Zoom、Google Meetと同様）。",
+     "vi": "Viên cạnh ô bình luận: ảnh nhỏ của nội dung, thời gian, ⌃; mở menu có loại nội dung và trạng thái mic. 変更 đổi nội dung không cần dừng; 共有を停止 dừng ngay, không hỏi lại. Từ v3.12 ふた絵 (A6) dùng cùng viên, nhãn và menu này.",
+     "ja": "コメント欄の横のピル：内容のサムネイル、時間、⌃。メニューに種類とマイクの状態。「変更」で停止せずに内容を切り替え、「共有を停止」は確認なしですぐ停止。v3.12からふた絵（A6）も同じピル・ラベル・メニュー。",
      "ref": null
     },
     {

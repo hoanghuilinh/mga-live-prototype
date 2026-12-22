@@ -33,7 +33,7 @@ test('A12 hỏi xác nhận rồi về danh sách (phase 1); P15 sang màn tổn
   await expect(ph.getByTestId('screen-list')).toBeVisible()
 })
 
-test('A6 video chờ (v3.06): màn live thường có bình luận; viên ふた絵 mở menu, カメラに切り替える đếm 3 giây rồi sang camera', async ({ page }) => {
+test('A6 video chờ (v3.06): màn live thường có bình luận; viên ふた絵 mở menu, ふた絵を停止 (v3.12) đếm 3 giây rồi sang camera', async ({ page }) => {
   await page.clock.install()
   const ph = await open(page, 'a6?zoom=real')
   // Đồng hồ giả vẫn chạy trong lúc trang tải: chấp nhận lệch 1 đến 2 giây quanh 02:14.
@@ -73,7 +73,7 @@ test('A6 video chờ (v3.06): màn live thường có bình luận; viên ふた
   await expect(ph.getByTestId('stage-chip')).toHaveText('3/12')
 })
 
-test('A6 đếm ngược có thể huỷ; ふた絵を変更 mở sheet chọn video', async ({ page }) => {
+test('A6 đếm ngược có thể huỷ; 変更 mở sheet chọn video', async ({ page }) => {
   await page.clock.install()
   const ph = await open(page, 'a6?zoom=real')
   await ph.getByTestId('cover-pill').click()

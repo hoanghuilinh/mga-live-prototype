@@ -79,7 +79,6 @@ export const APP_STRINGS: Record<string, { ja: AppStr; en: AppStr }> = {
   "startingIn": { ja: "LIVE配信を開始します", en: "Live streaming will start" },
   "switchingIn": { ja: "カメラに切り替えます", en: "Switching to your camera" },
   "toCameraItem": { ja: "カメラに切り替える", en: "Switch to camera" },
-  "coverChangeItem": { ja: "ふた絵を変更", en: "Change standby video" },
   "you": { ja: "あなた", en: "You" },
   "comment": { ja: "コメントする", en: "Add a comment" },
   "artistTag": { ja: "ARTIST", en: "ARTIST" },

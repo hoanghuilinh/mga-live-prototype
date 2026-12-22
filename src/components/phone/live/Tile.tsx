@@ -33,8 +33,6 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
   const front = useSim((s) => s.front)
   const coverLive = useSim((s) => s.mode === 'cover' && s.screen === 'live')
   const coverC = useSim((s) => s.coverC)
-  // Trang so sánh media-controls (opt M1, M2): nhãn ふた絵 cùng kiểu nhãn 共有中 (viên xanh, icon, cùng vị trí).
-  const unify = useSim((s) => s.opt === 'M1' || s.opt === 'M2')
   const talk = useSim((s) => s.talk === h.id)
   const weak = useSim((s) => !!h.weak || (!!h.self && s.selfWeak))
   // Phase 1 chưa hiện tên người khác (cần BE); chỉ ô của mình ghi あなた.
@@ -49,6 +47,7 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
     s.share && !s.share.feat && !h.guest && (h.self ? s.role === 'artist' && s.share.by === s.me : h.name === s.share.by) ? s.share : null,
   )
 
+  // Nhãn nội dung đang phát thay camera: 共有中 và ふた絵 dùng chung (v3.12).
   const tagCls = cn(
     'absolute z-3 inline-flex items-center gap-[4.09px] rounded-full bg-primary text-xs leading-[17.4px] font-bold whitespace-nowrap text-primary-foreground [&_svg]:size-[13.65px]',
     size === 'sm' ? 'top-[4.09px] left-[4.09px] h-[20.47px] px-[5.46px]' : 'top-[6.82px] left-[6.82px] h-[24.56px] pr-[9.55px] pl-[8.19px]',
@@ -181,16 +180,10 @@ export function Tile({ h, box, w288, onTap, strip, more, still, square }: TilePr
       {kind === 'cover' && (
         <>
           {coverC === 'ph-cover' && <video className="absolute inset-0 size-full object-cover" src="/assets/cover.mp4" muted loop autoPlay playsInline aria-hidden />}
-          {unify ? (
-            <span className={tagCls} data-testid="cover-badge">
-              <Repeat aria-hidden />
-              {size !== 'sm' && tr(lang, 'coverBadge')}
-            </span>
-          ) : (
-            <span className="absolute top-[5.46px] left-[5.46px] rounded-[6px] bg-black/60 px-[6.82px] text-xs leading-[20.47px] font-bold text-white">
-              {tr(lang, 'coverBadge')}
-            </span>
-          )}
+          <span className={tagCls} data-testid="cover-badge">
+            <Repeat aria-hidden />
+            {size !== 'sm' && tr(lang, 'coverBadge')}
+          </span>
         </>
       )}
       {weak && (

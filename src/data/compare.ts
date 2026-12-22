@@ -45,8 +45,8 @@ export const COMPARE: Record<string, CompareTopic> = {
         tag: { ja: '採用（v3.06）', vi: 'Đã chọn (v3.06)' },
         pick: true,
         how: {
-          ja: '「配信する」で3・2・1のカウントダウン、そのまま通常の配信画面へ。自分のタイルにふた絵。コメント欄の横に「↻ 00:12 ⌃」のピル、押すと「カメラに切り替える／ふた絵を変更」。切り替え時も3・2・1。',
-          vi: '配信する: đếm 3, 2, 1 rồi vào thẳng màn live thường. Ô của mình phát video chờ. Cạnh ô bình luận có viên "↻ 00:12 ⌃", bấm mở menu: カメラに切り替える / ふた絵を変更. Chuyển camera cũng đếm 3, 2, 1.',
+          ja: '「配信する」で3・2・1のカウントダウン、そのまま通常の配信画面へ。自分のタイルにふた絵。コメント欄の横に「↻ 00:12 ⌃」のピル、押すと「カメラに切り替える／ふた絵を変更」（ピルとメニューの形は v3.12 で共有と統一）。切り替え時も3・2・1。',
+          vi: '配信する: đếm 3, 2, 1 rồi vào thẳng màn live thường. Ô của mình phát video chờ. Cạnh ô bình luận có viên "↻ 00:12 ⌃", bấm mở menu: カメラに切り替える / ふた絵を変更 (hình viên và menu đã thống nhất với chia sẻ ở v3.12). Chuyển camera cũng đếm 3, 2, 1.',
         },
         pros: [
           { ja: '配信画面が1種類だけ（カメラ・ふた絵・共有で同じ）', vi: 'Chỉ một kiểu màn live cho camera, video chờ và chia sẻ' },
@@ -104,8 +104,8 @@ export const COMPARE: Record<string, CompareTopic> = {
   'media-controls': {
     title: { ja: 'ふた絵と共有：ピル・メニュー・タイルのラベルを統一', vi: 'Video chờ và chia sẻ: thống nhất viên, menu, nhãn trên ô' },
     question: {
-      ja: 'ふた絵（A6）と写真・動画の共有（A19）はどちらも「自分の枠に映像の代わりに流しているもの」なのに、見た目と操作がばらばら：ピルのアイコン（⇄ と赤い■）、タイルのラベル（黒の角丸「ふた絵」と緑のピル「共有中」、位置も違う）、メニューの順序（ふた絵は「カメラに切り替える」が先、共有は「変更」が先）、ラベル（「ふた絵を変更」と「変更」）、写真なのに「ふた絵映像を配信中」。どこまで揃えるか。',
-      vi: 'Video chờ (A6) và chia sẻ ảnh/video (A19) đều là "thứ đang phát thay cho camera của mình" nhưng nhìn và thao tác khác nhau: icon trên viên (⇄ và ô vuông đỏ), nhãn trên ô (khối đen bo nhỏ "ふた絵" và viên xanh "共有中", lệch vị trí), thứ tự menu (video chờ: カメラに切り替える trước; chia sẻ: 変更 trước), chữ ("ふた絵を変更" và "変更"), chọn ảnh vẫn ghi "ふた絵映像を配信中" (映像 là video). Thống nhất tới đâu?',
+      ja: 'ふた絵（A6）と写真・動画の共有（A19）はどちらも「自分の枠に映像の代わりに流しているもの」なのに、v3.11 までは見た目と操作がばらばら：ピルのアイコン（⇄ と赤い■）、タイルのラベル（黒の角丸「ふた絵」と緑のピル「共有中」、位置も違う）、メニューの順序（ふた絵は「カメラに切り替える」が先、共有は「変更」が先）、ラベル（「ふた絵を変更」と「変更」）、写真なのに「ふた絵映像を配信中」。どこまで揃えるか。12/22 に A を採用。',
+      vi: 'Video chờ (A6) và chia sẻ ảnh/video (A19) đều là "thứ đang phát thay cho camera của mình" nhưng đến v3.11 nhìn và thao tác khác nhau: icon trên viên (⇄ và ô vuông đỏ), nhãn trên ô (khối đen bo nhỏ "ふた絵" và viên xanh "共有中", lệch vị trí), thứ tự menu (video chờ: カメラに切り替える trước; chia sẻ: 変更 trước), chữ ("ふた絵を変更" và "変更"), chọn ảnh vẫn ghi "ふた絵映像を配信中" (映像 là video). Thống nhất tới đâu? Linh chọn A ngày 22/12/2026.',
     },
     cases: [
       { id: 'a6', label: { ja: 'A6 ふた絵で配信中', vi: 'A6 Đang phát video chờ' }, hint: { ja: 'ピルを押してメニューを開く', vi: 'Bấm viên để mở menu' } },
@@ -115,23 +115,8 @@ export const COMPARE: Record<string, CompareTopic> = {
     options: [
       {
         opt: null,
-        name: { ja: '現在：別々の形', vi: 'Hiện tại: mỗi thứ một kiểu' },
-        tag: { ja: '現在', vi: 'Hiện tại' },
-        how: {
-          ja: 'ふた絵：ピル「⇄ 00:12 ⌃」、タイルは黒の角丸「ふた絵」、メニューは「カメラに切り替える／ふた絵を変更」。共有：ピル「赤■ 00:12 ⌃」、タイルは緑のピル「共有中」、メニューは「変更／共有を停止（赤）」。',
-          vi: 'Video chờ: viên "⇄ 00:12 ⌃", ô có khối đen "ふた絵", menu カメラに切り替える / ふた絵を変更. Chia sẻ: viên "■ đỏ 00:12 ⌃", ô có viên xanh "共有中", menu 変更 / 共有を停止 (đỏ).',
-        },
-        pros: [{ ja: 'すでに実装済み', vi: 'Đã có sẵn' }],
-        cons: [
-          { ja: '同じ役割なのに見た目・順序・言葉が違い、覚え直しが必要', vi: 'Cùng vai trò nhưng khác hình, thứ tự, chữ: phải học lại hai lần' },
-          { ja: '写真のふた絵でも「映像」と表示', vi: 'Video chờ là ảnh vẫn ghi 映像 (video)' },
-          { ja: 'ピルからは何を流しているか分からない', vi: 'Nhìn viên không biết đang phát gì' },
-        ],
-      },
-      {
-        opt: 'M1',
         name: { ja: 'A：完全に統一（停止で揃える）', vi: 'A: thống nhất hoàn toàn (cùng là "dừng")' },
-        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        tag: { ja: '採用（v3.12）', vi: 'Đã chọn (v3.12)' },
         pick: true,
         how: {
           ja: 'ピルは両方「流している画像の丸いサムネイル＋時間＋⌃」。タイルは両方、緑のピル（アイコン＋「ふた絵」／「共有中」）を同じ位置に。メニューも同じ形：上に内容、「変更」、最後に赤い「停止」（ふた絵は「ふた絵を停止：カメラに切り替わります」、3・2・1 のあとカメラへ）。',

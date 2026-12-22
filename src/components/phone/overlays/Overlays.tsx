@@ -234,42 +234,28 @@ function CoverMenu({ a }: { a: Acts }) {
   const d = useSim((x) => fmt(x.now - x.coverStart))
   const c = useSim((x) => x.coverC)
   const opt = useSim((x) => x.opt)
-  // Trang so sánh media-controls: cùng khung với menu chia sẻ (tiêu đề, 変更 trước, mục kết thúc sau).
-  if (opt === 'M1' || opt === 'M2')
-    return (
-      <Sheet label={t('coverOn')} onClose={a.close} testId="cover-menu">
-        <MenuHead thumb={c} title={t('coverOn')} sub={d} />
-        <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.coverChange} testId="cover-change" />
-        {opt === 'M1' ? (
-          <SheetItem icon={<Square />} title={t('coverStop')} desc={t('toCameraDesc')} onClick={a.toCamera} destructive testId="cover-to-camera" />
-        ) : (
-          <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
-        )}
-      </Sheet>
-    )
+  // Cùng khung với menu chia sẻ (v3.12): 変更 trước, mục dừng sau. opt M2: phương án B ở /compare/media-controls.
   return (
-    <Sheet label={t('coverLive')} onClose={a.close} testId="cover-menu">
-      <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
-        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: `url(/assets/${c}.webp)` }} />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-base leading-[22px] font-medium">{t('coverLive')}</span>
-          <span className="text-sm leading-5 text-muted-foreground tabular-nums">{d}</span>
-        </span>
-      </div>
-      <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
-      <SheetItem icon={<RefreshCcw />} title={t('coverChangeItem')} onClick={a.coverChange} testId="cover-change" />
+    <Sheet label={t('coverOn')} onClose={a.close} testId="cover-menu">
+      <MenuHead thumb={c} title={t('coverOn')} sub={d} />
+      <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.coverChange} testId="cover-change" />
+      {opt === 'M2' ? (
+        <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
+      ) : (
+        <SheetItem icon={<Square />} title={t('coverStop')} desc={t('toCameraDesc')} onClick={a.toCamera} destructive testId="cover-to-camera" />
+      )}
     </Sheet>
   )
 }
 
-/** Đầu menu nội dung đang phát (so sánh media-controls): ảnh nhỏ 40 bo 8, tên trạng thái, thời gian. */
-function MenuHead({ thumb, title, sub }: { thumb: string; title: string; sub: string }) {
+/** Đầu menu nội dung đang phát (ふた絵 và chia sẻ dùng chung, v3.12): ảnh nhỏ 40 bo 8, tên trạng thái, thời gian. */
+function MenuHead({ thumb, title, sub, subId }: { thumb: string; title: string; sub: string; subId?: string }) {
   return (
     <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
       <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: `url(/assets/${thumb}.webp)` }} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-base leading-[22px] font-medium">{title}</span>
-        <span className="text-sm leading-5 text-muted-foreground tabular-nums">{sub}</span>
+        <span className="text-sm leading-5 text-muted-foreground tabular-nums" data-testid={subId}>{sub}</span>
       </span>
     </div>
   )
@@ -515,16 +501,7 @@ function ShareMenu({ a }: { a: Acts }) {
   const title = t(v ? 'sharingVideo' : 'sharingPhoto')
   return (
     <Sheet label={title} onClose={a.close} testId="share-menu">
-      <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
-        <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black" style={{ backgroundImage: `url(/assets/${sh.c}.webp)` }} />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-base leading-[22px] font-medium">{title}</span>
-          <span className="text-sm leading-5 text-muted-foreground" data-testid="share-menu-sub">
-            <span className="tabular-nums">{d}</span>
-            {v && ' · ' + t(sh.audio ? 'micOffShort' : 'loopShort')}
-          </span>
-        </span>
-      </div>
+      <MenuHead thumb={sh.c} title={title} sub={d + (v ? ' · ' + t(sh.audio ? 'micOffShort' : 'loopShort') : '')} subId="share-menu-sub" />
       <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.shareMenuChange} testId="share-change" />
       <SheetItem icon={<Square />} title={t('stopShare')} onClick={a.shareStop} destructive={opt !== 'M2'} testId="share-stop" />
     </Sheet>

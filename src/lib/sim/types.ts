@@ -1,7 +1,7 @@
 // Trạng thái mô phỏng của điện thoại (S của v2.29). Chỉ khai báo phần đã port; thêm dần theo từng đợt.
-/** Phương án trên trang so sánh (?opt=): B của standby-golive; M1, M2 của media-controls (v3.12). */
-export type Opt = 'B' | 'M1' | 'M2' | null
-export const OPTS = ['B', 'M1', 'M2'] as const
+/** Phương án trên trang so sánh (?opt=): B của standby-golive, M2 của media-controls (bản chính là phương án A của cả hai). */
+export type Opt = 'B' | 'M2' | null
+export const OPTS = ['B', 'M2'] as const
 
 export type Host = {
   id: string
