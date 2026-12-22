@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.17 (22/12/2026)
+- Phạm vi: Toàn cảnh luồng, mọi mức phóng
+- Vấn đề: phóng to (ví dụ 147%) thì ảnh và chữ trong sơ đồ nhoè. Không phải do ảnh hay hiệu ứng blur: cả sơ đồ được giữ thành một lớp vẽ sẵn để kéo cho mượt, nên trình duyệt có thể kéo giãn lớp cũ thay vì vẽ lại.
+- Thay đổi: lớp vẽ sẵn chỉ dùng trong lúc kéo hoặc phóng; dừng tay 0,15 giây thì trình duyệt vẽ lại đúng cỡ.
+- 範囲: 全体フロー、すべての拡大率
+- 課題: 拡大すると（例：147%）図の中の画像と文字がぼやける。画像やぼかし効果が原因ではなく、なめらかに動かすため図全体を描画済みのレイヤーとして保持していたので、ブラウザーが描き直さず引き伸ばすことがあった。
+- 変更: 描画済みレイヤーはドラッグ・拡大縮小の間だけ使い、止めて0.15秒後にブラウザーが正しい大きさで描き直す。
+
 ## v3.16 (22/12/2026)
 - Phạm vi: Toàn cảnh luồng, đầu và cuối mọi luồng: A1 trước B1, A2 sau B1, A1 cuối luồng nghệ sĩ, D1 cuối luồng fan, D4 cuối luồng fan phase 2
 - Vấn đề: muốn biết màn nào dẫn tới B1 phải bấm "Đến A1", rời luồng đang xem, vì chỗ đó chỉ là ô chữ

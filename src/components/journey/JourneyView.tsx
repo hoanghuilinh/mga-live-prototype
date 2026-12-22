@@ -481,7 +481,7 @@ export function JourneyView() {
         data-testid="j-canvas"
         className="relative flex-1 cursor-grab touch-none overflow-hidden bg-muted/40 select-none [&.is-panning]:cursor-grabbing"
       >
-        <div ref={world} data-testid="j-world" className="group/w absolute top-0 left-0 origin-top-left will-change-transform" style={{ width: graph.width, height: graph.height }}>
+        <div ref={world} data-testid="j-world" className="group/w absolute top-0 left-0 origin-top-left" style={{ width: graph.width, height: graph.height }}>
           {graph.lanes.map((l) => (
             <div key={l.id} data-testid="j-lane" data-lane={l.id} className="absolute flex items-baseline gap-3 whitespace-nowrap" style={{ left: l.x, top: l.y }}>
               <h2 className="text-xl font-semibold tracking-tight">{tx(l.title)}</h2>

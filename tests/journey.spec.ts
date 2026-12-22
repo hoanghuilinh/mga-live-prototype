@@ -319,3 +319,32 @@ test('đầu và cuối mỗi luồng là ảnh màn thật, không phải ô ch
   const after = (await a1.boundingBox())!
   expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeLessThan(2)
 })
+
+test('nét khi phóng to (v3.17): lớp vẽ riêng chỉ bật lúc di chuyển, đứng yên thì tắt; ảnh đủ điểm cho 150%', async ({ page }) => {
+  await page.goto('/journey?node=b1')
+  await ready(page)
+  const wc = () => page.getByTestId('j-world').evaluate((e) => getComputedStyle(e).willChange)
+  await expect.poll(wc).toBe('auto')
+  await page.mouse.move(800, 30 + 500)
+  await page.mouse.down()
+  await page.mouse.move(700, 480, { steps: 4 })
+  expect(await wc()).toBe('transform')
+  await page.waitForTimeout(400) // giữ chuột đứng yên: vẫn đang kéo
+  expect(await wc()).toBe('transform')
+  await page.mouse.up()
+  await expect.poll(wc).toBe('auto')
+  await page.getByTestId('j-zin').click()
+  await page.getByTestId('j-zin').click()
+  await expect.poll(wc).toBe('auto')
+  // Không lớp cha nào của ảnh còn giữ lớp vẽ riêng hay hiệu ứng mờ; ảnh gốc rộng hơn cỡ đang hiện.
+  const img = await page.locator('[data-node=viewer-start] img').evaluate((el) => {
+    const bad: string[] = []
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const c = getComputedStyle(e)
+      if (c.filter !== 'none' || c.willChange !== 'auto') bad.push(`${e.tagName} ${c.filter} ${c.willChange}`)
+    }
+    return { bad, natural: (el as HTMLImageElement).naturalWidth, shown: el.getBoundingClientRect().width }
+  })
+  expect(img.bad).toEqual([])
+  expect(img.natural).toBeGreaterThanOrEqual(img.shown * 2)
+})

@@ -89,6 +89,7 @@ export class JourneyCamera {
   private motion: Motion | null = null
   private raf = 0
   private wheelSettleTimer = 0
+  private restTimer = 0
   private pointers = new Map<number, { x: number; y: number; type: string }>()
   private drag: null | { id: number; pointerType: string; buttonMask: number; active: boolean; startX: number; startY: number; lastX: number; lastY: number; rawX: number; rawY: number } = null
   private pinch: null | { startDist: number; startScale: number; anchorWX: number; anchorWY: number } = null
@@ -153,6 +154,7 @@ export class JourneyCamera {
   destroy() {
     this.ac.abort()
     this.stopMotion()
+    clearTimeout(this.restTimer)
     if (this.raf) cancelAnimationFrame(this.raf)
   }
 
@@ -169,6 +171,18 @@ export class JourneyCamera {
   }
 
   // --- Ghi transform ---------------------------------------------------------------------------------
+  /**
+   * Lớp vẽ riêng (will-change) chỉ bật trong lúc di chuyển để mượt. Để bật mãi thì khi phóng to, trình duyệt có thể
+   * kéo giãn lớp đã vẽ ở cỡ cũ: chữ và ảnh trong sơ đồ đều nhoè (Linh, v3.17). Đứng yên thì tắt để vẽ lại đúng cỡ.
+   */
+  private moving() {
+    this.canvas.style.willChange = 'transform'
+    clearTimeout(this.restTimer)
+    this.restTimer = window.setTimeout(() => {
+      if (this.motion || this.pointers.size > 0) this.moving()
+      else this.canvas.style.willChange = 'auto'
+    }, 150)
+  }
   commit(snap = false) {
     let { x, y } = this.cam
     if (snap) {
@@ -177,6 +191,7 @@ export class JourneyCamera {
       y = Math.round(y * dpr) / dpr
     }
     this.canvas.style.transform = `matrix(${this.cam.scale},0,0,${this.cam.scale},${x},${y})`
+    this.moving()
     this.opts.onCommit?.(this.cam)
   }
 
