@@ -19,7 +19,7 @@ import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GN
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { useComments } from '@/lib/comments/client'
 import { cn } from '@/lib/utils'
-import { CommentList } from './CommentParts'
+import { CommentList, NewDot } from './CommentParts'
 import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
 import { JourneyPalette, type PalItem } from './JourneyPalette'
 import { JS } from './strings'
@@ -490,6 +490,7 @@ export function JourneyView() {
             <MessageSquare data-icon="inline-start" />
             {JS(L, 'cTitle')}
             {notesOpen > 0 && <span className="tabular-nums">{notesOpen}</span>}
+            {cm.threads.some((t) => !t.resolvedBy && cm.unread(t)) && <NewDot L={L} k="cHasNew" />}
           </Button>
         )}
         <Button variant="outline" size="sm" data-testid="j-expand" onClick={() => setOpen(allOpen ? new Set() : new Set(allBranches))}>

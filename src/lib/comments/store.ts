@@ -3,7 +3,7 @@ import 'server-only'
 // Lưu bình luận bằng Postgres. Vercel: Neon (biến DATABASE_URL do Vercel tự thêm khi tạo database).
 // Test và máy cá nhân: COMMENTS_STORE=memory chạy Postgres trong bộ nhớ (PGlite), nên test chạy đúng câu SQL của bản thật.
 import { neon } from '@neondatabase/serverless'
-import type { Reply, Scope, Spot, Thread } from './types'
+import type { Reaction, ReactionKind, Reply, Scope, Spot, Thread } from './types'
 
 type Row = Record<string, unknown>
 type Query = (text: string, params?: unknown[]) => Promise<Row[]>
@@ -27,7 +27,16 @@ const SCHEMA = [
   )`,
   `create index if not exists mga_comments_parent on mga_comments (parent_id)`,
   // v3.20: ghim trên điện thoại chạy thật.
-  `alter table mga_comments add column if not exists dev text not null default 'ios', add column if not exists orient text not null default 'port', add column if not exists scene text`,
+  `alter table mga_comments add column if not exists dev text not null default 'ios', add column if not exists orient text not null default 'port', add column if not exists scene text, add column if not exists edited_at timestamptz`,
+  // v3.21: cảm xúc, mỗi người một lần cho mỗi loại.
+  `create table if not exists mga_comment_reactions (
+    comment_id uuid not null references mga_comments(id),
+    kind text not null,
+    author text not null,
+    name text not null,
+    at timestamptz not null default clock_timestamp(),
+    primary key (comment_id, kind, author)
+  )`,
   `create table if not exists mga_comment_attempts (at timestamptz not null default clock_timestamp())`,
 ]
 
@@ -65,15 +74,29 @@ function db(): Promise<Query> {
 /** Điều kiện xem được: khách không bao giờ chạm tới dòng nội bộ, kể cả khi biết id. */
 const visible = `deleted_at is null and ($1::boolean or scope = 'client')`
 
+/** Gộp theo loại, giữ thứ tự loại được thả trước. */
+function group(rows: unknown): Reaction[] {
+  const m = new Map<ReactionKind, Reaction>()
+  for (const r of (rows ?? []) as { kind: ReactionKind; name: string; mine: boolean }[]) {
+    const g = m.get(r.kind) ?? { kind: r.kind, n: 0, mine: false, names: [] }
+    g.n++
+    g.mine ||= r.mine
+    if (r.name) g.names.push(r.name)
+    m.set(r.kind, g)
+  }
+  return [...m.values()]
+}
+
 export async function listThreads(internal: boolean, author: string): Promise<Thread[]> {
   const q = await db()
   const rows = await q(
     `select id, parent_id, screen, x::float8 as x, y::float8 as y, dev, orient, scene, scope, name, body, staff, author = $2 as mine,
-       (extract(epoch from created_at) * 1000)::float8 as at, resolved_by
-     from mga_comments where ${visible} order by created_at`,
+       (extract(epoch from created_at) * 1000)::float8 as at, resolved_by, edited_at is not null as edited,
+       (select json_agg(json_build_object('kind', r.kind, 'name', r.name, 'mine', r.author = $2) order by r.at) from mga_comment_reactions r where r.comment_id = c.id) as reactions
+     from mga_comments c where ${visible} order by created_at`,
     [internal, author],
   )
-  const base = (r: Row): Reply => ({ id: r.id as string, name: r.name as string, body: r.body as string, at: Number(r.at), staff: r.staff as boolean, mine: r.mine as boolean })
+  const base = (r: Row): Reply => ({ id: r.id as string, name: r.name as string, body: r.body as string, at: Number(r.at), staff: r.staff as boolean, mine: r.mine as boolean, edited: r.edited as boolean, reactions: group(r.reactions) })
   const threads = new Map<string, Thread>()
   for (const r of rows)
     if (!r.parent_id)
@@ -115,6 +138,29 @@ export async function setResolved(id: string, internal: boolean, by: string | nu
     [internal, id, by],
   )
   return rows.length > 0
+}
+
+/** Sửa chữ: chỉ người viết. */
+export async function editBody(id: string, internal: boolean, author: string, body: string) {
+  const q = await db()
+  const rows = await q(`update mga_comments set body = $4, edited_at = now() where ${visible} and id = $2::uuid and author = $3 returning id`, [internal, id, author, body])
+  return rows.length > 0
+}
+
+/** Chuyển ghim: người viết hoặc nội bộ. */
+export async function move(id: string, internal: boolean, author: string, x: number, y: number) {
+  const q = await db()
+  const rows = await q(`update mga_comments set x = $4::real, y = $5::real where ${visible} and id = $2::uuid and parent_id is null and ($1::boolean or author = $3) returning id`, [internal, id, author, x, y])
+  return rows.length > 0
+}
+
+export async function react(id: string, internal: boolean, author: string, kind: ReactionKind, on: boolean, name: string) {
+  const q = await db()
+  const rows = await q(`select id from mga_comments where ${visible} and id = $2::uuid`, [internal, id])
+  if (!rows.length) return false
+  if (on) await q(`insert into mga_comment_reactions (comment_id, kind, author, name) values ($1::uuid, $2, $3, $4) on conflict do nothing`, [id, kind, author, name])
+  else await q(`delete from mga_comment_reactions where comment_id = $1::uuid and kind = $2 and author = $3`, [id, kind, author])
+  return true
 }
 
 /** Xoá mềm (còn trong database). Khách chỉ xoá được bình luận của mình khi chưa ai trả lời; nội bộ xoá được mọi bình luận. */

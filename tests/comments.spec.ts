@@ -51,18 +51,21 @@ test('khách ghim bình luận: đúng chỗ bấm, còn sau khi tải lại, m�
   }
   await near(a)
   // Phóng 2 lần: ghim vẫn đúng điểm trên ảnh, không to theo.
+  const url = a.url()
+  await pinAt(a, 0.5, 0.3) // bấm lên ảnh thì đóng khung
+  await expect(a.getByTestId('c-pop')).toHaveCount(0)
+  await a.waitForTimeout(250)
   const w0 = (await a.getByTestId('c-pin').boundingBox())!.width
-  await pinAt(a, 0.5, 0.3)
   await a.getByTestId('jd-img').dblclick({ position: { x: 150, y: 200 } })
   await a.waitForTimeout(400)
   await near(a)
   expect(Math.abs((await a.getByTestId('c-pin').boundingBox())!.width - w0)).toBeLessThan(1)
 
   // Máy khác, cửa sổ khác cỡ, mở bằng link của bình luận.
-  const b = await open(browser, a.url(), { width: 1200, height: 760 })
+  const b = await open(browser, url, { width: 1200, height: 760 })
   await expect(b.getByTestId('c-thread')).toContainText('田中')
   await near(b)
-  await expect(b.getByTestId('c-del')).toHaveCount(0) // không xoá được bình luận của người khác
+  await expect(b.getByTestId('c-more')).toHaveCount(0) // không sửa, không xoá được bình luận của người khác
   await b.getByTestId('c-name').fill('Linh')
   await b.getByTestId('c-body').fill('対応します')
   await b.getByTestId('c-body').press('Control+Enter')
@@ -70,9 +73,13 @@ test('khách ghim bình luận: đúng chỗ bấm, còn sau khi tải lại, m�
   await b.getByTestId('c-resolve').click()
   await expect(b.getByTestId('c-thread')).toContainText('対応済み：Linh')
 
-  await a.reload()
+  await a.goto(url)
   await expect(a.getByTestId('c-msg')).toHaveCount(2)
+  await a.getByTestId('c-more').click()
+  await expect(a.getByTestId('c-edit')).toBeVisible()
   await expect(a.getByTestId('c-del')).toHaveCount(0) // đã có người trả lời thì không xoá được
+  await a.keyboard.press('Escape')
+  await expect(a.getByTestId('c-thread')).toBeVisible() // Esc chỉ đóng menu
   await a.getByTestId('c-resolve').click()
   await expect(a.getByTestId('c-thread')).not.toContainText('対応済み：')
   await a.getByTestId('c-copy').click()
@@ -310,6 +317,7 @@ test('trang case: ghim khi máy ngang; bấm trong danh sách ở máy dọc th�
   await expect(p.getByTestId('c-thread')).toContainText('Android · 横向き')
   await tipAt(p, 'phone', 0.8, 0.3)
   await p.getByTestId('c-close').click()
+  await p.getByTestId('case-comments-btn').click()
   await p.getByTestId('or-port').click()
   await expect(p.getByTestId('device')).toHaveAttribute('data-or', 'port')
   await expect(p.getByTestId('c-pin')).toHaveCount(0)
@@ -344,4 +352,213 @@ test('trang case, màn hẹp: bảng nhường chỗ khi ghim, không tràn ngan
   await expect(p.getByTestId('case-comments-btn')).toHaveCount(0)
   const r = await playwright.request.newContext({ baseURL: ORIGIN })
   for (const bad of [{ dev: 'pc' }, { or: 'up' }, { scene: '<b>' }, { scene: 5 }]) expect((await post(r, 'me', { ...thread('a6', 'x'), ...bad })).status()).toBe(400)
+})
+
+// ---- Như Figma (v3.21) ----
+const inside = async (page: Page, sel: string) => {
+  const b = (await page.getByTestId(sel).boundingBox())!
+  const v = page.viewportSize()!
+  expect(b.x).toBeGreaterThanOrEqual(0)
+  expect(b.y).toBeGreaterThanOrEqual(0)
+  expect(b.x + b.width).toBeLessThanOrEqual(v.width)
+  expect(b.y + b.height).toBeLessThanOrEqual(v.height)
+}
+
+test('khung mở cạnh ghim, không tràn cửa sổ; Enter gửi, Shift + Enter xuống dòng, Enter của bộ gõ tiếng Nhật không gửi', async ({ browser }) => {
+  const p = await open(browser, '/case/a12')
+  await expect(p.getByTestId('case-comments-btn')).toBeVisible()
+  for (const [x, y] of [[0.05, 0.05], [0.95, 0.95], [0.4, 0.5]]) {
+    await p.keyboard.press('Escape')
+    await p.keyboard.press('c')
+    await pinPhone(p, x, y)
+    await expect(p.getByTestId('c-pop')).toBeVisible()
+    await inside(p, 'c-pop')
+    const d = (await p.getByTestId('c-draft').boundingBox())!
+    const b = (await p.getByTestId('c-pop').boundingBox())!
+    expect(Math.min(Math.abs(b.x - d.x - d.width), Math.abs(d.x - b.x - b.width))).toBeLessThan(16)
+  }
+  await expect(p.getByTestId('case-comments')).toHaveCount(0) // không cần mở bảng bên phải
+  await p.getByTestId('c-body').fill('一行目')
+  await p.getByTestId('c-body').press('Enter') // chưa có tên: đưa con trỏ về ô tên, chưa gửi
+  await expect(p.getByTestId('c-name')).toBeFocused()
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').press('End')
+  await p.getByTestId('c-body').press('Shift+Enter')
+  await p.getByTestId('c-body').pressSequentially('二行目')
+  await p.getByTestId('c-body').evaluate((el) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, isComposing: true }))
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true, cancelable: true } as KeyboardEventInit))
+  })
+  await p.waitForTimeout(300)
+  await expect(p.getByTestId('c-form')).toBeVisible()
+  await expect(p.getByTestId('c-thread')).toHaveCount(0)
+  await p.getByTestId('c-body').press('Enter')
+  await expect(p.getByTestId('c-thread')).toContainText('一行目\n二行目')
+  // Trả lời viết dở còn nguyên sau khi đóng rồi mở lại.
+  await p.getByTestId('c-body').fill('途中')
+  await p.keyboard.press('Escape')
+  await p.getByTestId('c-pin').click()
+  await expect(p.getByTestId('c-body')).toHaveValue('途中')
+})
+
+test('sửa, thả cảm xúc, xoá có hỏi lại; Esc khi đang sửa chỉ thoát việc sửa', async ({ browser }) => {
+  const p = await open(browser, '/journey?detail=a13')
+  await expect(p.getByTestId('c-pins')).toBeAttached()
+  await p.keyboard.press('c')
+  await pinAt(p, 0.5, 0.5)
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').fill('まちがい')
+  await p.getByTestId('c-body').press('Enter')
+  await p.getByTestId('c-more').click()
+  await p.getByTestId('c-edit').click()
+  await p.getByTestId('c-edit-body').press('Escape')
+  await expect(p.getByTestId('c-edit-body')).toHaveCount(0)
+  await expect(p.getByTestId('c-thread')).toBeVisible()
+  await p.getByTestId('c-more').click()
+  await p.getByTestId('c-edit').click()
+  await p.getByTestId('c-edit-body').fill('訂正しました')
+  await p.getByTestId('c-edit-body').press('Enter')
+  await expect(p.getByTestId('c-msg')).toContainText('訂正しました(編集済み)')
+  await p.getByTestId('c-react').click()
+  await p.getByTestId('c-react-like').click()
+  await expect(p.getByTestId('c-r-like')).toHaveText('1')
+
+  const q = await open(browser, p.url())
+  await q.getByTestId('c-r-like').click()
+  await expect(q.getByTestId('c-r-like')).toHaveText('2')
+  await q.getByTestId('c-r-like').click()
+  await expect(q.getByTestId('c-r-like')).toHaveText('1')
+  await expect(q.getByTestId('c-r-like')).toHaveAttribute('title', '賛成: 田中')
+
+  await p.getByTestId('c-more').click()
+  await p.getByTestId('c-del').click()
+  await expect(p.getByTestId('c-thread')).toBeVisible()
+  await p.getByTestId('c-del-ok').click()
+  await expect(p.getByTestId('c-pop')).toHaveCount(0)
+  await expect(p.getByTestId('c-pin')).toHaveCount(0)
+})
+
+test('kéo ghim: đúng chỗ thả, còn sau khi tải lại, mất mạng thì về chỗ cũ; ghim người khác không kéo được', async ({ browser }) => {
+  const p = await open(browser, '/case/a14')
+  await expect(p.getByTestId('case-comments-btn')).toBeVisible()
+  await p.keyboard.press('c')
+  await pinPhone(p, 0.3, 0.4)
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').fill('移動テスト')
+  await p.getByTestId('c-body').press('Enter')
+  await expect(p.getByTestId('c-thread')).toBeVisible()
+  await p.keyboard.press('Escape')
+  await p.waitForTimeout(250)
+  const drag = async (page: Page, dx: number, dy: number) => {
+    const s = (await page.getByTestId('phone').boundingBox())!
+    const b = (await page.getByTestId('c-pin').boundingBox())!
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2 + (s.width * dx) / 2, b.y + b.height / 2 + (s.height * dy) / 2)
+    await page.mouse.move(b.x + b.width / 2 + s.width * dx, b.y + b.height / 2 + s.height * dy)
+    const done = page.waitForResponse((r) => r.request().method() === 'PATCH', { timeout: 1500 }).catch(() => null)
+    await page.mouse.up()
+    await done
+    await page.mouse.move(5, 5)
+    await page.waitForTimeout(400)
+  }
+  await drag(p, 0.3, 0.2)
+  await expect(p.getByTestId('c-pop')).toHaveCount(0) // kéo không phải là bấm
+  await tipAt(p, 'phone', 0.6, 0.6)
+  await p.reload()
+  await expect(p.getByTestId('c-pin')).toBeVisible()
+  await p.waitForTimeout(300)
+  await tipAt(p, 'phone', 0.6, 0.6)
+  await p.route('**/api/comments', (x) => (x.request().method() === 'PATCH' ? x.abort() : x.continue()))
+  await drag(p, -0.2, 0)
+  await expect(p.getByRole('alert').filter({ hasText: 'ピンを移動できませんでした' })).toBeVisible()
+  await tipAt(p, 'phone', 0.6, 0.6)
+
+  const q = await open(browser, '/case/a14')
+  await expect(q.getByTestId('c-pin')).toBeVisible()
+  await q.waitForTimeout(300)
+  await drag(q, -0.2, 0)
+  await tipAt(q, 'phone', 0.6, 0.6)
+})
+
+test('chưa đọc: chấm trên ghim, nút, danh sách; mở là đã đọc; đánh dấu lại; xem nhanh; lọc của tôi; ẩn ghim', async ({ browser, playwright }) => {
+  const r = await playwright.request.newContext({ baseURL: ORIGIN })
+  const { id } = await (await post(r, 'other', { ...thread('a15', '新しいコメント'), y: 0.3 })).json()
+  const p = await open(browser, '/case/a15')
+  const pin = p.locator(`[data-testid=c-pin][data-id="${id}"]`)
+  await expect(pin.getByTestId('c-new')).toBeVisible()
+  await expect(p.getByTestId('case-comments-btn').getByTestId('c-new')).toBeVisible()
+  await pin.hover()
+  await expect(p.getByTestId('c-peek')).toContainText('新しいコメント')
+  await inside(p, 'c-peek')
+  await pin.click()
+  await expect(p.getByTestId('c-peek')).toHaveCount(0)
+  await expect(pin.getByTestId('c-new')).toHaveCount(0)
+  await p.keyboard.press('Escape')
+  await p.reload()
+  await expect(pin).toBeVisible()
+  await expect(pin.getByTestId('c-new')).toHaveCount(0)
+  // Có trả lời mới thì lại là chưa đọc.
+  await post(r, 'other', { parent: id, name: '佐藤', body: '追記です' })
+  await p.reload()
+  await expect(pin.getByTestId('c-new')).toBeVisible()
+  await pin.click()
+  await expect(pin.getByTestId('c-new')).toHaveCount(0)
+  await p.getByTestId('c-unread').click()
+  await expect(p.getByTestId('c-thread')).toHaveCount(0)
+  await expect(pin.getByTestId('c-new')).toBeVisible()
+
+  await p.keyboard.press('c')
+  await pinPhone(p, 0.5, 0.7)
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').fill('自分のコメント')
+  await p.getByTestId('c-body').press('Enter')
+  await expect(p.getByTestId('c-thread')).toContainText('自分のコメント')
+  await p.keyboard.press('Escape')
+  await p.getByTestId('case-comments-btn').click()
+  await expect(p.getByTestId('c-item')).toHaveCount(2)
+  await expect(p.getByTestId('c-item').first()).toContainText('自分のコメント')
+  await p.getByTestId('c-menu').click()
+  await p.getByTestId('c-sort-unread').click()
+  await expect(p.getByTestId('c-item').first()).toContainText('新しいコメント')
+  if (!(await p.getByTestId('c-mine').isVisible())) await p.getByTestId('c-menu').click()
+  await p.getByTestId('c-mine').click()
+  await expect(p.getByTestId('c-item')).toHaveCount(1)
+  if (!(await p.getByTestId('c-read-all').isVisible())) await p.getByTestId('c-menu').click()
+  await p.getByTestId('c-read-all').click()
+  await expect(p.getByTestId('c-new')).toHaveCount(0)
+  await expect(p.getByTestId('c-pin')).toHaveCount(2)
+  await expect(p.getByTestId('c-read-all')).toHaveCount(0)
+  await p.keyboard.press('Shift+C')
+  await expect(p.getByTestId('c-pin')).toHaveCount(0)
+  await p.getByTestId('c-item').click() // chọn trong danh sách thì ghim hiện lại
+  await expect(p.getByTestId('c-pin')).toHaveCount(2)
+})
+
+test('API v3.21: chỉ người viết sửa và chuyển ghim được; cảm xúc lạ bị chặn; khách không chạm được bình luận nội bộ', async ({ browser, playwright }) => {
+  const r = await playwright.request.newContext({ baseURL: ORIGIN })
+  const { id } = await (await post(r, 'me', thread('a17', '元の文'))).json()
+  const patch = async (who: string, data: object) => (await r.patch(API, { headers: head(who), data: { id, ...data } })).status()
+  expect(await patch('other', { body: 'x' })).toBe(404)
+  expect(await patch('other', { x: 0.1, y: 0.1 })).toBe(404)
+  expect(await patch('me', { body: '  ' })).toBe(400)
+  expect(await patch('me', { x: 2, y: 0 })).toBe(400)
+  expect(await patch('me', { x: 0.2 })).toBe(400)
+  expect(await patch('me', { react: 'bomb', on: true })).toBe(400)
+  expect(await patch('me', { body: '直した文' })).toBe(200)
+  expect(await patch('other', { react: 'like', on: true, name: '佐藤' })).toBe(200)
+  expect(await patch('other', { react: 'like', on: true, name: '佐藤' })).toBe(200) // lặp lại vẫn là một
+  const t = (await (await r.get(API)).json()).threads.find((x: { id: string }) => x.id === id)
+  expect(t).toMatchObject({ body: '直した文', edited: true, x: 0.5, reactions: [{ kind: 'like', n: 1, mine: false, names: ['佐藤'] }] })
+  const p = await open(browser, '/journey?detail=a18')
+  await p.getByTestId('jd-tab-comments').click()
+  await enter(p)
+  await p.getByTestId('c-add').click()
+  await pinAt(p, 0.5, 0.5)
+  await p.getByTestId('c-name').fill('Linh')
+  await p.getByTestId('c-body').fill('HIDDEN')
+  await p.getByTestId('c-body').press('Enter')
+  await expect(p).toHaveURL(/comment=[0-9a-f-]{36}/)
+  const secret = new URL(p.url()).searchParams.get('comment')
+  for (const d of [{ body: 'x' }, { x: 0.1, y: 0.1 }, { react: 'like', on: true, name: 'x' }]) expect(await patch('me', { ...d, id: secret })).toBe(404)
 })

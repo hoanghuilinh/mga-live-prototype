@@ -92,7 +92,7 @@ export function Shell({ id }: { id: string }) {
       </aside>
       {sideOpen && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setSideOpen(false)} aria-hidden />}
 
-      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-auto px-4 pt-5 pb-8 md:px-8">
+      <main ref={mainRef} className={cn('flex min-w-0 flex-1 flex-col overflow-auto px-4 pt-5 pb-8 md:px-8', cc.popup && 'max-md:pb-[62dvh]')}>
         <Toolbar
           view={view}
           lang={lang}
@@ -105,7 +105,7 @@ export function Shell({ id }: { id: string }) {
           isDoc={!!c.doc}
           extra={cc.button(lang)}
         />
-        <div className="flex flex-1 flex-col pt-3">
+        <div data-stage className="flex flex-1 flex-col pt-3">
           {c.doc ? (
             <DocPage kind={c.doc} id={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} />
           ) : (

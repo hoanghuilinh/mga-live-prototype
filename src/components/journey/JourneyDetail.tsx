@@ -19,7 +19,8 @@ import { caseHref, commentHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 import type { Comments } from '@/lib/comments/client'
 import { onBase } from '@/lib/comments/types'
 import { cn } from '@/lib/utils'
-import { CommentPanel, PinHint, PinLayer, useCommentFlow } from './CommentFlow'
+import { CommentPanel, PinHint, PinLayer, PinPopup, useCommentFlow } from './CommentFlow'
+import { NewDot } from './CommentParts'
 import { JS } from './strings'
 
 export type SeqItem = { id: string; depth: 0 | 1; group: string; meta?: string; error?: boolean }
@@ -65,13 +66,10 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
 
   // --- Bình luận ---------------------------------------------------------------------------------------------
   const [tab, setTab] = useState<'info' | 'comments'>(active ? 'comments' : 'info')
-  const flow = useCommentFlow({ cm, screen: id, active, onActive, onOpen: () => setTab('comments') })
-  const { openN, placing, draft, pick } = flow
+  const flow = useCommentFlow({ cm, screen: id, active, onActive, onOpen: () => setLive(false) })
+  const { openN, placing, draft } = flow
+  const fresh = flow.threads.some(cm.unread)
   const showComments = cm.enabled && tab === 'comments'
-  const startPlacing = () => {
-    setLive(false)
-    flow.start()
-  }
   const linkOf = (t: string) => {
     const q = new URLSearchParams({ ...(lang === 'en' && { lang }), detail: id, comment: t })
     return typeof window === 'undefined' ? '' : `${window.location.origin}/journey?${q}`
@@ -121,11 +119,11 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
     Promise.all(anims.map((a) => a.finished)).then(onClose, onClose)
   }
   const closeRefFn = useRef(requestClose)
-  const placeRef = useRef(startPlacing)
+  const keyRef = useRef(flow)
   const escRef = useRef<() => boolean>(() => false)
   useLayoutEffect(() => {
     closeRefFn.current = requestClose
-    placeRef.current = startPlacing
+    keyRef.current = flow
     escRef.current = () => {
       if (!flow.escape()) return false
       focusDialog()
@@ -145,7 +143,8 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
       } else if (typing) return
       else if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey && cm.enabled) {
         e.preventDefault()
-        placeRef.current()
+        if (e.shiftKey) keyRef.current.toggleHidden()
+        else keyRef.current.start()
       } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && prev) {
         e.preventDefault()
         onGo(prev)
@@ -252,6 +251,21 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
   }
   return (
     <div ref={root} className="fixed inset-0 z-50" data-testid="jd" data-noscroll>
+      <PinPopup
+        L={L}
+        flow={flow}
+        linkOf={(t) => linkOf(t.id)}
+        note={(t) =>
+          !onBase(t) && (
+            <p className="text-xs text-muted-foreground" data-testid="c-off">
+              {JS(L, 'cOff')}{' '}
+              <Link href={commentHref(id, { ...DEFAULT_VIEW, lang, phase, dev: t.dev, or: t.or }, t.id)} className="font-medium text-primary underline-offset-4 hover:underline">
+                {JS(L, 'openCase')}
+              </Link>
+            </p>
+          )
+        }
+      />
       <div ref={veil} aria-hidden className="absolute inset-0 bg-[color-mix(in_oklab,var(--muted)_95%,var(--foreground))]" />
       <div
         ref={dialog}
@@ -308,7 +322,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
         </header>
 
         {/* Ảnh màn hoặc máy chạy thật */}
-        <div className={cn('relative z-[2] min-h-0', z.s > 1 && 'overflow-hidden')}>
+        <div data-stage className={cn('relative z-[2] min-h-0', z.s > 1 && 'overflow-hidden')}>
           {live ? (
             <iframe
               key={id + q}
@@ -389,15 +403,13 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                 <MessageSquare data-icon="inline-start" />
                 {JS(L, 'cTitle')}
                 {openN > 0 && <span className="tabular-nums">{openN}</span>}
+{fresh && <NewDot L={L} k="cHasNew" />}
               </Button>
             )}
           </div>
           {cm.enabled && (
             <div className="px-6 pb-4 max-lg:hidden">
-              <ToggleGroup variant="outline" size="sm" spacing={0} className="w-full" aria-label={`${JS(L, 'cInfo')} / ${JS(L, 'cTitle')}`} value={[tab]} onValueChange={(v: string[]) => {
-                if (v[0] === 'info') pick(null)
-                if (v[0]) setTab(v[0] as typeof tab)
-              }}>
+              <ToggleGroup variant="outline" size="sm" spacing={0} className="w-full" aria-label={`${JS(L, 'cInfo')} / ${JS(L, 'cTitle')}`} value={[tab]} onValueChange={(v: string[]) => v[0] && setTab(v[0] as typeof tab)}>
                 <ToggleGroupItem value="info" className="flex-1" data-testid="jd-tab-info">
                   {JS(L, 'cInfo')}
                 </ToggleGroupItem>
@@ -405,6 +417,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                   <MessageSquare data-icon="inline-start" />
                   {JS(L, 'cTitle')}
                   {openN > 0 && <span className="tabular-nums">{openN}</span>}
+{fresh && <NewDot L={L} k="cHasNew" />}
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>
@@ -412,10 +425,11 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
           {showComments && (
             <section
               data-testid="jd-comments"
+              data-comment-list
               aria-label={JS(L, 'cTitle')}
               className={cn(
                 'flex min-h-0 flex-1 flex-col bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[5] max-lg:max-h-[62dvh] max-lg:rounded-t-3xl max-lg:border-t max-lg:shadow-xl',
-                placing && 'max-lg:hidden', // màn hẹp: nhường chỗ để bấm lên ảnh
+                (placing || draft || active) && 'max-lg:hidden', // màn hẹp: nhường chỗ cho ảnh và khung cạnh ghim
               )}
             >
               <header className="flex items-center gap-2 px-4 pt-3 pb-1 lg:hidden">
@@ -425,29 +439,12 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                   size="icon"
                   aria-label={JS(L, 'close')}
                   data-testid="jd-comments-x"
-                  onClick={() => {
-                    pick(null)
-                    setTab('info')
-                  }}
+                  onClick={() => setTab('info')}
                 >
                   <X />
                 </Button>
               </header>
-              <CommentPanel
-                L={L}
-                flow={{ ...flow, start: startPlacing }}
-                linkOf={(t) => linkOf(t.id)}
-                note={(t) =>
-                  !onBase(t) && (
-                    <p className="text-xs text-muted-foreground" data-testid="c-off">
-                      {JS(L, 'cOff')}{' '}
-                      <Link href={commentHref(id, { ...DEFAULT_VIEW, lang, phase, dev: t.dev, or: t.or }, t.id)} className="font-medium text-primary underline-offset-4 hover:underline">
-                        {JS(L, 'openCase')}
-                      </Link>
-                    </p>
-                  )
-                }
-              />
+              <CommentPanel L={L} flow={flow} />
             </section>
           )}
           <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-lg:hidden', showComments && 'hidden')}>

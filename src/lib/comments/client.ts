@@ -2,7 +2,7 @@
 
 // Bình luận phía trình duyệt: tải, tự cập nhật, gửi. Bản chưa cấu hình (thiếu database hoặc mật khẩu trang) thì enabled = false và giao diện ẩn hẳn.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CommentsState, Scope, Spot } from './types'
+import { lastAt, type CommentsState, type ReactionKind, type Scope, type Spot, type Thread } from './types'
 
 const POLL = 30_000
 /** Không thao tác 10 phút thì ngừng tự cập nhật, để database gói miễn phí được nghỉ. */
@@ -20,6 +20,20 @@ const keep = (k: string, v: string) => {
     localStorage.setItem(k, v)
   } catch {}
 }
+/** Đã đọc tới đâu, nhớ theo trình duyệt (không có tài khoản riêng): id chuỗi → lúc của tin cuối đã đọc. */
+type Seen = Record<string, number>
+let seenCache: Seen = {}
+const readSeen = (): Seen => {
+  try {
+    const v = JSON.parse(read('mgaCommentSeen') ?? '{}')
+    return v && typeof v === 'object' ? v : {}
+  } catch {
+    return {}
+  }
+}
+/** Tin mới nhất do người khác viết. */
+const lastOther = (t: Thread) => [t, ...t.replies].reduce((m, r) => (r.mine ? m : Math.max(m, r.at)), 0)
+
 let token = ''
 /** Mã ngẫu nhiên của trình duyệt này, chỉ để biết bình luận nào là của mình. */
 function author() {
@@ -49,6 +63,7 @@ let cache: State | null = null
 export function useComments() {
   const [state, setState] = useState<State>(() => cache ?? { enabled: false, internal: false, threads: [], ready: false })
   const [name, setNameState] = useState('')
+  const [seen, setSeen] = useState<Seen>(() => seenCache)
   const last = useRef('')
   const turn = useRef(0)
   const load = useCallback(async () => {
@@ -69,6 +84,7 @@ export function useComments() {
     // Đọc tên đã lưu sau khi hydrate (localStorage không có ở server).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNameState(read('mgaCommentName') ?? '')
+    setSeen((seenCache = readSeen()))
     void load()
   }, [load])
 
@@ -101,8 +117,26 @@ export function useComments() {
       if (r.ok || r.error === 'missing') await load()
       return r
     }
+    const mark = (p: Seen) => {
+      // Đọc lại trước khi ghi: thẻ khác của trình duyệt có thể vừa ghi.
+      seenCache = { ...readSeen(), ...p }
+      keep('mgaCommentSeen', JSON.stringify(seenCache))
+      setSeen(seenCache)
+    }
+    const unread = (t: Thread) => lastOther(t) > (seen[t.id] ?? 0)
     return {
       ...state,
+      unread,
+      /** Có tin của người khác thì mới đánh dấu chưa đọc được. */
+      canUnread: (t: Thread) => lastOther(t) > 0,
+      markRead: (ts: Thread[]) => {
+        const p = ts.filter(unread)
+        if (p.length) mark(Object.fromEntries(p.map((t) => [t.id, lastAt(t)])))
+      },
+      markUnread: (t: Thread) => mark({ [t.id]: lastOther(t) - 1 }),
+      edit: (id: string, body: string) => send('PATCH', { id, body }),
+      move: (id: string, x: number, y: number) => send('PATCH', { id, x, y }),
+      react: (id: string, kind: ReactionKind, on: boolean) => send('PATCH', { id, react: kind, on, name }),
       name,
       setName: (n: string) => {
         setNameState(n)
@@ -115,7 +149,7 @@ export function useComments() {
       enter: (code: string) => send('POST', { code }, '/access'),
       leave: () => send('DELETE', {}, '/access'),
     }
-  }, [state, name, load])
+  }, [state, name, seen, load])
 }
 
 export type Comments = ReturnType<typeof useComments>

@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.21 (22/12/2026)
+- Phạm vi: bình luận ở trang case và Toàn cảnh luồng, máy tính và điện thoại, 日本語 và English
+- Vấn đề: khách quen bình luận trong Figma, nhưng ở đây bấm trên máy xong phải sang bảng bên phải để viết và đọc; không biết có gì mới; viết sai phải xoá viết lại; ghim đặt lệch không chuyển được.
+- Thay đổi (Linh chọn phương án A): viết, đọc, trả lời trong khung mở ngay cạnh ghim (điện thoại: tấm trượt từ đáy), bấm lên máy hoặc Esc để đóng; bảng bên phải chỉ còn là danh sách. Rê chuột lên ghim để xem nhanh. Ghim hiện chữ đầu của tên. Chấm đỏ báo chưa đọc, đánh dấu lại chưa đọc được. Sửa bình luận của mình, kéo ghim, thả cảm xúc. Enter để gửi, Shift + Enter xuống dòng (gõ tiếng Nhật không bị gửi nhầm). Danh sách: mới nhất hoặc chưa đọc trước, chỉ của tôi, đánh dấu tất cả đã đọc. Shift + C ẩn hiện ghim. "Chưa đọc", "của tôi" và quyền sửa nhớ theo trình duyệt.
+- 範囲: ケース画面と全体フローのコメント、PC・スマートフォン、日本語・English
+- 課題: Figmaでのコメントに慣れたお客様にとって、画面を押したあと右のパネルに移って入力・閲覧する操作は分かりにくかった。新着が分からず、書き間違いは削除して書き直すしかなく、ピンの位置も直せなかった。
+- 変更（A案を採用）: ピンのすぐ横に開く枠で入力・閲覧・返信（スマートフォンでは下から開くシート）。端末を押すかEscで閉じる。右のパネルは一覧専用。ピンにマウスを重ねるとプレビュー。ピンに名前の頭文字を表示。赤い点で未読を表示し、未読に戻すこともできる。自分のコメントの編集、ピンのドラッグ移動、リアクション。Enterで送信、Shift + Enterで改行（日本語入力の変換確定では送信されない）。一覧は新しい順・未読順、自分のコメントのみ、すべて既読に対応。Shift + Cでピンの表示切替。未読・自分のコメント・編集権限はブラウザごとに記憶。
+
 ## v3.20 (22/12/2026)
 - Phạm vi: trang từng case, dọc và ngang, iPhone và Android, máy tính và điện thoại, 日本語 và English
 - Vấn đề: đang bấm thử prototype mà muốn góp ý thì phải quay về Toàn cảnh luồng; ảnh ở đó chỉ có trạng thái ban đầu, chiều dọc.

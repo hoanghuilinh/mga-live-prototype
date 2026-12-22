@@ -1,8 +1,8 @@
 import { connection, NextResponse, type NextRequest } from 'next/server'
 import { detailOrder, JOURNEY } from '@/data/journey'
 import { authorOf, isInternal, sameOrigin } from '@/lib/comments/access'
-import { addReply, addThread, commentsEnabled, listThreads, remove, setResolved } from '@/lib/comments/store'
-import { MAX_BODY, MAX_NAME, type CommentsState } from '@/lib/comments/types'
+import { addReply, addThread, commentsEnabled, editBody, listThreads, move, react, remove, setResolved } from '@/lib/comments/store'
+import { MAX_BODY, MAX_NAME, REACTIONS, type CommentsState } from '@/lib/comments/types'
 
 const SCREENS = new Set(detailOrder(JOURNEY).map((s) => s.id))
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -72,12 +72,28 @@ export const POST = (req: NextRequest) =>
     return reply({ id: await addThread({ ...who, screen: b.screen, x, y, dev, or, scene, scope: b.scope }) }, 201)
   })
 
-/** { id, resolved: boolean, name } */
+/** Một trong bốn: { id, resolved, name } xử lý hoặc mở lại; { id, body } sửa; { id, x, y } chuyển ghim; { id, react, on, name } thả hoặc bỏ cảm xúc. */
 export const PATCH = (req: NextRequest) =>
-  write(req, async (b, internal) => {
+  write(req, async (b, internal, author) => {
+    const id = b.id
+    if (typeof id !== 'string' || !UUID.test(id)) return fail(400, 'input')
+    const done = (ok: boolean) => (ok ? reply({ ok: true }) : fail(404, 'missing'))
     const name = text(b.name, MAX_NAME)
-    if (typeof b.id !== 'string' || !UUID.test(b.id) || typeof b.resolved !== 'boolean' || (b.resolved && !name)) return fail(400, 'input')
-    return (await setResolved(b.id, internal, b.resolved ? name : null)) ? reply({ ok: true }) : fail(404, 'missing')
+    if (b.body !== undefined) {
+      const body = text(b.body, MAX_BODY)
+      return body ? done(await editBody(id, internal, author, body)) : fail(400, 'input')
+    }
+    if (b.x !== undefined || b.y !== undefined) {
+      const x = ratio(b.x)
+      const y = ratio(b.y)
+      return x === null || y === null ? fail(400, 'input') : done(await move(id, internal, author, x, y))
+    }
+    if (b.react !== undefined) {
+      const kind = REACTIONS.find((k) => k === b.react)
+      return !kind || typeof b.on !== 'boolean' ? fail(400, 'input') : done(await react(id, internal, author, kind, b.on, name ?? ''))
+    }
+    if (typeof b.resolved !== 'boolean' || (b.resolved && !name)) return fail(400, 'input')
+    return done(await setResolved(id, internal, b.resolved ? name : null))
   })
 
 /** { id } */

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { MessageSquare, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { geometry } from '@/components/device/geometry'
-import { CommentPanel, PinHint, PinLayer, useCommentFlow } from '@/components/journey/CommentFlow'
+import { CommentPanel, PinHint, PinLayer, PinPopup, useCommentFlow } from '@/components/journey/CommentFlow'
+import { NewDot } from '@/components/journey/CommentParts'
 import { JS } from '@/components/journey/strings'
 import type { UiLang } from '@/i18n/ui'
 import type { Comments } from '@/lib/comments/client'
@@ -25,7 +26,7 @@ export function useCaseComments({ cm, id, view, doc, run, active, onView }: Args
     keepOpen = v
     setOpenState(v)
   }
-  const open = on && (openState || !!active)
+  const open = on && openState
 
   // Bước đang mở. base: bước cuối cùng trước khi người xem chạm vào máy (kể cả bước do kịch bản tự chạy), tức trạng thái ban đầu của case.
   const [at, setAt] = useState<{ run: string; scene: string; base: string; land: boolean } | null>(null)
@@ -38,13 +39,13 @@ export function useCaseComments({ cm, id, view, doc, run, active, onView }: Args
   const scene = at && at.scene !== at.base ? at.scene : null
 
   const setActive = (c: string | null) => window.history.replaceState(null, '', commentHref(id, view, c))
-  const flow = useCommentFlow({ cm, screen: id, active, onActive: setActive, onOpen: () => setOpen(true) })
+  const flow = useCommentFlow({ cm, screen: id, active, onActive: setActive })
   const close = () => {
-    flow.pick(null)
+    if (flow.placing) flow.stop()
     setOpen(false)
   }
 
-  // C: ghim; Esc: lùi một bước. Bỏ qua khi đang gõ chữ (trừ Esc).
+  // C: ghim; Shift + C: ẩn hiện ghim; Esc: lùi một bước. Bỏ qua khi đang gõ chữ (trừ Esc).
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   useLayoutEffect(() => {
     keys.current = (e) => {
@@ -53,7 +54,8 @@ export function useCaseComments({ cm, id, view, doc, run, active, onView }: Args
       if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"]')) return
       if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault()
-        flow.start()
+        if (e.shiftKey) flow.toggleHidden()
+        else flow.start()
       }
     }
   })
@@ -78,6 +80,8 @@ export function useCaseComments({ cm, id, view, doc, run, active, onView }: Args
     land,
     scene,
     close,
+    /** Khung cạnh ghim đang mở (màn hẹp: tấm trượt che đáy trang). */
+    popup: on && (!!flow.draft || !!active),
     onTouch: (e: React.SyntheticEvent) => {
       if ((e.target as HTMLElement).closest('[data-testid=device]')) touched.current = run
     },
@@ -93,6 +97,7 @@ export function useCaseComments({ cm, id, view, doc, run, active, onView }: Args
           <MessageSquare data-icon="inline-start" />
           <span className="max-md:sr-only">{JS(lang, 'cTitle')}</span>
           {flow.openN > 0 && <span className="tabular-nums">{flow.openN}</span>}
+          {flow.threads.some((t) => !t.resolvedBy && cm.unread(t)) && <NewDot L={lang} k="cHasNew" />}
         </Button>
       ),
   }
@@ -123,29 +128,16 @@ export function CasePins({ cc, dev, zoom, lang }: { cc: CaseCommentsState; dev: 
   )
 }
 
-/** Bảng bên phải; dưới 1024 là tấm trượt từ đáy, tự nhường chỗ khi đang chọn điểm ghim. */
+/** Khung cạnh ghim và danh sách bên phải; dưới 1024 danh sách là tấm trượt từ đáy, tự nhường chỗ khi đang ghim hoặc đọc một bình luận. */
 export function CaseComments({ cc, lang }: { cc: CaseCommentsState; lang: UiLang }) {
-  if (!cc.open) return null
+  if (!cc.on) return null
   return (
-    <aside
-      data-testid="case-comments"
-      aria-label={JS(lang, 'cTitle')}
-      className={cn(
-        'flex min-h-0 w-[360px] flex-none flex-col border-l bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:max-h-[62dvh] max-lg:w-auto max-lg:rounded-t-3xl max-lg:border-t max-lg:border-l-0 max-lg:shadow-xl',
-        cc.flow.placing && 'max-lg:hidden',
-      )}
-    >
-      <header className="flex items-center gap-2 px-6 pt-5 pb-3 max-lg:px-4 max-lg:pt-3 max-lg:pb-1">
-        <h2 className="mr-auto text-base font-semibold">{JS(lang, 'cTitle')}</h2>
-        <Button variant="ghost" size="icon" aria-label={JS(lang, 'close')} onClick={cc.close} data-testid="case-comments-x">
-          <X />
-        </Button>
-      </header>
-      <CommentPanel
+    <>
+      <PinPopup
         L={lang}
         flow={cc.flow}
         linkOf={cc.linkOf}
-        onPick={cc.onPick}
+        reveal
         note={(t) =>
           !!t.scene &&
           !cc.show(t) && (
@@ -155,6 +147,25 @@ export function CaseComments({ cc, lang }: { cc: CaseCommentsState; lang: UiLang
           )
         }
       />
-    </aside>
+      {cc.open && (
+        <aside
+          data-testid="case-comments"
+          data-comment-list
+          aria-label={JS(lang, 'cTitle')}
+          className={cn(
+            'flex min-h-0 w-[360px] flex-none flex-col border-l bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:max-h-[62dvh] max-lg:w-auto max-lg:rounded-t-3xl max-lg:border-t max-lg:border-l-0 max-lg:shadow-xl',
+            (cc.flow.placing || cc.popup) && 'max-lg:hidden',
+          )}
+        >
+          <header className="flex items-center gap-2 px-6 pt-5 pb-3 max-lg:px-4 max-lg:pt-3 max-lg:pb-1">
+            <h2 className="mr-auto text-base font-semibold">{JS(lang, 'cTitle')}</h2>
+            <Button variant="ghost" size="icon" aria-label={JS(lang, 'close')} onClick={cc.close} data-testid="case-comments-x">
+              <X />
+            </Button>
+          </header>
+          <CommentPanel L={lang} flow={cc.flow} onPick={cc.onPick} />
+        </aside>
+      )}
+    </>
   )
 }

@@ -30,7 +30,7 @@ test('P2 fan ở slow mode: gửi xong nút gửi đếm 5 giây, hết đếm g
   await expect(input).toHaveAttribute('placeholder', 'スローモード中（5秒に1回）')
   await input.fill('こんにちは')
   await ph.getByTestId('send').click()
-  await expect(ph.getByTestId('comment').last()).toContainText('こんにちは')
+  await expect(ph.getByTestId('comment').filter({ hasText: 'こんにちは' })).toBeVisible()
   await input.fill('もう一回')
   const send = ph.getByTestId('send')
   await page.clock.runFor(1000)
@@ -39,7 +39,7 @@ test('P2 fan ở slow mode: gửi xong nút gửi đếm 5 giây, hết đếm g
   await page.clock.runFor(5000)
   await expect(send).toBeEnabled()
   await send.click()
-  await expect(ph.getByTestId('comment').last()).toContainText('もう一回')
+  await expect(ph.getByTestId('comment').filter({ hasText: 'もう一回' })).toBeVisible()
 })
 
 for (const [id, item, q, done] of [
