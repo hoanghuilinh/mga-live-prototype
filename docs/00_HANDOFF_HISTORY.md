@@ -119,6 +119,7 @@ Cách làm trong code: `S.p2` bật cho mọi case có id bắt đầu bằng `p
 ### 4.1 Đồng bộ Figma (chưa làm từ v1.8 đến v1.66)
 - File Figma: “MGA Live multi-host”, fileKey `rJftj3mnYYh99tKvBdRb0N` (https://www.figma.com/design/rJftj3mnYYh99tKvBdRb0N), dựng bằng [HL] Design System (fileKey `RCHSdihNFoRAU45jXRv6Jd`). Khi đồng bộ lại: giao diện phải theo preset b2pjIZwOW (Luma Green, Lucide), không theo [HL].
 - Trạng thái Figma đang ở mức prototype v1.7.2.
+- **Từ v3.22 (22/12/2026)**: khách bình luận ở file mới `QRoTZ53FvvTX0rFBnKJex5`, dựng từ bản Next.js; xem `docs/07_FIGMA_SYNC.md`. File cũ giữ nguyên để tham khảo.
 - Linh nói sẽ đồng bộ một lần khi HTML ổn. **Chỉ làm khi Linh nói “đồng bộ Figma”.** Làm theo skill `mga-live-sync`.
 - Mọi thay đổi cần đồng bộ nằm trong nhật ký F2 (v1.8 trở đi).
 - Tài liệu quy trình (Claude Doc ở tài khoản cũ) dừng ở v1.7.2; nên tạo lại ở tài khoản mới nếu cần.

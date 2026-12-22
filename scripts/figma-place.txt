@@ -1,0 +1,77 @@
+// Mã plugin Figma (dán vào use_figma), không chạy bằng Node. Dùng cho cả lần đầu và mọi lần đồng bộ lại: docs/07_FIGMA_SYNC.md.
+// Khung của từng màn được tìm theo tên ("A1", "A1 同じ画面") và giữ nguyên, chỉ thay ruột: bình luận của khách gắn vào khung nên không mất chỗ.
+// Đổi 4 giá trị dưới đây theo lần nhập (id do html_to_figma trả về), chạy một lần cho mỗi ngôn ngữ.
+const LANG = '@LANG', PAGE = '@PAGE', BOARD = '@BOARD', DATA = '@DATA'
+const SITE = 'https://mga-live-prototype-beryl.vercel.app'
+const page = figma.root.children.find((p) => p.id === PAGE)
+const work = figma.root.children.find((p) => p.name.startsWith('同期用'))
+await work.loadAsync()
+await figma.setCurrentPageAsync(page)
+const spots = JSON.parse((await figma.getNodeByIdAsync(DATA)).findOne((n) => n.type === 'TEXT').characters)
+const src = Object.fromEntries(work.findAll((n) => n.name.startsWith(LANG + '/')).map((n) => [n.name.slice(3), n]))
+const lost = spots.filter((s) => !src[s[2]]).map((s) => s[2])
+if (lost.length) throw new Error('Thiếu màn: ' + lost.join(' '))
+
+// Nền sơ đồ: lần đầu dùng luôn khung nhập, lần sau thay ruột của khung cũ.
+const fresh = await figma.getNodeByIdAsync(BOARD)
+const links = fresh.children.slice(-spots.length)
+let board = page.children.find((n) => n.name === '全体フロー（背景）')
+if (!board) {
+  board = fresh
+  page.insertChild(0, board)
+  board.name = '全体フロー（背景）'
+  board.x = board.y = 0
+  board.fills = page.backgrounds = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }]
+} else if (board !== fresh) {
+  for (const c of [...board.children]) c.remove()
+  board.resize(fresh.width, fresh.height)
+  for (const c of [...fresh.children]) board.appendChild(c)
+  fresh.remove()
+}
+
+const line = (hex) => [{ type: 'SOLID', color: figma.util.rgb(hex) }]
+const map = {}, added = [], seen = {}
+for (let i = 0; i < spots.length; i++) {
+  const [x, y, id, key, ref, bad] = spots[i]
+  // Figma luôn vẽ tên khung ngay trên khung: tên để ngắn, tiêu đề đầy đủ nằm trong khung để nhãn không đè lên chữ.
+  if (ref) seen[id] = (seen[id] || 0) + 1
+  const name = id.toUpperCase() + (ref ? ` 同じ画面${seen[id] > 1 ? seen[id] : ''}` : '')
+  let f = page.children.find((n) => n.type === 'FRAME' && n.name === name)
+  if (!f) {
+    f = figma.createFrame()
+    page.appendChild(f)
+    f.name = name
+    added.push(name)
+  }
+  for (const c of [...f.children]) c.remove()
+  const title = links[i]
+  const head = Math.round(title.height)
+  f.clipsContent = false
+  f.fills = f.strokes = []
+  f.resize(393, head + 852)
+  f.x = x
+  f.y = y - head
+  f.appendChild(title)
+  title.name = '画面名'
+  title.x = title.y = 0
+  const s = figma.createFrame()
+  f.appendChild(s)
+  s.name = '画面'
+  s.resize(393, 852)
+  s.x = 0
+  s.y = head
+  s.clipsContent = true
+  s.fills = line('#ffffff')
+  s.strokes = line(bad ? '#f0a3a3' : ref ? '#8a8a8a' : '#dedede')
+  s.strokeAlign = 'OUTSIDE'
+  s.strokeWeight = 2
+  if (ref) s.dashPattern = [12, 8]
+  for (const c of src[id].children) s.appendChild(c.clone())
+  map[ref ? key : id] = f.id
+  // Tên màn là link mở đúng màn trong prototype.
+  const url = `${SITE}/case/${id}?lang=${LANG}${/^p\d/.test(id) ? '&phase=2' : ''}`
+  const texts = title.type === 'TEXT' ? [title] : title.findAllWithCriteria({ types: ['TEXT'] })
+  for (const t of ref ? texts.slice(0, -1) : texts) t.setRangeHyperlink(0, t.characters.length, { type: 'URL', value: url })
+}
+const known = new Set([board.id, ...Object.values(map)])
+return { board: board.id, added, extra: page.children.filter((n) => !known.has(n.id)).map((n) => [n.id, n.name]), map }

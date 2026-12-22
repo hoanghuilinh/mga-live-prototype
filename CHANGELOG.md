@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.22 (22/12/2026)
+- Phạm vi: file Figma cho khách bình luận, 77 màn, iPhone dọc, 日本語 và English
+- Vấn đề: khách quen góp ý trong Figma; file Figma cũ dừng ở v1.7.2.
+- Thay đổi: file Figma mới với toàn bộ màn dạng layer sửa được (chữ, icon, ảnh), xếp theo luồng như Toàn cảnh luồng, có hướng dẫn bình luận bằng tiếng Nhật; bấm tên màn để mở đúng màn trong prototype. Khung từng màn giữ nguyên qua các lần đồng bộ để bình luận không mất chỗ. Thêm script xuất và quy trình đồng bộ (`docs/07_FIGMA_SYNC.md`). Prototype không đổi. Chưa gồm: máy ngang, Android, tài liệu F1 đến F4.
+- 範囲: お客様のコメント用Figmaファイル、77画面、iPhone縦、日本語・English
+- 課題: お客様はFigmaでのフィードバックに慣れているが、従来のFigmaファイルはv1.7.2のままだった。
+- 変更: 全画面を編集できるレイヤー（文字・アイコン・画像）で新しいFigmaファイルに用意し、全体フローと同じ順に配置。日本語のコメント案内付き。画面名を押すとプロトタイプの同じ画面が開く。再同期しても画面の枠は残り、コメントの位置を保つ設計。書き出しスクリプトと同期手順（`docs/07_FIGMA_SYNC.md`）を追加。プロトタイプ自体の変更はなし。横向き、Android、資料F1〜F4は未収録。
+
 ## v3.21 (22/12/2026)
 - Phạm vi: bình luận ở trang case và Toàn cảnh luồng, máy tính và điện thoại, 日本語 và English
 - Vấn đề: khách quen bình luận trong Figma, nhưng ở đây bấm trên máy xong phải sang bảng bên phải để viết và đọc; không biết có gì mới; viết sai phải xoá viết lại; ghim đặt lệch không chuyển được.
