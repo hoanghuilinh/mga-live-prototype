@@ -73,6 +73,23 @@ test('phương án A: bấm nút thì khung mở tại chỗ, rê chuột lên m
   await expect(page.locator('path[data-edge="a2-opt:in"]')).not.toHaveClass(/(^| )on( |$)/)
 })
 
+for (const mode of ['tree', 'rows'])
+  test(`cách xếp ${mode}: mọi dây nhánh và đầu mũi tên cùng một màu, đỏ chỉ ở nút và khung lỗi (v3.14)`, async ({ page }) => {
+    await page.goto(`/journey?layout=${mode}&open=all&phase=2`)
+    await expect(page.getByTestId('j-region').first()).toBeVisible()
+    const look = await page.$$eval('path[data-edge]', (els) => ({
+      colors: [...new Set(els.filter((e) => e.getAttribute('stroke-width') !== '2').map((e) => getComputedStyle(e).stroke))],
+      markers: [...new Set(els.map((e) => e.getAttribute('marker-end')).filter(Boolean))],
+    }))
+    expect(look.colors).toHaveLength(1)
+    expect(look.markers).toEqual(['url(#jm)'])
+    // Rê chuột rồi rời đi: dây trở lại cùng một kiểu, không đỏ lại.
+    await expect(page.getByTestId('j-loader')).toHaveCount(0)
+    await page.locator('[data-testid=j-card][data-id=a1]').hover()
+    await page.mouse.move(2, 2)
+    expect(await page.locator('path[marker-end="url(#jm-err)"]').count()).toBe(0)
+  })
+
 test('trang so sánh: 3 sơ đồ chạy thật, đổi trạng thái và ngôn ngữ; chế độ 日本語 không còn tiếng Việt', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 })
   await page.goto('/compare/journey-lines')

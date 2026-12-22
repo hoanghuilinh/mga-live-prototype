@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.14 (22/12/2026)
+- Phạm vi: phương án A và B ở /compare/journey-lines
+- Vấn đề: dây đỏ và xám lẫn lộn. Thân dây chung màu xám nhưng nét rẽ vào nhánh lỗi màu đỏ, nên một đường đổi màu giữa chừng.
+- Thay đổi: mọi dây và mũi tên một màu trung tính, chỉ trục chính đậm hơn. Đỏ chỉ dùng cho nút, khung và tên màn lỗi. Test: mọi dây nhánh cùng một màu, kể cả sau khi rê chuột.
+- 範囲: /compare/journey-lines の A 案・B 案
+- 課題: 線の赤とグレーが混ざっていた。共通の幹はグレー、エラーのブランチへ曲がる部分だけ赤で、1本の線の途中で色が変わっていた。
+- 変更: 線と矢印はすべて同じ中間色にし、メインの流れだけ太くした。赤はエラーのボタン・枠・画面名だけに使用。カーソルを合わせた後も含め、線が同じ色であることをテスト。
+
 ## v3.13 (22/12/2026)
 - Phạm vi: trang so sánh mới /compare/journey-lines cho Toàn cảnh luồng (bản chính /journey chưa đổi)
 - Vấn đề: dây nối khó hiểu, đứt đoạn, rối. Mọi nhánh mở dồn vào một hàng ngang nên trôi xa màn gốc; dây bắt đầu từ khoảng trống dưới các nút; các dây chạy song song và đè nhau.

@@ -158,6 +158,7 @@ test('bảng lệnh: / hoặc ⌘K, gõ không dấu vẫn ra, Enter bay tới m
   await page.goto('/journey?lang=en')
   await expect(page.getByTestId('j-loader')).toHaveCount(0)
   await page.keyboard.press('Control+k')
+  await expect(page.getByTestId('j-pal-input')).toBeFocused()
   await page.keyboard.type('moi tu binh luan')
   await expect(page.getByTestId('j-pal-item').first()).toHaveAttribute('data-key', 'c2')
   await page.keyboard.press('Shift+Enter')

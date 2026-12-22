@@ -196,8 +196,8 @@ export const COMPARE: Record<string, CompareTopic> = {
         tag: { ja: 'おすすめ', vi: 'Đề xuất' },
         pick: true,
         how: {
-          ja: 'ブランチは元の画面の真下に、フォルダのツリーのように縦に並ぶ。1本の幹から短い枝が出て、ボタンまたは枠に必ず触れる。開くとボタンがその場で枠に変わる。メインの流れは太い線。',
-          vi: 'Nhánh xếp dọc ngay dưới màn gốc như cây thư mục: một thân dây chung, mỗi nhánh một nét ngắn chạm đúng vào nút hoặc khung. Mở thì nút biến thành khung tại chỗ. Trục chính là nét đậm hơn.',
+          ja: 'ブランチは元の画面の真下に、フォルダのツリーのように縦に並ぶ。1本の幹から短い枝が出て、ボタンまたは枠に必ず触れる。開くとボタンがその場で枠に変わる。線はすべて同じ色で、メインの流れだけ太い。エラーは赤いボタンと枠で示す。',
+          vi: 'Nhánh xếp dọc ngay dưới màn gốc như cây thư mục: một thân dây chung, mỗi nhánh một nét ngắn chạm đúng vào nút hoặc khung. Mở thì nút biến thành khung tại chỗ. Mọi dây cùng một màu, chỉ trục chính đậm hơn; lỗi nhận biết bằng nút và khung đỏ.',
         },
         pros: [
           { ja: '線が交差することも重なることもない', vi: 'Dây không bao giờ cắt nhau hay đè nhau' },

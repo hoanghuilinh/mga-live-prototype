@@ -173,6 +173,7 @@ const nodesOf = (b: JLane['branches'][number]) => b.chains.flatMap((c) => c.node
 /**
  * Hai cách xếp không có dây cắt nhau:
  * tree: nhánh xếp dọc ngay dưới màn gốc như cây thư mục, một thân dây chung, màn kế tiếp trên trục nhường chỗ;
+ * Mọi dây một màu trung tính (Linh, v3.14): lỗi nhận biết bằng nút và khung đỏ, dây không đổi màu giữa chừng;
  * rows: trục giữ nguyên, mỗi nhánh mở là một hàng riêng bên dưới, ghi rõ từ màn nào, không cần dây nối xuống.
  */
 function layoutStacked(lanes: JLane[], open: Set<string>, mode: 'tree' | 'rows'): Graph {
@@ -212,7 +213,7 @@ function layoutStacked(lanes: JLane[], open: Set<string>, mode: 'tree' | 'rows')
           const cy = ry + HEAD + CH / 2
           const x1 = rx + CW
           rx = x1 + LABELED_GAP
-          g.edges.push({ key: `${n.id}>${nx.id}`, from: n.id, to: nx.id, points: [[x1, cy], [rx, cy]], label: n.next, labelAt: n.next ? [(x1 + rx) / 2, cy] : undefined, error: chain.error, branch: b.id })
+          g.edges.push({ key: `${n.id}>${nx.id}`, from: n.id, to: nx.id, points: [[x1, cy], [rx, cy]], label: n.next, labelAt: n.next ? [(x1 + rx) / 2, cy] : undefined, branch: b.id })
         })
       ry += SH + ROW_GAP
     }
@@ -257,7 +258,7 @@ function layoutStacked(lanes: JLane[], open: Set<string>, mode: 'tree' | 'rows')
         const at = y + (isOpen ? BOX_BAR : CHIP_H) / 2
         const tx = n.x + TREE_X
         g.edges.push({ key: `${b.id}:trunk`, from: b.from, to: b.id, points: [[tx, prev], [tx, at - TREE_R]], via: mine.slice(k).flatMap(nodesOf), branch: b.id })
-        g.edges.push({ key: `${b.id}:in`, from: b.from, to: b.id, points: [[tx, at - TREE_R], [tx, at], [bx, at]], full: true, via: nodesOf(b), error: b.error, branch: b.id })
+        g.edges.push({ key: `${b.id}:in`, from: b.from, to: b.id, points: [[tx, at - TREE_R], [tx, at], [bx, at]], full: true, via: nodesOf(b), branch: b.id })
         prev = at - TREE_R
         y += h + (isOpen || open.has(mine[k + 1]?.id) ? ROW_STEP : CHIP_STEP - CHIP_H)
         laneBottom = Math.max(laneBottom, y)
