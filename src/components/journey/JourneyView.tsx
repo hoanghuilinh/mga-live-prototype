@@ -2,7 +2,7 @@
 
 // Toàn cảnh luồng: canvas mọi màn (ảnh thật), nhánh trạng thái và lỗi, màn chi tiết, bảng lệnh ⌘K.
 // Học theo OffloopHQ/ui-journey-review (MIT) gần như mọi chi tiết: camera chạy ngoài React (src/lib/journey-camera.ts),
-// bố cục khung nhánh giữ chỗ (src/lib/journey-layout.ts), minimap vẽ bằng canvas, rê chuột lên màn làm nổi đường nối,
+// bố cục cây: nhánh ngay dưới màn gốc (src/lib/journey-layout.ts, v3.15), minimap vẽ bằng canvas, rê chuột lên màn làm nổi đường nối,
 // mở nhánh thì bay tới khung, thu gọn thì về chỗ cũ. Dựng bằng shadcn và Lucide, không thêm thư viện.
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -15,7 +15,7 @@ import { CASES, memberNames } from '@/cases/registry'
 import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/journey'
 import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
-import { CH, CHIP_H, connectorPath, CW, HEAD, JLAYOUTS, layoutJourney, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
+import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
 import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
@@ -54,8 +54,8 @@ export function JourneyView() {
   const title = useCallback((id: string) => memberNames(ja ? CASES[id].title.ja : CASES[id].title.vi, ja), [ja])
 
   const lanes = useMemo(() => lanesFor(phase), [phase])
-  // Trang so sánh /compare/journey-lines: ?layout=tree|rows, &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
-  const mode: JLayout = JLAYOUTS.find((m) => m === sp.get('layout')) ?? null
+  // Trang so sánh /compare/journey-lines: ?layout=rows (phương án B), &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
+  const mode: JLayout = sp.get('layout') === 'rows' ? 'rows' : 'tree'
   const embed = sp.get('embed') === '1'
   const [open, setOpen] = useState<Set<string>>(() => {
     const o = sp.get('open')
@@ -216,6 +216,9 @@ export function JourneyView() {
   const before = useRef<Record<string, Cam>>({})
   const toggleBranch = (b: string) => {
     const c = camera.current
+    // Nút và khung thay chỗ cho nhau: chuyển tiêu điểm bàn phím sang phần tử mới, không để rơi về đầu trang.
+    const sel = open.has(b) ? `[data-testid=j-chip][data-branch="${b}"]` : `[data-box="${b}"] [data-testid=j-region-x]`
+    requestAnimationFrame(() => world.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true }))
     if (open.has(b)) {
       const n = new Set(open)
       n.delete(b)
@@ -243,7 +246,7 @@ export function JourneyView() {
       const q = new URLSearchParams()
       if (lang === 'en') q.set('lang', 'en')
       if (ph === 2) q.set('phase', '2')
-      if (mode) q.set('layout', mode)
+      if (mode === 'rows') q.set('layout', mode)
       if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
       const s = q.toString()
@@ -349,7 +352,7 @@ export function JourneyView() {
     w.querySelectorAll<SVGPathElement>('[data-edge]').forEach((p) => {
       const on = !!id && (p.dataset.from === id || p.dataset.to === id || !!p.dataset.via?.split(' ').includes(id))
       p.classList.toggle('on', on)
-      if (!p.dataset.edge!.endsWith(':trunk')) p.setAttribute('marker-end', `url(#${on ? 'jm-on' : p.dataset.error ? 'jm-err' : 'jm'})`)
+      if (!p.dataset.edge!.endsWith(':trunk')) p.setAttribute('marker-end', `url(#${on ? 'jm-on' : 'jm'})`)
     })
     w.querySelectorAll<HTMLElement>('[data-label]').forEach((l) => l.classList.toggle('on', !!id && (l.dataset.from === id || l.dataset.to === id)))
   }
@@ -514,7 +517,6 @@ export function JourneyView() {
               {(
                 [
                   ['jm', 'text-foreground/30'],
-                  ['jm-err', 'text-destructive/70'],
                   ['jm-on', 'text-foreground/80'],
                 ] as const
               ).map(([id, c]) => (
@@ -529,16 +531,15 @@ export function JourneyView() {
                 data-edge={e.key}
                 data-from={e.from}
                 data-to={e.to}
-                data-error={e.error ? '1' : undefined}
                 data-via={e.via?.join(' ')}
                 d={connectorPath(e.points, e.full)}
                 pathLength={1}
                 fill="none"
-                strokeWidth={e.spine ? 2 : mode ? 1.5 : 1}
-                markerEnd={e.key.endsWith(':trunk') ? undefined : `url(#${e.error ? 'jm-err' : 'jm'})`}
+                strokeWidth={e.spine ? 2 : 1.5}
+                markerEnd={e.key.endsWith(':trunk') ? undefined : 'url(#jm)'}
                 className={cn(
                   'transition-[opacity,stroke] duration-150 group-[.tracing]/w:opacity-20 [&.on]:opacity-100! [&.on]:stroke-foreground/80',
-                  e.error ? 'stroke-destructive/60' : e.spine ? 'stroke-foreground/50' : 'stroke-foreground/30',
+                  e.spine ? 'stroke-foreground/50' : 'stroke-foreground/30',
                 )}
               />
             ))}
@@ -551,10 +552,7 @@ export function JourneyView() {
                 data-label
                 data-from={e.from}
                 data-to={e.to}
-                className={cn(
-                  'absolute w-[124px] -translate-x-1/2 -translate-y-full pb-1.5 text-center text-xs leading-snug text-balance transition-opacity duration-150 group-[.tracing]/w:opacity-30 [&.on]:opacity-100! [&.on]:text-foreground',
-                  e.error ? 'text-destructive' : 'text-muted-foreground',
-                )}
+                className="absolute w-[124px] -translate-x-1/2 -translate-y-full pb-1.5 text-center text-xs leading-snug text-balance transition-opacity duration-150 group-[.tracing]/w:opacity-30 [&.on]:opacity-100! [&.on]:text-foreground text-muted-foreground"
                 style={{ left: e.labelAt[0], top: e.labelAt[1] }}
               >
                 {tx(e.label)}

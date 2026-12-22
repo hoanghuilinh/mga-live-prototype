@@ -54,8 +54,9 @@ test('nhánh: bấm nút dưới màn để mở và bay tới khung; X trên kh
   await page.goto('/journey')
   await ready(page)
   const chip = page.locator('[data-testid=j-chip][data-branch=a8-share]')
+  await expect(chip).toHaveAttribute('aria-expanded', 'false')
   await chip.click()
-  await expect(chip).toHaveAttribute('aria-expanded', 'true')
+  await expect(chip).toHaveCount(0) // v3.15: nút biến thành khung tại chỗ
   const box = page.locator('[data-testid=j-region][data-box=a8-share]')
   await expect(box).toBeVisible()
   await page.waitForTimeout(800)
@@ -65,6 +66,7 @@ test('nhánh: bấm nút dưới màn để mở và bay tới khung; X trên kh
   expect(b.x + b.width).toBeLessThanOrEqual(v.x + v.width)
   await box.getByTestId('j-region-x').click()
   await expect(page.locator('[data-testid=j-card][data-id=a17]')).toHaveCount(0)
+  await expect(chip).toBeFocused()
   await page.waitForTimeout(800)
   await expect(page.getByTestId('j-pct')).toHaveText('100%')
 })

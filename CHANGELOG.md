@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.15 (22/12/2026)
+- Phạm vi: Toàn cảnh luồng (/journey), phase 1 và 2, 日本語 và English
+- Vấn đề: dây nối đứt đoạn, song song, đè nhau; nhánh mở trôi xa màn gốc
+- Thay đổi: Linh chọn phương án A (/compare/journey-lines). Nhánh xếp dọc ngay dưới màn gốc như cây thư mục; bấm nút thì khung mở tại chỗ, bấm X thì về lại nút. Dây một màu, trục chính đậm hơn; rê chuột lên một màn trong nhánh thì đường từ màn gốc nổi lên. Dùng bàn phím: con trỏ chuyển sang nút X của khung vừa mở, và về lại nút khi đóng. Bỏ cách xếp cũ; phương án B còn ở trang so sánh.
+- 範囲: 全体フロー（/journey）、フェーズ1・2、日本語・English
+- 課題: 線が途切れ、平行に走って重なる。開いたブランチが元の画面から離れる
+- 変更: A案を採用（/compare/journey-lines）。ブランチは元の画面の真下にフォルダのツリーのように縦に並び、ボタンを押すとその場で枠が開き、×でボタンに戻る。線は1色で、メインの流れだけ太い。ブランチ内の画面にカーソルを合わせると、元の画面からの経路が強調される。キーボード操作では、開いた枠の×へ、閉じると元のボタンへフォーカスが移る。以前の並べ方は廃止、B案は比較ページに残した。
+
 ## v3.14 (22/12/2026)
 - Phạm vi: phương án A và B ở /compare/journey-lines
 - Vấn đề: dây đỏ và xám lẫn lộn. Thân dây chung màu xám nhưng nét rẽ vào nhánh lỗi màu đỏ, nên một đường đổi màu giữa chừng.

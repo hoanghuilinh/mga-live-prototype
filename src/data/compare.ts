@@ -9,7 +9,7 @@ type T = { ja: string; vi: string }
 export type CompareOption = {
   opt: Opt
   /** Toàn cảnh luồng: cách xếp nhánh (?layout=), thay cho opt. */
-  layout?: 'tree' | 'rows'
+  layout?: 'rows'
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -180,8 +180,8 @@ export const COMPARE: Record<string, CompareTopic> = {
     journey: true,
     title: { ja: '全体フロー：ブランチの並べ方と線', vi: 'Toàn cảnh luồng: cách xếp nhánh và dây nối' },
     question: {
-      ja: '今は、開いたブランチがすべて横一列に並ぶため、元の画面から遠く離れ、線が長く平行に走って重なります。線の始点もボタンや画面に触れておらず、途切れて見えます。どう並べるか。',
-      vi: 'Hiện tại mọi nhánh mở ra dồn vào một hàng ngang nên trôi xa màn gốc, dây dài chạy song song và đè nhau; dây lại bắt đầu từ khoảng trống, không chạm nút hay màn nào, nên trông như bị đứt. Xếp lại thế nào?',
+      ja: 'v3.14 までは、開いたブランチがすべて横一列に並ぶため、元の画面から遠く離れ、線が長く平行に走って重なっていました。線の始点もボタンや画面に触れておらず、途切れて見えました。どう並べるか。12/22 に A を採用。',
+      vi: 'Đến v3.14, mọi nhánh mở ra dồn vào một hàng ngang nên trôi xa màn gốc, dây dài chạy song song và đè nhau; dây lại bắt đầu từ khoảng trống, không chạm nút hay màn nào, nên trông như bị đứt. Xếp lại thế nào? Linh chọn A ngày 22/12/2026.',
     },
     cases: [
       { id: 'all', label: { ja: 'すべて展開', vi: 'Mở hết' }, hint: { ja: 'ドラッグで移動、Ctrl＋スクロールで拡大縮小。画面にカーソルを合わせるとつながりが強調されます。', vi: 'Kéo để di chuyển, Ctrl + cuộn để phóng. Rê chuột lên một màn để thấy đường nối của nó.' } },
@@ -191,9 +191,8 @@ export const COMPARE: Record<string, CompareTopic> = {
     options: [
       {
         opt: null,
-        layout: 'tree',
         name: { ja: 'A：画面の下にツリー', vi: 'A: cây ngay dưới từng màn' },
-        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        tag: { ja: '採用（v3.15）', vi: 'Đã chọn (v3.15)' },
         pick: true,
         how: {
           ja: 'ブランチは元の画面の真下に、フォルダのツリーのように縦に並ぶ。1本の幹から短い枝が出て、ボタンまたは枠に必ず触れる。開くとボタンがその場で枠に変わる。線はすべて同じ色で、メインの流れだけ太い。エラーは赤いボタンと枠で示す。',
@@ -225,20 +224,6 @@ export const COMPARE: Record<string, CompareTopic> = {
         cons: [
           { ja: 'つながりは文字を読まないと分からない', vi: 'Phải đọc chữ mới biết nhánh từ màn nào' },
           { ja: '全部開くと、下の行は元の画面から遠い', vi: 'Mở hết thì các hàng dưới cách xa màn gốc' },
-        ],
-      },
-      {
-        opt: null,
-        name: { ja: '現在', vi: 'Hiện tại' },
-        tag: { ja: '今の表示', vi: 'Bản đang dùng' },
-        how: {
-          ja: 'ブランチはすべて横一列。元の画面から長い折れ線でつなぐ。',
-          vi: 'Mọi nhánh nằm trên một hàng ngang, nối về màn gốc bằng dây gấp khúc dài.',
-        },
-        pros: [{ ja: '開閉しても枠の位置が変わらない', vi: 'Khung giữ nguyên chỗ khi mở, đóng nhánh khác' }],
-        cons: [
-          { ja: '線の始点が宙に浮き、途切れて見える', vi: 'Đầu dây lơ lửng, trông như bị đứt' },
-          { ja: '線が長く、平行・重なりで追えない', vi: 'Dây dài, song song và đè nhau, khó lần theo' },
         ],
       },
     ],
