@@ -348,3 +348,57 @@ test('nét khi phóng to (v3.17): lớp vẽ riêng chỉ bật lúc di chuyển
   expect(img.bad).toEqual([])
   expect(img.natural).toBeGreaterThanOrEqual(img.shown * 2)
 })
+
+test('màn chi tiết (v3.18, Linh gửi ảnh): nền đặc không mờ, chữ đủ tương phản, danh sách từ trên cùng, nút Trước/Sau có tên màn', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 900 })
+  for (const [lang, id] of [['ja', 'a1'], ['en', 'a1'], ['ja', 'e4']]) {
+    await page.goto(`/journey?detail=${id}&lang=${lang}`)
+    await expect(page.getByTestId('jd-img')).toBeVisible()
+    const r = await page.getByTestId('jd').evaluate((root) => {
+      const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const rgba = (c: string) => {
+        g.clearRect(0, 0, 1, 1)
+        g.fillStyle = c
+        g.fillRect(0, 0, 1, 1)
+        return [...g.getImageData(0, 0, 1, 1).data]
+      }
+      const lum = (c: number[]) => {
+        const f = (v: number) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+      }
+      const veil = getComputedStyle(root.firstElementChild!)
+      const vbg = rgba(veil.backgroundColor)
+      const over = (top: number[], under: number[]) => top.slice(0, 3).map((v, i) => (v * top[3]) / 255 + under[i] * (1 - top[3] / 255))
+      const blur = [...root.querySelectorAll('*')].filter((e) => getComputedStyle(e).backdropFilter !== 'none' || getComputedStyle(e).maskImage !== 'none').length
+      const low: string[] = []
+      root.querySelectorAll<HTMLElement>('nav *, aside *, footer *').forEach((e) => {
+        if (!e.offsetParent || e.closest('[disabled]') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) return
+        const chain: number[][] = []
+        for (let p: Element | null = e; p && p !== root; p = p.parentElement) chain.unshift(rgba(getComputedStyle(p).backgroundColor))
+        const bg = chain.reduce((u, t) => over(t, u), vbg.slice(0, 3))
+        const [a, b] = [lum(rgba(getComputedStyle(e).color)), lum(bg)]
+        const k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+        if (k < 4.5) low.push(`${e.textContent!.trim().slice(0, 30)}: ${k.toFixed(2)}`)
+      })
+      return { alpha: vbg[3], blur, low, stage: lum(vbg) }
+    })
+    expect(r.alpha, 'nền đặc').toBe(255)
+    expect(r.blur).toBe(0)
+    expect(r.stage, 'vùng giữa đủ khác màn trắng').toBeLessThan(0.86)
+    expect(r.low).toEqual([])
+    expect((await page.getByTestId('jd-outline').first().boundingBox())!.y).toBeLessThan(80)
+    await expect(page.getByTestId('jd-close')).not.toBeFocused()
+    if (id !== 'a1') continue
+    await expect(page.getByTestId('jd-next')).toContainText('E4')
+    await expect(page.getByTestId('jd-next')).toContainText(lang === 'ja' ? '古いバージョン' : 'App bản cũ')
+  }
+  // Màn ở cuối danh sách vẫn được cuộn vào khung nhìn.
+  await page.goto('/journey?detail=d8')
+  await expect(page.locator('[data-testid=jd-outline][aria-current=true]')).toBeInViewport()
+  // Chạy thử: trang trong iframe trong suốt, không lộ ô trắng quanh máy.
+  await page.getByTestId('jd-live').click()
+  const f = page.frameLocator('[data-testid=jd-frame]')
+  await expect(f.locator('[data-testid=phone]')).toBeVisible()
+  expect(await f.locator('html').evaluate((h) => getComputedStyle(h).getPropertyValue('--device-shadow'))).toBe('none') // bóng không bị iframe cắt thành vệt
+  expect(await f.locator('body').evaluate((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b.parentElement!).backgroundColor])).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'])
+})

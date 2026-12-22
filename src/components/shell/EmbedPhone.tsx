@@ -34,6 +34,8 @@ export function EmbedPhone({ id }: { id: string }) {
   }, [])
   return (
     <main className="grid h-dvh place-items-center overflow-hidden bg-transparent">
+      {/* Nền trang trong suốt: khung chứa iframe (màn chi tiết, trang so sánh) quyết định nền, không lộ ô trắng quanh máy. Bỏ bóng đổ rộng vì iframe cắt ngang bóng thành vệt. */}
+      <style>{`html,body{background:transparent!important}html{--device-shadow:none}`}</style>
       <div ref={wrap} style={{ zoom }} data-testid="phwrap">
         {PORTED[r.id] ? (
           <Phone id={r.id} def={PORTED[r.id]} p2={r.phase === 2} dev={view.dev} or={or} lang={view.lang} opt={opt} />

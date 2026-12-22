@@ -58,7 +58,7 @@ export function DeviceFrame({ dev, or, darkStatus, lightHome, lang, net = 'ok', 
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-10 bg-size-[100%_100%] bg-no-repeat"
-        style={{ backgroundImage: `url(${g.image})`, filter: 'drop-shadow(0 30px 46.4px rgb(0 0 0 / 0.3))' }}
+        style={{ backgroundImage: `url(${g.image})`, filter: 'var(--device-shadow, drop-shadow(0 30px 46.4px rgb(0 0 0 / 0.3)))' }}
       />
     </div>
   )

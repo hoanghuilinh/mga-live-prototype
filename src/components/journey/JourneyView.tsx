@@ -425,7 +425,7 @@ export function JourneyView() {
   const dWhere = detail ? WHERE[detail] : undefined
   const dChips: DetailChip[] =
     detail && dWhere && !dWhere.branch
-      ? dWhere.lane.branches.filter((b) => b.from === detail).map((b) => ({ id: b.id, title: tx(b.title), first: b.chains[0].nodes[0].id, error: b.error }))
+      ? dWhere.lane.branches.filter((b) => b.from === detail).map((b) => ({ id: b.id, title: tx(b.title), first: b.chains[0].nodes[0].id, count: b.chains.reduce((n, c) => n + c.nodes.length, 0), error: b.error }))
       : []
 
   const miniScrub = (e: React.PointerEvent<HTMLCanvasElement>) => {

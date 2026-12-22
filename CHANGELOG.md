@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.18 (22/12/2026)
+- Phạm vi: màn chi tiết của Toàn cảnh luồng, máy tính và điện thoại, 日本語 và English
+- Vấn đề: nền xấu, mờ, tương phản kém. Nền là lớp trắng 90% làm mờ sơ đồ phía sau nên bóng các màn loang ra; danh sách bên trái bắt đầu giữa màn, mờ hai đầu, chữ xám nhạt; màn trắng lẫn vào nền trắng.
+- Thay đổi: ba vùng nền đặc: danh sách và mô tả nền trắng, vùng ảnh ở giữa nền xám. Danh sách bắt đầu từ trên cùng, chữ đậm màu, tên dài xuống 2 dòng, màn đang xem nền xanh nhạt. Nút Trước, Sau ghi mã và tên màn sẽ tới. Các nhánh chuyển sang cột phải, có số màn. Nút X không còn viền khi vừa mở; "Chạy thử" không còn ô trắng quanh máy. Test tương phản mọi chữ từ 4,5:1.
+- 範囲: 全体フローの詳細画面、PC・スマートフォン、日本語・English
+- 課題: 背景がぼやけて見た目が悪く、コントラストも低い。90%の白い膜で後ろの図をぼかしていたため、画面の影がにじんでいた。左の一覧は中央から始まり、上下が薄く、文字も薄いグレー。白い画面が白い背景に溶け込んでいた。
+- 変更: 背景を不透明な3つの領域に分けた。一覧と説明は白、中央の画像エリアはグレー。一覧は一番上から始まり、文字を濃くし、長い名前は2行まで表示、表示中の画面は薄い緑。「前へ」「次へ」に移動先の番号と名前を表示。ブランチは右の列に移し、画面数を付けた。開いた直後の×の枠と、「操作してみる」で端末のまわりに出ていた白い四角をなくした。すべての文字のコントラスト4.5:1以上をテスト。
+
 ## v3.17 (22/12/2026)
 - Phạm vi: Toàn cảnh luồng, mọi mức phóng
 - Vấn đề: phóng to (ví dụ 147%) thì ảnh và chữ trong sơ đồ nhoè. Không phải do ảnh hay hiệu ứng blur: cả sơ đồ được giữ thành một lớp vẽ sẵn để kéo cho mượt, nên trình duyệt có thể kéo giãn lớp cũ thay vì vẽ lại.
