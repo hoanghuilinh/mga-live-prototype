@@ -22,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { UiLang } from '@/i18n/ui'
 import type { Comments, SendError } from '@/lib/comments/client'
-import { lastAt, MAX_BODY, MAX_NAME, REACTIONS, type ReactionKind, type Reply, type Scope, type Thread } from '@/lib/comments/types'
+import { lastAt, MAX_BODY, MAX_NAME, REACTIONS, type Reaction, type ReactionKind, type Reply, type Scope, type Thread } from '@/lib/comments/types'
 import { cn } from '@/lib/utils'
 import { JS, type JsKey } from './strings'
 
@@ -181,6 +181,17 @@ export function Composer({
 const ICON: Record<ReactionKind, typeof Heart> = { like: ThumbsUp, love: Heart, party: PartyPopper, look: Eye }
 const R = (k: ReactionKind) => `cR_${k}` as JsKey
 
+/** Cộng hoặc bớt cảm xúc của mình đang gửi. */
+function withPending(list: Reaction[], pend: Partial<Record<ReactionKind, boolean>>, me: string): Reaction[] {
+  const out = list.map((r) => {
+    const on = pend[r.kind]
+    if (on === undefined || on === r.mine) return r
+    return on ? { ...r, mine: true, n: r.n + 1, names: me ? [...r.names, me] : r.names } : { ...r, mine: false, n: r.n - 1, names: r.names.filter((x) => x !== me) }
+  })
+  for (const k of REACTIONS) if (pend[k] && !list.some((r) => r.kind === k)) out.push({ kind: k, n: 1, mine: true, names: me ? [me] : [] })
+  return out.filter((r) => r.n > 0)
+}
+
 /** Một tin: chữ, cảm xúc, menu sửa và xoá. */
 function Message({ L, cm, c, canDelete, onGone }: { L: UiLang; cm: Comments; c: Reply; canDelete: boolean; onGone?: () => void }) {
   const [mode, setMode] = useState<'read' | 'edit' | 'delete'>('read')
@@ -201,9 +212,18 @@ function Message({ L, cm, c, canDelete, onGone }: { L: UiLang; cm: Comments; c: 
     if (!t || busy) return
     if (t === c.body || (await run(cm.edit(c.id, t)))) setMode('read')
   }
-  const react = (k: ReactionKind) => {
+  // Cảm xúc hiện ngay khi bấm, không chờ máy chủ và không bị chặn khi đang lưu việc khác; gửi hỏng thì trở lại như cũ.
+  const [pend, setPend] = useState<Partial<Record<ReactionKind, boolean>>>({})
+  const reactions = withPending(c.reactions, pend, cm.name.trim())
+  const react = async (k: ReactionKind) => {
     setPick(false)
-    if (!busy) void run(cm.react(c.id, k, !c.reactions.find((r) => r.kind === k)?.mine))
+    if (k in pend) return
+    const on = !c.reactions.find((r) => r.kind === k)?.mine
+    setPend((p) => ({ ...p, [k]: on }))
+    setErr(null)
+    const r = await cm.react(c.id, k, on)
+    if (!r.ok) setErr(r.error)
+    setPend((p) => Object.fromEntries(Object.entries(p).filter(([x]) => x !== k)))
   }
   return (
     <div
@@ -231,7 +251,7 @@ function Message({ L, cm, c, canDelete, onGone }: { L: UiLang; cm: Comments; c: 
                 {REACTIONS.map((k) => {
                   const I = ICON[k]
                   return (
-                    <Button key={k} variant="ghost" size="icon-sm" aria-label={JS(L, R(k))} title={JS(L, R(k))} onClick={() => react(k)} data-testid={`c-react-${k}`}>
+                    <Button key={k} variant="ghost" size="icon-sm" aria-label={JS(L, R(k))} title={JS(L, R(k))} onClick={() => void react(k)} data-testid={`c-react-${k}`}>
                       <I />
                     </Button>
                   )
@@ -296,9 +316,9 @@ function Message({ L, cm, c, canDelete, onGone }: { L: UiLang; cm: Comments; c: 
             </Button>
           </div>
         )}
-        {c.reactions.length > 0 && (
+        {reactions.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-0.5">
-            {c.reactions.map((r) => {
+            {reactions.map((r) => {
               const I = ICON[r.kind]
               return (
                 <Button
@@ -308,7 +328,7 @@ function Message({ L, cm, c, canDelete, onGone }: { L: UiLang; cm: Comments; c: 
                   aria-pressed={r.mine}
                   aria-label={`${JS(L, R(r.kind))}: ${r.n}`}
                   title={[JS(L, R(r.kind)), r.names.join(', ')].filter(Boolean).join(': ')}
-                  onClick={() => react(r.kind)}
+                  onClick={() => void react(r.kind)}
                   data-testid={`c-r-${r.kind}`}
                 >
                   <I data-icon="inline-start" className={cn(r.mine && 'text-primary')} />
