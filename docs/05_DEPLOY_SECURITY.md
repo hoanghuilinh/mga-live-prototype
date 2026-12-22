@@ -20,6 +20,16 @@ Kiểm tra lại giá và tên tính năng trên trang Vercel trước khi chọ
 |---|---|---|
 | `SITE_USER` | Tên đăng nhập Basic Auth | Vercel > Project > Settings > Environment Variables (Production và Preview) |
 | `SITE_PASSWORD` | Mật khẩu Basic Auth; bỏ trống thì không khoá (dùng khi chạy máy cá nhân) | Như trên; máy cá nhân: `.env.local` (không commit) |
+| `DATABASE_URL` | Lưu bình luận ở `/journey` (v3.19) | Vercel tự thêm khi tạo database Neon ở mục Storage và nối với dự án; không tự gõ |
+| `COMMENTS_INTERNAL_CODE` | Mã nội bộ, tối thiểu 8 ký tự; nhập đúng mới thấy bình luận nội bộ | Vercel, Production. Không đưa mã cho khách. Đổi mã thì mọi người nội bộ phải nhập lại |
+
+### Bình luận (v3.19)
+
+- Chỉ bật khi có đủ `DATABASE_URL` và `SITE_PASSWORD`. Thiếu một trong hai thì nút Bình luận tự ẩn và API từ chối: link không mật khẩu (Netlify) không ai đọc, viết được.
+- Bật lần đầu: tạo database Neon gói miễn phí ở Vercel > Storage, nối với dự án; thêm `COMMENTS_INTERNAL_CODE`; redeploy. Bảng dữ liệu tự tạo ở lần gọi đầu tiên.
+- Máy chủ lọc bình luận nội bộ: trình duyệt của khách không nhận được, kể cả khi biết link. Sai mã 20 lần trong 10 phút thì khoá nhập mã tạm thời.
+- Tên người viết do họ tự nhập. Nhãn "Đội dự án" do máy chủ gắn cho người đã nhập mã nội bộ.
+- Xoá là xoá mềm: dòng vẫn còn trong bảng `mga_comments` (cột `deleted_at`).
 
 ## 3. Chống sao chép, lộ nội dung
 

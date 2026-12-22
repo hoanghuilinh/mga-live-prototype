@@ -18,6 +18,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}/case/a1`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { SITE_USER: 'mga', SITE_PASSWORD: '' },
+    // Bình luận: Postgres trong bộ nhớ, mã nội bộ chỉ dùng cho test.
+    env: { SITE_USER: 'mga', SITE_PASSWORD: '', COMMENTS_STORE: 'memory', COMMENTS_INTERNAL_CODE: 'test-only-code' },
   },
 })

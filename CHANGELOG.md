@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.19 (22/12/2026)
+- Phạm vi: Toàn cảnh luồng và màn chi tiết, máy tính và điện thoại, 日本語 và English
+- Vấn đề: khách và nội bộ chưa có chỗ góp ý, đặt câu hỏi ngay trên màn.
+- Thay đổi: thêm bình luận ghim trên ảnh màn (nút Thêm bình luận hoặc phím C), trả lời, đánh dấu đã xử lý, link riêng cho từng bình luận. Sơ đồ hiện số bình luận chưa xử lý trên màn và trên nhánh đang thu gọn; danh sách chung có bộ lọc. Khách chỉ cần nhập tên. Bình luận nội bộ chỉ người có mã nội bộ xem được, máy chủ không gửi cho khách. Chỉ bật khi có database và mật khẩu trang; chưa đủ thì tự ẩn.
+- 範囲: 全体フローと詳細画面、PC・スマートフォン、日本語・English
+- 課題: お客様と社内メンバーが、画面上で直接フィードバックや質問をする場所がなかった。
+- 変更: 画面の画像にピンで付けるコメントを追加（「コメントを追加」ボタンまたはCキー）。返信、対応済み、コメントごとのリンクに対応。全体フローでは画面と折りたたんだブランチに未対応の件数を表示し、一覧で絞り込める。お客様は名前の入力だけで利用可能。社内コメントは社内コードを入力した人だけが閲覧でき、お客様には送信されない。データベースとサイトのパスワードがそろったときだけ有効になり、それ以外は非表示。
+
 ## v3.18 (22/12/2026)
 - Phạm vi: màn chi tiết của Toàn cảnh luồng, máy tính và điện thoại, 日本語 và English
 - Vấn đề: nền xấu, mờ, tương phản kém. Nền là lớp trắng 90% làm mờ sơ đồ phía sau nên bóng các màn loang ra; danh sách bên trái bắt đầu giữa màn, mờ hai đầu, chữ xám nhạt; màn trắng lẫn vào nền trắng.

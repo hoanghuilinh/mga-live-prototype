@@ -8,7 +8,7 @@
 // tối đều tách khỏi nền. Không phủ mờ lên sơ đồ. Chữ trên nền xám dùng màu chữ chính.
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, ExternalLink, Hand, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, Hand, MessageSquare, MessageSquarePlus, X } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -16,7 +16,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getCase, isPhase2Only, memberNames } from '@/cases/registry'
 import { refText, ui, type UiLang } from '@/i18n/ui'
 import { caseHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
+import type { Comments } from '@/lib/comments/client'
+import type { Scope } from '@/lib/comments/types'
 import { cn } from '@/lib/utils'
+import { Composer, InternalAccess, ThreadItem } from './CommentParts'
 import { JS } from './strings'
 
 export type SeqItem = { id: string; depth: 0 | 1; group: string; meta?: string; error?: boolean }
@@ -30,6 +33,10 @@ type Props = {
   chips: DetailChip[]
   /** Khung ảnh của thẻ trên canvas (để bay ra, bay về). Gọi lúc đóng thì canvas đã đưa thẻ vào khung nhìn. */
   cardRect: (id: string, closing: boolean) => DOMRect | null
+  /** Bình luận; đang mở bình luận nào thì link có ?comment=<id>. */
+  cm: Comments
+  active: string | null
+  onActive: (id: string | null) => void
   onGo: (id: string) => void
   onClose: () => void
 }
@@ -41,7 +48,7 @@ const reduced = () => typeof window !== 'undefined' && matchMedia('(prefers-redu
 /** Biến đổi (gốc ở góc trái trên) đưa khung `to` về trùng khung `from`. */
 const flip = (from: DOMRect, to: DOMRect) => `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`
 
-export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onClose }: Props) {
+export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, active, onActive, onGo, onClose }: Props) {
   const L: UiLang = lang === 'ja' ? 'ja' : 'vi'
   const ja = L === 'ja'
   const c = getCase(id)
@@ -55,10 +62,43 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
   const [live, setLive] = useState(false)
   const [z, setZ] = useState({ s: 1, x: 0, y: 0 })
   const [zoomFor, setZoomFor] = useState(id)
+
+  // --- Bình luận ---------------------------------------------------------------------------------------------
+  const threads = cm.threads.filter((t) => t.screen === id)
+  const openN = threads.filter((t) => !t.resolvedBy).length
+  const [tab, setTab] = useState<'info' | 'comments'>(active ? 'comments' : 'info')
+  const [placing, setPlacing] = useState(false)
+  const [draft, setDraft] = useState<{ x: number; y: number } | null>(null)
+  /** Chữ đang viết: giữ lại khi đổi chỗ ghim, huỷ nhầm hoặc sang màn khác. */
+  const [text, setText] = useState('')
+  // Người nội bộ: mặc định chỉ nội bộ, muốn khách thấy thì phải tự chọn.
+  const [scope, setScope] = useState<Scope>('internal')
+  const showComments = cm.enabled && tab === 'comments'
+  const shown = threads.filter((t) => !t.resolvedBy || t.id === active)
+  const hidden = threads.filter((t) => t.resolvedBy && t.id !== active)
+  const [seeDone, setSeeDone] = useState(false)
+  const pick = (t: string | null) => {
+    setDraft(null)
+    setPlacing(false)
+    if (t) setTab('comments')
+    onActive(t)
+  }
+  const startPlacing = () => {
+    onActive(null)
+    setDraft(null)
+    setLive(false)
+    setPlacing(true)
+    setTab('comments')
+  }
+  const linkOf = (t: string) => {
+    const q = new URLSearchParams({ ...(lang === 'en' && { lang }), detail: id, comment: t })
+    return typeof window === 'undefined' ? '' : `${window.location.origin}/journey?${q}`
+  }
   if (zoomFor !== id) {
     // Đổi màn: bỏ phóng to.
     setZoomFor(id)
     setZ({ s: 1, x: 0, y: 0 })
+    setDraft(null)
   }
   const root = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
@@ -100,16 +140,32 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
     Promise.all(anims.map((a) => a.finished)).then(onClose, onClose)
   }
   const closeRefFn = useRef(requestClose)
+  const placeRef = useRef(startPlacing)
+  const escRef = useRef<() => boolean>(() => false)
   useLayoutEffect(() => {
     closeRefFn.current = requestClose
+    placeRef.current = startPlacing
+    escRef.current = () => {
+      if (!placing && !draft && !active) return false
+      pick(null)
+      focusDialog()
+      return true
+    }
   })
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (document.querySelector('[data-testid=j-pal]')) return
+      if (document.querySelector('[data-testid=j-pal]') || e.isComposing) return
+      const typing = !!(e.target as HTMLElement).closest?.('input, textarea')
       if (e.key === 'Escape') {
         e.preventDefault()
+        // Đang ghim, đang viết hoặc đang mở một bình luận: Esc thoát việc đó trước, lần sau mới đóng màn.
+        if (escRef.current()) return
         closeRefFn.current()
+      } else if (typing) return
+      else if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey && cm.enabled) {
+        e.preventDefault()
+        placeRef.current()
       } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && prev) {
         e.preventDefault()
         onGo(prev)
@@ -120,7 +176,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [prev, next, onGo])
+  }, [prev, next, onGo, cm.enabled])
 
   // Danh sách bên trái: màn đang xem luôn trong khung nhìn, gần giữa (danh sách bắt đầu từ trên cùng).
   useEffect(() => {
@@ -134,6 +190,16 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
   const drag = useRef<{ x: number; y: number; z: typeof z; down: boolean; dy: number } | null>(null)
   const onImgDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    if (placing) {
+      const r = img.current!.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width
+      const y = (e.clientY - r.top) / r.height
+      if (x < 0 || x > 1 || y < 0 || y > 1) return
+      e.preventDefault() // giữ tiêu điểm cho ô viết vừa mở
+      setDraft({ x, y })
+      setPlacing(false)
+      return
+    }
     drag.current = { x: e.clientX, y: e.clientY, z, down: true, dy: 0 }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
@@ -161,10 +227,24 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
     }
   }
   const onImgDbl = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (placing || draft) return
     if (z.s > 1) return setZ({ s: 1, x: 0, y: 0 })
     const r = e.currentTarget.getBoundingClientRect()
     setZ({ s: 2, x: r.left + r.width / 2 - e.clientX, y: r.top + r.height / 2 - e.clientY })
   }
+
+  // Lớp ghim trùng khít khung ảnh (đo khung bố cục, không tính phóng to), dịch và phóng cùng ảnh.
+  const [box, setBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = img.current
+    if (!el || !cm.enabled) return
+    const fit = () => setBox({ left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    if (el.parentElement) ro.observe(el.parentElement)
+    return () => ro.disconnect()
+  }, [id, lang, live, cm.enabled])
 
   if (!c) return null
   const q = `?lang=${lang}${phase === 2 ? '&phase=2' : ''}`
@@ -270,13 +350,13 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
             />
           ) : (
             <div
-              className={cn('absolute inset-3 flex touch-none items-center justify-center select-none lg:inset-8', z.s > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in')}
+              className={cn('absolute inset-3 flex touch-none items-center justify-center select-none lg:inset-8', placing ? 'cursor-crosshair' : z.s > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in')}
               onPointerDown={onImgDown}
               onPointerMove={onImgMove}
               onPointerUp={onImgUp}
               onPointerCancel={onImgUp}
               onDoubleClick={onImgDbl}
-              title={JS(L, 'zoomHint')}
+              title={placing ? undefined : JS(L, 'zoomHint')}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -291,6 +371,52 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
                 className="block h-auto max-h-full w-auto max-w-full bg-muted object-contain shadow-xl ring-1 ring-foreground/15 transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]"
                 style={{ translate: `${z.x}px ${z.y}px`, scale: String(z.s) }}
               />
+              {cm.enabled && box && (
+                <div
+                  data-chrome
+                  data-testid="c-pins"
+                  className={cn('pointer-events-none absolute transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]', placing && 'ring-3 ring-primary')}
+                  style={{ ...box, translate: `${z.x}px ${z.y}px`, scale: String(z.s) }}
+                >
+                  {[...shown, ...(seeDone ? hidden : [])].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      data-testid="c-pin"
+                      data-id={t.id}
+                      aria-pressed={t.id === active}
+                      aria-label={`${JS(L, 'cTitle')} ${threads.indexOf(t) + 1}: ${t.name}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onDoubleClick={(e) => e.stopPropagation()}
+                      onClick={() => pick(t.id === active ? null : t.id)}
+                      className={cn(
+                        // Đầu nhọn (góc trái dưới) nằm đúng điểm đã bấm, thân ghim không che điểm đó.
+                        'absolute grid size-7 origin-bottom-left -translate-y-full place-items-center rounded-full rounded-bl-none text-xs font-semibold tabular-nums shadow-md ring-2 ring-background outline-none after:absolute after:-inset-2 hover:z-[1] focus-visible:ring-ring',
+                        placing ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer',
+                        t.resolvedBy ? 'bg-muted text-foreground' : t.scope === 'internal' ? 'bg-foreground text-background' : 'bg-primary text-primary-foreground',
+                        t.id === active && 'z-[2] ring-4',
+                      )}
+                      style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%`, scale: String((t.id === active ? 1.25 : 1) / z.s) }}
+                    >
+                      {threads.indexOf(t) + 1}
+                    </button>
+                  ))}
+                  {draft && (
+                    <span
+                      data-testid="c-draft"
+                      className="absolute grid size-8 origin-bottom-left -translate-y-full place-items-center rounded-full rounded-bl-none bg-primary text-primary-foreground shadow-md ring-2 ring-background"
+                      style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, scale: String(1 / z.s) }}
+                    >
+                      <MessageSquarePlus className="size-4" />
+                    </span>
+                  )}
+                </div>
+              )}
+              {placing && (
+                <p role="status" data-testid="c-hint" className="pointer-events-none absolute top-2 left-1/2 z-[3] w-max max-w-full -translate-x-1/2 rounded-full bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground shadow-lg ring-2 ring-background">
+                  {JS(L, 'cPlace')}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -325,8 +451,108 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, onGo, onC
               {JS(L, 'openCase')}
               <ExternalLink data-icon="inline-end" />
             </Link>
+            {cm.enabled && (
+              <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setTab('comments')} data-testid="jd-comments-m">
+                <MessageSquare data-icon="inline-start" />
+                {JS(L, 'cTitle')}
+                {openN > 0 && <span className="tabular-nums">{openN}</span>}
+              </Button>
+            )}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-lg:hidden">
+          {cm.enabled && (
+            <div className="px-6 pb-4 max-lg:hidden">
+              <ToggleGroup variant="outline" size="sm" spacing={0} className="w-full" aria-label={`${JS(L, 'cInfo')} / ${JS(L, 'cTitle')}`} value={[tab]} onValueChange={(v: string[]) => {
+                if (v[0] === 'info') pick(null)
+                if (v[0]) setTab(v[0] as typeof tab)
+              }}>
+                <ToggleGroupItem value="info" className="flex-1" data-testid="jd-tab-info">
+                  {JS(L, 'cInfo')}
+                </ToggleGroupItem>
+                <ToggleGroupItem value="comments" className="flex-1" data-testid="jd-tab-comments">
+                  <MessageSquare data-icon="inline-start" />
+                  {JS(L, 'cTitle')}
+                  {openN > 0 && <span className="tabular-nums">{openN}</span>}
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          )}
+          {showComments && (
+            <section
+              data-testid="jd-comments"
+              aria-label={JS(L, 'cTitle')}
+              className={cn(
+                'flex min-h-0 flex-1 flex-col bg-background max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-[5] max-lg:max-h-[62dvh] max-lg:rounded-t-3xl max-lg:border-t max-lg:shadow-xl',
+                placing && 'max-lg:hidden', // màn hẹp: nhường chỗ để bấm lên ảnh
+              )}
+            >
+              <header className="flex items-center gap-2 px-4 pt-3 pb-1 lg:hidden">
+                <h3 className="mr-auto text-base font-semibold">{JS(L, 'cTitle')}</h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={JS(L, 'close')}
+                  data-testid="jd-comments-x"
+                  onClick={() => {
+                    pick(null)
+                    setTab('info')
+                  }}
+                >
+                  <X />
+                </Button>
+              </header>
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 [scrollbar-width:thin] max-lg:px-4">
+                {draft ? (
+                  <Composer
+                    L={L}
+                    cm={cm}
+                    text={text}
+                    onText={setText}
+                    scope={scope}
+                    onScope={setScope}
+                    placeholder={JS(L, 'cWrite')}
+                    onCancel={() => setDraft(null)}
+                    onSend={async () => {
+                      const r = await cm.add({ screen: id, ...draft, scope: cm.internal ? scope : 'client', body: text })
+                      if (r.ok) {
+                        setText('')
+                        setDraft(null)
+                        onActive(r.id ?? null)
+                      }
+                      return r
+                    }}
+                  />
+                ) : (
+                  <Button className="w-full" variant={placing ? 'secondary' : 'default'} onClick={() => (placing ? setPlacing(false) : startPlacing())} title={JS(L, 'cAdd')} data-testid="c-add">
+                    {!placing && <MessageSquarePlus data-icon="inline-start" />}
+                    {JS(L, placing ? 'cCancel' : 'cAddShort')}
+                  </Button>
+                )}
+                {active && cm.ready && !threads.some((t) => t.id === active) && (
+                  <p role="alert" data-testid="c-gone" className="pt-4 text-sm text-muted-foreground">
+                    {JS(L, 'cGone')}
+                  </p>
+                )}
+                <ul className="-mx-3 grid gap-1 pt-3">
+                  {[...shown, ...(seeDone ? hidden : [])].map((t) => (
+                    <li key={t.id} className={cn(t.id === active && 'px-3 py-1')}>
+                      <ThreadItem L={L} cm={cm} t={t} no={threads.indexOf(t) + 1} open={t.id === active} onOpen={() => pick(t.id)} onClose={() => pick(null)} link={linkOf(t.id)} />
+                    </li>
+                  ))}
+                </ul>
+                {!threads.length && !draft && !active && <p className="py-6 text-center text-sm text-muted-foreground">{JS(L, 'cEmpty')}</p>}
+                {(hidden.length > 0 || seeDone) && (
+                  <Button variant="ghost" size="sm" className="mt-1 w-full" aria-expanded={seeDone} onClick={() => setSeeDone((v) => !v)} data-testid="c-see-done">
+                    {JS(L, 'cDone')} <span className="tabular-nums">{hidden.length}</span>
+                    <ChevronRight data-icon="inline-end" className={cn('transition-transform', seeDone && 'rotate-90')} />
+                  </Button>
+                )}
+              </div>
+              <footer className="grid border-t px-5 py-3 max-lg:px-3">
+                <InternalAccess L={L} cm={cm} />
+              </footer>
+            </section>
+          )}
+          <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-lg:hidden', showComments && 'hidden')}>
             {sum && c.summary && (
               <dl className="mb-4 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
                 {sum.map((x, i) => (

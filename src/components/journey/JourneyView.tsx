@@ -7,7 +7,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Info, Languages, Maximize, Minus, Plus, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Info, Languages, Maximize, MessageSquare, Minus, Plus, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -17,7 +17,9 @@ import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
 import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
+import { useComments } from '@/lib/comments/client'
 import { cn } from '@/lib/utils'
+import { CommentList } from './CommentParts'
 import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
 import { JourneyPalette, type PalItem } from './JourneyPalette'
 import { JS } from './strings'
@@ -72,6 +74,22 @@ export function JourneyView() {
     [lanes, tx],
   )
 
+  // --- Bình luận (v3.19): số chưa xử lý trên từng màn và trên nút nhánh đang thu gọn -----------------------------
+  const cm = useComments()
+  const [active, setActive] = useState<string | null>(() => sp.get('comment'))
+  const [listOn, setListOn] = useState(false)
+  const notes = useMemo(() => {
+    const m: Record<string, number> = {}
+    for (const t of cm.threads)
+      if (!t.resolvedBy) {
+        m[t.screen] = (m[t.screen] ?? 0) + 1
+        const b = WHERE[t.screen]?.branch
+        if (b) m[`b:${b}`] = (m[`b:${b}`] ?? 0) + 1
+      }
+    return m
+  }, [cm.threads])
+  const notesOpen = cm.threads.filter((t) => !t.resolvedBy).length
+
   // --- Camera ----------------------------------------------------------------------------------------------
   const vp = useRef<HTMLDivElement>(null)
   const world = useRef<HTMLDivElement>(null)
@@ -91,6 +109,10 @@ export function JourneyView() {
 
   /** Vẽ bản đồ thu nhỏ và ghi % (gọi sau mỗi lần camera ghi transform). Ẩn bản đồ khi đã thấy toàn bộ. */
   const drawHud = useCallback((cam: Cam) => {
+    // Số bình luận giữ cỡ đọc được khi thu nhỏ sơ đồ (đổi theo nấc 0,25 để không tính lại kiểu ở mỗi khung hình).
+    const inv = String(Math.ceil(Math.min(3, Math.max(1, 1 / cam.scale)) * 4) / 4)
+    const w = world.current
+    if (w && w.style.getPropertyValue('--inv') !== inv) w.style.setProperty('--inv', inv)
     if (pct.current) pct.current.textContent = `${Math.round(cam.scale * 100)}%`
     const cv = mini.current
     const wrap = miniWrap.current
@@ -249,10 +271,11 @@ export function JourneyView() {
       if (mode === 'rows') q.set('layout', mode)
       if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
+      if (d && active) q.set('comment', active)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
     },
-    [lang, phase, mode, embed],
+    [lang, phase, mode, embed, active],
   )
   const pushed = useRef(false)
   /** Thẻ đã bấm: màn nhắc lại thì khi đóng, ảnh bay về đúng chỗ đó chứ không về màn gốc. */
@@ -265,12 +288,14 @@ export function JourneyView() {
       pushed.current = false
       const d = new URLSearchParams(window.location.search).get('detail')
       setDetail(d && CASES[d] && WHERE[d] ? d : null)
+      setActive(new URLSearchParams(window.location.search).get('comment'))
     }
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
   }, [])
   /** Mở màn chi tiết; mở sẵn nhánh và phase của màn để khi đóng, ảnh bay về đúng thẻ. */
-  const openDetail = (id: string, node = id) => {
+  const openDetail = (id: string, node = id, comment: string | null = null) => {
+    setActive(comment)
     origin.current = { id, node }
     const w = WHERE[id]
     const ph: Phase = w?.lane.phase === 2 ? 2 : phase
@@ -284,6 +309,7 @@ export function JourneyView() {
     setDetail(id)
   }
   const closeDetail = () => {
+    setActive(null)
     if (pushed.current) {
       pushed.current = false
       window.history.back()
@@ -459,6 +485,13 @@ export function JourneyView() {
             {JS(L, 'ph12')}
           </ToggleGroupItem>
         </ToggleGroup>
+        {cm.enabled && (
+          <Button variant="outline" size="sm" data-testid="j-comments" aria-expanded={listOn} onClick={() => setListOn((v) => !v)}>
+            <MessageSquare data-icon="inline-start" />
+            {JS(L, 'cTitle')}
+            {notesOpen > 0 && <span className="tabular-nums">{notesOpen}</span>}
+          </Button>
+        )}
         <Button variant="outline" size="sm" data-testid="j-expand" onClick={() => setOpen(allOpen ? new Set() : new Set(allBranches))}>
           {allOpen ? <ChevronsDownUp data-icon="inline-start" /> : <ChevronsUpDown data-icon="inline-start" />}
           {JS(L, allOpen ? 'collapse' : 'expand')}
@@ -581,6 +614,12 @@ export function JourneyView() {
             >
               <span className="min-w-0 truncate">{tx(c.title)}</span>
               <span className="flex-none text-muted-foreground tabular-nums">{c.count}</span>
+              {!c.open && notes[`b:${c.branch}`] > 0 && (
+                <span data-testid="j-chip-notes" className="flex flex-none items-center gap-1 rounded-full bg-primary px-1.5 text-primary-foreground tabular-nums" aria-label={JS(L, 'cCount', notes[`b:${c.branch}`])}>
+                  <MessageSquare className="size-3" />
+                  {notes[`b:${c.branch}`]}
+                </span>
+              )}
               <ChevronDown className={cn('size-3.5 flex-none transition-transform duration-200', !c.open && '-rotate-90')} />
             </button>
           ))}
@@ -630,6 +669,17 @@ export function JourneyView() {
                   )}
                   style={{ width: CW, height: CH }}
                 />
+                {!ref && notes[id] > 0 && (
+                  <span
+                    data-testid="j-notes"
+                    aria-label={JS(L, 'cCount', notes[id])}
+                    className="absolute right-1.5 flex h-6 origin-top-right scale-[var(--inv,1)] items-center gap-1 rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground tabular-nums shadow-md ring-2 ring-background"
+                    style={{ top: HEAD + 6 }}
+                  >
+                    <MessageSquare className="size-3" />
+                    {notes[id]}
+                  </span>
+                )}
               </button>
             )
           })}
@@ -676,6 +726,16 @@ export function JourneyView() {
           <Button variant="outline" size="icon-sm" aria-label={JS(L, 'helpT')} className="absolute top-3 left-3 z-10 bg-background" onClick={() => setHelp(true)} data-testid="j-help-btn">
             <Info />
           </Button>
+        )}
+
+        {listOn && cm.enabled && (
+          <CommentList
+            L={L}
+            cm={cm}
+            screenTitle={title}
+            onClose={() => setListOn(false)}
+            onPick={(t) => openDetail(t.screen, t.screen, t.id)}
+          />
         )}
 
         <div ref={miniWrap} data-testid="j-mini" data-noscroll className="absolute bottom-3 left-3 z-10 overflow-hidden rounded-2xl bg-background/95 shadow-sm ring-1 ring-foreground/10 transition-opacity duration-200" style={{ opacity: 0 }}>
@@ -740,6 +800,9 @@ export function JourneyView() {
           seq={seq}
           chips={dChips}
           cardRect={cardRect}
+          cm={cm}
+          active={active}
+          onActive={setActive}
           onGo={openDetail}
           onClose={closeDetail}
         />
