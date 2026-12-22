@@ -8,12 +8,13 @@ import { Phone } from '@/components/phone/Phone'
 import { PORTED } from '@/cases/defs'
 import { getCase, resolveCase } from '@/cases/registry'
 import { parseView } from '@/lib/url-state'
+import { OPTS, type Opt } from '@/lib/sim/types'
 
 /** Máy đứng một mình, thu nhỏ cho vừa khung (iframe), không phóng to quá 100%. */
 export function EmbedPhone({ id }: { id: string }) {
   const sp = useSearchParams()
   const view = parseView(sp)
-  const opt = sp.get('opt') === 'B' ? 'B' : null
+  const opt = (OPTS as readonly string[]).includes(sp.get('opt') ?? '') ? (sp.get('opt') as Opt) : null
   const r = resolveCase(id, view.phase)
   const or = getCase(r.id)?.landscape ? view.or : 'port'
   const wrap = useRef<HTMLDivElement>(null)

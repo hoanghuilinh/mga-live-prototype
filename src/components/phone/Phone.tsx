@@ -19,6 +19,7 @@ import { createSim } from '@/lib/sim/store'
 import { LAND_INSET } from '@/components/phone/live/geometry'
 import { PhoneEnv, SimContext } from '@/lib/sim/context'
 import type { CaseSetup } from '@/lib/sim/store'
+import type { Opt } from '@/lib/sim/types'
 import type { Device, Lang, Orientation } from '@/lib/url-state'
 
 const SHEETS = ['cmenu', 'tileMenu', 'coverSheet', 'coverLib', 'thumbSheet', 'thumbLib', 'mediaPick', 'mediaPrev', 'shareMenu', 'coverMenu', 'parts', 'fanInvite', 'share', 'osShare']
@@ -45,7 +46,7 @@ type Props = {
   or: Orientation
   lang: Lang
   /** Phương án trên trang so sánh (?opt=), chỉ dùng trong /embed. */
-  opt?: 'B' | null
+  opt?: Opt
 }
 
 export function Phone({ id, def, p2, dev, or, lang, opt = null }: Props) {

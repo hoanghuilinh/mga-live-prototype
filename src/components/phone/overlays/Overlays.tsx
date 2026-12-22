@@ -233,6 +233,20 @@ function CoverMenu({ a }: { a: Acts }) {
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
   const d = useSim((x) => fmt(x.now - x.coverStart))
   const c = useSim((x) => x.coverC)
+  const opt = useSim((x) => x.opt)
+  // Trang so sánh media-controls: cùng khung với menu chia sẻ (tiêu đề, 変更 trước, mục kết thúc sau).
+  if (opt === 'M1' || opt === 'M2')
+    return (
+      <Sheet label={t('coverOn')} onClose={a.close} testId="cover-menu">
+        <MenuHead thumb={c} title={t('coverOn')} sub={d} />
+        <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.coverChange} testId="cover-change" />
+        {opt === 'M1' ? (
+          <SheetItem icon={<Square />} title={t('coverStop')} desc={t('toCameraDesc')} onClick={a.toCamera} destructive testId="cover-to-camera" />
+        ) : (
+          <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
+        )}
+      </Sheet>
+    )
   return (
     <Sheet label={t('coverLive')} onClose={a.close} testId="cover-menu">
       <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
@@ -245,6 +259,19 @@ function CoverMenu({ a }: { a: Acts }) {
       <SheetItem icon={<Video />} title={t('toCameraItem')} onClick={a.toCamera} testId="cover-to-camera" />
       <SheetItem icon={<RefreshCcw />} title={t('coverChangeItem')} onClick={a.coverChange} testId="cover-change" />
     </Sheet>
+  )
+}
+
+/** Đầu menu nội dung đang phát (so sánh media-controls): ảnh nhỏ 40 bo 8, tên trạng thái, thời gian. */
+function MenuHead({ thumb, title, sub }: { thumb: string; title: string; sub: string }) {
+  return (
+    <div className="flex w-full items-center gap-3.5 px-4 py-[15px]">
+      <span aria-hidden className="ph-fill size-10 shrink-0 rounded-[8px] bg-black bg-cover!" style={{ backgroundImage: `url(/assets/${thumb}.webp)` }} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-base leading-[22px] font-medium">{title}</span>
+        <span className="text-sm leading-5 text-muted-foreground tabular-nums">{sub}</span>
+      </span>
+    </div>
   )
 }
 
@@ -481,6 +508,7 @@ function ShareMenu({ a }: { a: Acts }) {
   const { lang } = usePhoneEnv()
   const t = (k: Parameters<typeof tr>[1]) => tr(lang, k)
   const sh = useSim(myShare)
+  const opt = useSim((x) => x.opt)
   const d = useSim((x) => (x.share ? fmt(x.now - x.share.start) : ''))
   if (!sh) return null
   const v = sh.kind === 'video'
@@ -498,7 +526,7 @@ function ShareMenu({ a }: { a: Acts }) {
         </span>
       </div>
       <SheetItem icon={<RefreshCcw />} title={t('changeShare')} onClick={a.shareMenuChange} testId="share-change" />
-      <SheetItem icon={<Square />} title={t('stopShare')} onClick={a.shareStop} destructive testId="share-stop" />
+      <SheetItem icon={<Square />} title={t('stopShare')} onClick={a.shareStop} destructive={opt !== 'M2'} testId="share-stop" />
     </Sheet>
   )
 }

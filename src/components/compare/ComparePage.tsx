@@ -9,6 +9,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { COMPARE } from '@/data/compare'
+import type { Opt } from '@/lib/sim/types'
 import { caseHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 
 const UI = {
@@ -42,7 +43,7 @@ export function ComparePage({ topic }: { topic: string }) {
   }, [caseId, lang, L, t.cases])
 
   const cur = t.cases.find((c) => c.id === caseId)!
-  const src = (opt: 'B' | null) => `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
+  const src = (opt: Opt) => `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
 
   return (
     <div className="min-h-dvh bg-background text-foreground">

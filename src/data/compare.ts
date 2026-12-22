@@ -2,10 +2,12 @@
 // Mỗi phương án là điện thoại thật: iframe /embed/<case>?opt=<A|B>; bản hiện tại không có opt.
 // Chữ phần trình bày: ja (chế độ 日本語) và vi (chế độ English, dành cho team).
 
+import type { Opt } from '@/lib/sim/types'
+
 type T = { ja: string; vi: string }
 
 export type CompareOption = {
-  opt: 'B' | null
+  opt: Opt
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -96,6 +98,92 @@ export const COMPARE: Record<string, CompareTopic> = {
           vi: 'App lớn trên điện thoại không có sẵn tính năng lên sóng bằng video chờ. Gần nhất là cảnh "Be right back" của OBS và tính năng giữ phòng khi rớt mạng của Twitch: màn live giữ nguyên, chỉ thay hình (quan sát giao diện và bài viết, không có tài liệu chính thức).',
         },
         url: 'https://streamscharts.com/news/twitch-mobile-livestreaming-updates-explained',
+      },
+    ],
+  },
+  'media-controls': {
+    title: { ja: 'ふた絵と共有：ピル・メニュー・タイルのラベルを統一', vi: 'Video chờ và chia sẻ: thống nhất viên, menu, nhãn trên ô' },
+    question: {
+      ja: 'ふた絵（A6）と写真・動画の共有（A19）はどちらも「自分の枠に映像の代わりに流しているもの」なのに、見た目と操作がばらばら：ピルのアイコン（⇄ と赤い■）、タイルのラベル（黒の角丸「ふた絵」と緑のピル「共有中」、位置も違う）、メニューの順序（ふた絵は「カメラに切り替える」が先、共有は「変更」が先）、ラベル（「ふた絵を変更」と「変更」）、写真なのに「ふた絵映像を配信中」。どこまで揃えるか。',
+      vi: 'Video chờ (A6) và chia sẻ ảnh/video (A19) đều là "thứ đang phát thay cho camera của mình" nhưng nhìn và thao tác khác nhau: icon trên viên (⇄ và ô vuông đỏ), nhãn trên ô (khối đen bo nhỏ "ふた絵" và viên xanh "共有中", lệch vị trí), thứ tự menu (video chờ: カメラに切り替える trước; chia sẻ: 変更 trước), chữ ("ふた絵を変更" và "変更"), chọn ảnh vẫn ghi "ふた絵映像を配信中" (映像 là video). Thống nhất tới đâu?',
+    },
+    cases: [
+      { id: 'a6', label: { ja: 'A6 ふた絵で配信中', vi: 'A6 Đang phát video chờ' }, hint: { ja: 'ピルを押してメニューを開く', vi: 'Bấm viên để mở menu' } },
+      { id: 'a19', label: { ja: 'A19 動画を共有中', vi: 'A19 Đang chia sẻ video' }, hint: { ja: 'ピルを押してメニューを開く', vi: 'Bấm viên để mở menu' } },
+      { id: 'a17', label: { ja: 'A17 写真を共有する', vi: 'A17 Chia sẻ ảnh' }, hint: { ja: '写真を選んで共有、ピルを確認', vi: 'Chọn ảnh, chia sẻ, xem viên' } },
+    ],
+    options: [
+      {
+        opt: null,
+        name: { ja: '現在：別々の形', vi: 'Hiện tại: mỗi thứ một kiểu' },
+        tag: { ja: '現在', vi: 'Hiện tại' },
+        how: {
+          ja: 'ふた絵：ピル「⇄ 00:12 ⌃」、タイルは黒の角丸「ふた絵」、メニューは「カメラに切り替える／ふた絵を変更」。共有：ピル「赤■ 00:12 ⌃」、タイルは緑のピル「共有中」、メニューは「変更／共有を停止（赤）」。',
+          vi: 'Video chờ: viên "⇄ 00:12 ⌃", ô có khối đen "ふた絵", menu カメラに切り替える / ふた絵を変更. Chia sẻ: viên "■ đỏ 00:12 ⌃", ô có viên xanh "共有中", menu 変更 / 共有を停止 (đỏ).',
+        },
+        pros: [{ ja: 'すでに実装済み', vi: 'Đã có sẵn' }],
+        cons: [
+          { ja: '同じ役割なのに見た目・順序・言葉が違い、覚え直しが必要', vi: 'Cùng vai trò nhưng khác hình, thứ tự, chữ: phải học lại hai lần' },
+          { ja: '写真のふた絵でも「映像」と表示', vi: 'Video chờ là ảnh vẫn ghi 映像 (video)' },
+          { ja: 'ピルからは何を流しているか分からない', vi: 'Nhìn viên không biết đang phát gì' },
+        ],
+      },
+      {
+        opt: 'M1',
+        name: { ja: 'A：完全に統一（停止で揃える）', vi: 'A: thống nhất hoàn toàn (cùng là "dừng")' },
+        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        pick: true,
+        how: {
+          ja: 'ピルは両方「流している画像の丸いサムネイル＋時間＋⌃」。タイルは両方、緑のピル（アイコン＋「ふた絵」／「共有中」）を同じ位置に。メニューも同じ形：上に内容、「変更」、最後に赤い「停止」（ふた絵は「ふた絵を停止：カメラに切り替わります」、3・2・1 のあとカメラへ）。',
+          vi: 'Viên: cả hai là "ảnh tròn nhỏ của thứ đang phát + thời gian + ⌃". Ô: cả hai viên xanh (icon + ふた絵 / 共有中) cùng vị trí. Menu cùng khung: đầu là nội dung, rồi 変更, cuối là mục dừng màu đỏ (video chờ: "ふた絵を停止: カメラに切り替わります", đếm 3, 2, 1 rồi sang camera).',
+        },
+        pros: [
+          { ja: '一度覚えれば両方使える（形・位置・順序・言葉が同じ）', vi: 'Học một lần dùng cho cả hai: hình, vị trí, thứ tự, chữ giống nhau' },
+          { ja: 'サムネイルで何を流しているか一目で分かる', vi: 'Nhìn ảnh nhỏ trên viên là biết đang phát gì' },
+          { ja: 'Zoom の「共有の停止」と同じく、終了は赤で最後に', vi: 'Giống Zoom: nút dừng màu đỏ, nằm cuối' },
+        ],
+        cons: [
+          { ja: '「ふた絵を停止」がカメラに戻ることは説明文で補う必要', vi: 'Cần dòng mô tả để biết "dừng video chờ" là quay về camera' },
+        ],
+      },
+      {
+        opt: 'M2',
+        name: { ja: 'B：形は統一、行き先の言葉は別', vi: 'B: cùng hình, giữ chữ theo đích đến' },
+        tag: { ja: '穏やか', vi: 'Nhẹ nhàng' },
+        how: {
+          ja: 'ピル・タイルのラベル・メニューの形と順序は A と同じ。最後の項目は赤にせず、ふた絵は「カメラに切り替える」、共有は「共有を停止」（Google Meet の「画面共有を停止」のように通常色）。',
+          vi: 'Viên, nhãn trên ô, khung và thứ tự menu giống A. Mục cuối không đỏ: video chờ giữ "カメラに切り替える", chia sẻ "共有を停止" (màu thường, như Google Meet).',
+        },
+        pros: [
+          { ja: '行き先（カメラ）がそのまま書いてあり説明不要', vi: 'Ghi thẳng đích đến (camera), không cần mô tả' },
+          { ja: '赤が減り、配信中の操作が落ち着いて見える', vi: 'Bớt màu đỏ, menu trong buổi live nhẹ mắt hơn' },
+        ],
+        cons: [
+          { ja: '最後の項目の言葉が2種類残る', vi: 'Mục cuối vẫn hai cách nói' },
+          { ja: '共有の停止が目立たなくなる', vi: 'Nút dừng chia sẻ kém nổi hơn' },
+        ],
+      },
+    ],
+    research: [
+      {
+        text: {
+          ja: 'Zoom：共有中は画面上に小さなツールバーが出て、その下に赤い「共有の停止」（公式ページ）。',
+          vi: 'Zoom: khi chia sẻ có thanh công cụ nhỏ, bên dưới là nút đỏ Stop Share (trang chính thức).',
+        },
+        url: 'https://explore.zoom.us/en/products/meetings/features/screen-sharing/',
+      },
+      {
+        text: {
+          ja: 'Google Meet：共有中は右下の「画面を共有しています」から「共有を停止」。止める操作は通常色のメニュー項目（ヘルプ、PC 版）。モバイルは「共有を停止」。',
+          vi: 'Google Meet: khi trình bày, bấm "You are presenting" ở góc rồi "Stop presenting", mục màu thường (trang trợ giúp, bản máy tính). Điện thoại ghi "Stop sharing".',
+        },
+        url: 'https://support.google.com/meet/answer/9308856',
+      },
+      {
+        text: {
+          ja: 'iOS の画面収録・ブロードキャストは、何を流していても同じ赤いインジケータと同じ停止操作（画面の観察）。TikTok LIVE・Instagram Live にふた絵に当たる機能の公式説明は見つからず、OBS の「Be right back」シーンも通常の映像ソースと同じ切り替え方。',
+          vi: 'iOS: ghi màn hình hay phát sóng thì cùng một chỉ báo đỏ và một cách dừng, dù đang phát gì (quan sát giao diện). TikTok LIVE, Instagram Live không có tài liệu chính thức cho tính năng giống video chờ; cảnh "Be right back" của OBS cũng bật tắt như mọi nguồn hình khác.',
+        },
       },
     ],
   },

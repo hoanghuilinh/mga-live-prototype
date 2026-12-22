@@ -1,4 +1,8 @@
 // Trạng thái mô phỏng của điện thoại (S của v2.29). Chỉ khai báo phần đã port; thêm dần theo từng đợt.
+/** Phương án trên trang so sánh (?opt=): B của standby-golive; M1, M2 của media-controls (v3.12). */
+export type Opt = 'B' | 'M1' | 'M2' | null
+export const OPTS = ['B', 'M1', 'M2'] as const
+
 export type Host = {
   id: string
   name: string
@@ -122,7 +126,7 @@ export type SimState = {
   /** Đếm ngược để làm gì: lên sóng từ màn chuẩn bị (start) hay chuyển video chờ sang camera (camera). */
   cdGo: 'start' | 'camera'
   /** Phương án đang thử trên trang so sánh /compare (tham số ?opt=); null là bản chính. */
-  opt: 'B' | null
+  opt: Opt
   /** Đối tượng của overlay đang mở (bình luận, ô video). */
   ov: { id: number | string } | null
   lastHidden: number | null
