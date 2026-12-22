@@ -8,6 +8,8 @@ type T = { ja: string; vi: string }
 
 export type CompareOption = {
   opt: Opt
+  /** Toàn cảnh luồng: cách xếp nhánh (?layout=), thay cho opt. */
+  layout?: 'tree' | 'rows'
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -22,6 +24,8 @@ export type CompareTopic = {
   question: T
   cases: { id: string; label: T; hint: T }[]
   options: CompareOption[]
+  /** So sánh trang /journey (khung rộng, xếp dọc) thay vì điện thoại; id của case là giá trị ?open=. */
+  journey?: boolean
   /** Các app lớn làm thế nào (ngắn, có nguồn). */
   research: { text: T; url?: string }[]
 }
@@ -168,6 +172,102 @@ export const COMPARE: Record<string, CompareTopic> = {
         text: {
           ja: 'iOS の画面収録・ブロードキャストは、何を流していても同じ赤いインジケータと同じ停止操作（画面の観察）。TikTok LIVE・Instagram Live にふた絵に当たる機能の公式説明は見つからず、OBS の「Be right back」シーンも通常の映像ソースと同じ切り替え方。',
           vi: 'iOS: ghi màn hình hay phát sóng thì cùng một chỉ báo đỏ và một cách dừng, dù đang phát gì (quan sát giao diện). TikTok LIVE, Instagram Live không có tài liệu chính thức cho tính năng giống video chờ; cảnh "Be right back" của OBS cũng bật tắt như mọi nguồn hình khác.',
+        },
+      },
+    ],
+  },
+  'journey-lines': {
+    journey: true,
+    title: { ja: '全体フロー：ブランチの並べ方と線', vi: 'Toàn cảnh luồng: cách xếp nhánh và dây nối' },
+    question: {
+      ja: '今は、開いたブランチがすべて横一列に並ぶため、元の画面から遠く離れ、線が長く平行に走って重なります。線の始点もボタンや画面に触れておらず、途切れて見えます。どう並べるか。',
+      vi: 'Hiện tại mọi nhánh mở ra dồn vào một hàng ngang nên trôi xa màn gốc, dây dài chạy song song và đè nhau; dây lại bắt đầu từ khoảng trống, không chạm nút hay màn nào, nên trông như bị đứt. Xếp lại thế nào?',
+    },
+    cases: [
+      { id: 'all', label: { ja: 'すべて展開', vi: 'Mở hết' }, hint: { ja: 'ドラッグで移動、Ctrl＋スクロールで拡大縮小。画面にカーソルを合わせるとつながりが強調されます。', vi: 'Kéo để di chuyển, Ctrl + cuộn để phóng. Rê chuột lên một màn để thấy đường nối của nó.' } },
+      { id: 'a2-opt,a8-share', label: { ja: '2つ展開', vi: 'Mở 2 nhánh' }, hint: { ja: '普段の見方に近い状態。', vi: 'Gần với cách xem hằng ngày.' } },
+      { id: 'none', label: { ja: '折りたたみ', vi: 'Thu gọn' }, hint: { ja: 'ボタンを押して展開してみてください。', vi: 'Bấm các nút dưới màn để mở thử.' } },
+    ],
+    options: [
+      {
+        opt: null,
+        layout: 'tree',
+        name: { ja: 'A：画面の下にツリー', vi: 'A: cây ngay dưới từng màn' },
+        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        pick: true,
+        how: {
+          ja: 'ブランチは元の画面の真下に、フォルダのツリーのように縦に並ぶ。1本の幹から短い枝が出て、ボタンまたは枠に必ず触れる。開くとボタンがその場で枠に変わる。メインの流れは太い線。',
+          vi: 'Nhánh xếp dọc ngay dưới màn gốc như cây thư mục: một thân dây chung, mỗi nhánh một nét ngắn chạm đúng vào nút hoặc khung. Mở thì nút biến thành khung tại chỗ. Trục chính là nét đậm hơn.',
+        },
+        pros: [
+          { ja: '線が交差することも重なることもない', vi: 'Dây không bao giờ cắt nhau hay đè nhau' },
+          { ja: 'どの画面のブランチかが位置だけで分かる', vi: 'Nhìn vị trí là biết nhánh thuộc màn nào' },
+          { ja: 'ツリー・組織図と同じで、説明なしで読める', vi: 'Giống cây thư mục, sơ đồ tổ chức nên không cần giải thích' },
+        ],
+        cons: [
+          { ja: '開くと次の画面が右へずれる', vi: 'Mở nhánh thì các màn sau trên trục dịch sang phải' },
+          { ja: 'ブランチの多い A8 は縦に長くなる', vi: 'A8 nhiều nhánh nên cột dài xuống dưới' },
+        ],
+      },
+      {
+        opt: null,
+        layout: 'rows',
+        name: { ja: 'B：線なしの行', vi: 'B: mỗi nhánh một hàng, không dây' },
+        tag: { ja: '別案', vi: 'Phương án khác' },
+        how: {
+          ja: 'メインの流れは動かさず、開いたブランチを1行ずつ下に並べる。下へ伸びる線はなく、枠の先頭の「元の画面 A8」で示す（押すと元の画面へ移動）。',
+          vi: 'Trục chính đứng yên, mỗi nhánh mở là một hàng riêng bên dưới, bằng bề ngang nhau. Không có dây đi xuống; đầu khung ghi "Từ A8", bấm thì bay về màn gốc.',
+        },
+        pros: [
+          { ja: '線が最も少なく、表のように読める', vi: 'Ít dây nhất, đọc như bảng' },
+          { ja: 'メインの流れの位置が変わらない', vi: 'Trục chính không xê dịch khi mở nhánh' },
+        ],
+        cons: [
+          { ja: 'つながりは文字を読まないと分からない', vi: 'Phải đọc chữ mới biết nhánh từ màn nào' },
+          { ja: '全部開くと、下の行は元の画面から遠い', vi: 'Mở hết thì các hàng dưới cách xa màn gốc' },
+        ],
+      },
+      {
+        opt: null,
+        name: { ja: '現在', vi: 'Hiện tại' },
+        tag: { ja: '今の表示', vi: 'Bản đang dùng' },
+        how: {
+          ja: 'ブランチはすべて横一列。元の画面から長い折れ線でつなぐ。',
+          vi: 'Mọi nhánh nằm trên một hàng ngang, nối về màn gốc bằng dây gấp khúc dài.',
+        },
+        pros: [{ ja: '開閉しても枠の位置が変わらない', vi: 'Khung giữ nguyên chỗ khi mở, đóng nhánh khác' }],
+        cons: [
+          { ja: '線の始点が宙に浮き、途切れて見える', vi: 'Đầu dây lơ lửng, trông như bị đứt' },
+          { ja: '線が長く、平行・重なりで追えない', vi: 'Dây dài, song song và đè nhau, khó lần theo' },
+        ],
+      },
+    ],
+    research: [
+      {
+        text: {
+          ja: 'FigJam：コネクタの端は図形の辺に吸着する（ヘルプ）。線の端が必ず物に触れるのが基本。',
+          vi: 'FigJam: đầu dây bám vào cạnh của hình (trang trợ giúp). Nguyên tắc chung: đầu dây luôn chạm vào một vật.',
+        },
+        url: 'https://help.figma.com/hc/en-us/articles/1500004414542',
+      },
+      {
+        text: {
+          ja: 'Miro：組織図は自動レイアウトでカードを並べる（ヘルプ）。親子が隣り合うツリー型は A 案と同じ考え方。',
+          vi: 'Miro: sơ đồ tổ chức tự xếp thẻ bằng auto layout (trang trợ giúp). Dạng cây, con nằm cạnh cha, cùng cách nghĩ với phương án A.',
+        },
+        url: 'https://help.miro.com/hc/en-us/articles/18234332086034-Org-chart',
+      },
+      {
+        text: {
+          ja: 'ELK（図の自動配置ライブラリ）：レイヤー方式は「交差の最小化」を独立した工程として持つ。交差を減らすことが読みやすさの基本。',
+          vi: 'ELK (thư viện tự xếp sơ đồ): thuật toán theo lớp có hẳn một bước giảm số dây cắt nhau trước khi vẽ dây.',
+        },
+        url: 'https://eclipse.dev/elk/blog/posts/2025/25-08-21-layered.html',
+      },
+      {
+        text: {
+          ja: '画面フロー図の線の引き方について、Nielsen Norman Group の公式な基準は見つかりませんでした。A・B は上記の考え方からの提案です。',
+          vi: 'Em không tìm thấy quy tắc chính thức của Nielsen Norman Group về cách đi dây trong sơ đồ màn hình; A và B là đề xuất dựa trên các cách làm ở trên.',
         },
       },
     ],

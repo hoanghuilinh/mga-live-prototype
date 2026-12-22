@@ -15,7 +15,7 @@ import { CASES, memberNames } from '@/cases/registry'
 import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/journey'
 import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
-import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GNode } from '@/lib/journey-layout'
+import { CH, CHIP_H, connectorPath, CW, HEAD, JLAYOUTS, layoutJourney, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
 import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
@@ -54,12 +54,17 @@ export function JourneyView() {
   const title = useCallback((id: string) => memberNames(ja ? CASES[id].title.ja : CASES[id].title.vi, ja), [ja])
 
   const lanes = useMemo(() => lanesFor(phase), [phase])
+  // Trang so sánh /compare/journey-lines: ?layout=tree|rows, &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
+  const mode: JLayout = JLAYOUTS.find((m) => m === sp.get('layout')) ?? null
+  const embed = sp.get('embed') === '1'
   const [open, setOpen] = useState<Set<string>>(() => {
+    const o = sp.get('open')
+    if (o) return new Set(o === 'all' ? lanes.flatMap((l) => l.branches.map((b) => b.id)) : o.split(','))
     const n = sp.get('detail') ?? sp.get('node')
     const w = n ? WHERE[n] : undefined
     return new Set(w?.branch ? [w.branch] : [])
   })
-  const graph = useMemo(() => layoutJourney(lanes, open), [lanes, open])
+  const graph = useMemo(() => layoutJourney(lanes, open, mode), [lanes, open, mode])
   const allBranches = useMemo(() => lanes.flatMap((l) => l.branches.map((b) => b.id)), [lanes])
   const allOpen = allBranches.every((b) => open.has(b))
   const seq = useMemo<SeqItem[]>(
@@ -147,7 +152,7 @@ export function JourneyView() {
     const op = w?.branch && !open.has(w.branch) ? new Set(open).add(w.branch) : open
     if (ph !== phase) setPhase(ph)
     if (op !== open) setOpen(op)
-    const n = layoutJourney(lanesFor(ph), op).nodes.find((x) => x.id === id)
+    const n = layoutJourney(lanesFor(ph), op, mode).nodes.find((x) => x.id === id)
     if (!n) return
     focusNode(n, animate)
     setHi(id)
@@ -170,7 +175,7 @@ export function JourneyView() {
     const node = sp.get('node') ?? sp.get('detail')
     const n = node ? graphRef.current.nodes.find((x) => x.id === node) : undefined
     if (n) focusNode(n, false)
-    else cam.flyTo(0, 0, 1, false)
+    else cam.flyTo(0, 0, Math.min(1, Number(sp.get('z')) || 1), false)
     return () => {
       cam.destroy()
       camera.current = null
@@ -222,7 +227,7 @@ export function JourneyView() {
     }
     const n = new Set(open).add(b)
     setOpen(n)
-    const box = layoutJourney(lanes, n).boxes.find((x) => x.id === b)
+    const box = layoutJourney(lanes, n, mode).boxes.find((x) => x.id === b)
     if (!c || !box) return
     before.current[b] = { ...c.cam }
     c.focusBounds({ x: box.x - 24, y: box.y - 120, width: box.w + 48, height: box.h + 144 }, true, Math.min(1, Math.max(c.cam.scale, 0.5)))
@@ -238,11 +243,13 @@ export function JourneyView() {
       const q = new URLSearchParams()
       if (lang === 'en') q.set('lang', 'en')
       if (ph === 2) q.set('phase', '2')
+      if (mode) q.set('layout', mode)
+      if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
     },
-    [lang, phase],
+    [lang, phase, mode, embed],
   )
   const pushed = useRef(false)
   useEffect(() => {
@@ -340,9 +347,9 @@ export function JourneyView() {
     if (!w) return
     w.classList.toggle('tracing', !!id)
     w.querySelectorAll<SVGPathElement>('[data-edge]').forEach((p) => {
-      const on = !!id && (p.dataset.from === id || p.dataset.to === id)
+      const on = !!id && (p.dataset.from === id || p.dataset.to === id || !!p.dataset.via?.split(' ').includes(id))
       p.classList.toggle('on', on)
-      p.setAttribute('marker-end', `url(#${on ? 'jm-on' : p.dataset.error ? 'jm-err' : 'jm'})`)
+      if (!p.dataset.edge!.endsWith(':trunk')) p.setAttribute('marker-end', `url(#${on ? 'jm-on' : p.dataset.error ? 'jm-err' : 'jm'})`)
     })
     w.querySelectorAll<HTMLElement>('[data-label]').forEach((l) => l.classList.toggle('on', !!id && (l.dataset.from === id || l.dataset.to === id)))
   }
@@ -423,7 +430,7 @@ export function JourneyView() {
 
   return (
     <div className="flex h-dvh flex-col bg-background">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5">
+      <header className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5', embed && 'hidden')}>
         <Link href={caseHref('a1', { ...DEFAULT_VIEW, lang, phase })} className={buttonVariants({ variant: 'ghost', size: 'sm' })} data-testid="j-back">
           <ArrowLeft data-icon="inline-start" />
           {JS(L, 'back')}
@@ -488,6 +495,11 @@ export function JourneyView() {
                 style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
               >
                 <header className="flex h-16 items-center gap-2 pr-3 pl-7">
+                  {mode === 'rows' && (
+                    <Button variant="outline" size="xs" className="bg-background" data-testid="j-region-from" onClick={() => flyTo(b.from)}>
+                      {JS(L, 'from')} {b.from.toUpperCase()}
+                    </Button>
+                  )}
                   <h3 className={cn('truncate text-sm font-medium', b.error && 'text-destructive')}>{tx(b.title)}</h3>
                   <span className="text-xs text-muted-foreground tabular-nums">{JS(L, 'screens', b.count)}</span>
                   <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label={JS(L, 'closeBranch')} data-testid="j-region-x" onClick={() => toggleBranch(b.id)}>
@@ -518,14 +530,15 @@ export function JourneyView() {
                 data-from={e.from}
                 data-to={e.to}
                 data-error={e.error ? '1' : undefined}
-                d={connectorPath(e.points)}
+                data-via={e.via?.join(' ')}
+                d={connectorPath(e.points, e.full)}
                 pathLength={1}
                 fill="none"
-                strokeWidth={1}
-                markerEnd={`url(#${e.error ? 'jm-err' : 'jm'})`}
+                strokeWidth={e.spine ? 2 : mode ? 1.5 : 1}
+                markerEnd={e.key.endsWith(':trunk') ? undefined : `url(#${e.error ? 'jm-err' : 'jm'})`}
                 className={cn(
                   'transition-[opacity,stroke] duration-150 group-[.tracing]/w:opacity-20 [&.on]:opacity-100! [&.on]:stroke-foreground/80',
-                  e.error ? 'stroke-destructive/60' : 'stroke-foreground/30',
+                  e.error ? 'stroke-destructive/60' : e.spine ? 'stroke-foreground/50' : 'stroke-foreground/30',
                 )}
               />
             ))}
@@ -638,7 +651,7 @@ export function JourneyView() {
           </div>
         )}
 
-        {help && (
+        {help && !embed && (
           <div data-testid="j-help" data-noscroll className="absolute top-3 left-3 z-10 grid max-w-[min(24rem,calc(100%-24px))] gap-2 rounded-2xl bg-background/95 p-4 text-sm shadow-lg ring-1 ring-foreground/10 backdrop-blur">
             <b className="flex items-center gap-2">
               <Info className="size-4" />
@@ -651,7 +664,7 @@ export function JourneyView() {
             </Button>
           </div>
         )}
-        {!help && (
+        {!help && !embed && (
           <Button variant="outline" size="icon-sm" aria-label={JS(L, 'helpT')} className="absolute top-3 left-3 z-10 bg-background" onClick={() => setHelp(true)} data-testid="j-help-btn">
             <Info />
           </Button>

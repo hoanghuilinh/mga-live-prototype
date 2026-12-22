@@ -8,12 +8,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { COMPARE } from '@/data/compare'
-import type { Opt } from '@/lib/sim/types'
+import { COMPARE, type CompareOption } from '@/data/compare'
 import { caseHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 
 const UI = {
   back: { ja: 'プロトタイプ', vi: 'Prototype' },
+  journey: { ja: '全体フロー', vi: 'Toàn cảnh luồng' },
   compare: { ja: '案の比較', vi: 'So sánh phương án' },
   reset: { ja: 'やり直す', vi: 'Chạy lại' },
   how: { ja: '動き', vi: 'Cách làm' },
@@ -43,14 +43,17 @@ export function ComparePage({ topic }: { topic: string }) {
   }, [caseId, lang, L, t.cases])
 
   const cur = t.cases.find((c) => c.id === caseId)!
-  const src = (opt: Opt) => `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
+  const src = ({ opt, layout }: CompareOption) =>
+    t.journey
+      ? `/journey?${new URLSearchParams({ embed: '1', z: '0.6', open: caseId, ...(lang === 'en' && { lang: 'en' }), ...(layout && { layout }) })}`
+      : `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur-sm lg:px-8">
-        <Link href={caseHref(caseId, { ...DEFAULT_VIEW, lang })} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+        <Link href={t.journey ? `/journey${lang === 'en' ? '?lang=en' : ''}` : caseHref(caseId, { ...DEFAULT_VIEW, lang })} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
           <ArrowLeft data-icon="inline-start" />
-          {UI.back[L]}
+          {(t.journey ? UI.journey : UI.back)[L]}
         </Link>
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground">{UI.compare[L]}</p>
@@ -83,15 +86,15 @@ export function ComparePage({ topic }: { topic: string }) {
           {t.question[L]} <span className="text-foreground">{cur.hint[L]}</span>
         </p>
 
-        <div className={`mt-5 grid gap-5 ${t.options.length > 2 ? 'lg:grid-cols-3' : 'max-w-5xl lg:grid-cols-2'}`}>
+        <div className={`mt-5 grid gap-5 ${t.journey ? '' : t.options.length > 2 ? 'lg:grid-cols-3' : 'max-w-5xl lg:grid-cols-2'}`}>
           {t.options.map((o) => (
-            <Card key={o.opt ?? 'cur'} data-testid={`cmp-opt-${o.opt ?? 'cur'}`}>
+            <Card key={o.layout ?? o.opt ?? 'cur'} data-testid={`cmp-opt-${o.layout ?? o.opt ?? 'cur'}`}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   {o.name[L]}
                   <Badge variant={o.pick ? 'default' : o.opt ? 'secondary' : 'outline'}>{o.tag[L]}</Badge>
                   <a
-                    href={src(o.opt)}
+                    href={src(o)}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={UI.open[L]}
@@ -101,12 +104,12 @@ export function ComparePage({ topic }: { topic: string }) {
                   </a>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-4">
+              <CardContent className={t.journey ? 'grid gap-4 md:grid-cols-3' : 'flex flex-col gap-4'}>
                 <iframe
                   key={`${caseId}-${lang}-${run}`}
-                  src={src(o.opt)}
+                  src={src(o)}
                   title={o.name[L]}
-                  className="h-[720px] w-full rounded-2xl bg-muted/40"
+                  className={`h-[720px] w-full rounded-2xl bg-muted/40 ${t.journey ? 'md:col-span-3' : ''}`}
                   data-testid="cmp-frame"
                 />
                 <section>

@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.13 (22/12/2026)
+- Phạm vi: trang so sánh mới /compare/journey-lines cho Toàn cảnh luồng (bản chính /journey chưa đổi)
+- Vấn đề: dây nối khó hiểu, đứt đoạn, rối. Mọi nhánh mở dồn vào một hàng ngang nên trôi xa màn gốc; dây bắt đầu từ khoảng trống dưới các nút; các dây chạy song song và đè nhau.
+- Thay đổi: 2 phương án chạy thật cạnh bản hiện tại. A (đề xuất): nhánh xếp dọc ngay dưới màn gốc như cây thư mục. B: mỗi nhánh một hàng riêng, không dây đi xuống. Test: ở cả hai, dây không cắt, không đè nhau, đầu dây luôn chạm màn, nút hoặc khung.
+- 範囲: 全体フローの比較ページ /compare/journey-lines を追加（本番の /journey は変更なし）
+- 課題: 線が途切れて見え、絡み合って分かりにくい。開いたブランチがすべて横一列に並んで元の画面から離れ、線はボタンの下の何もない所から始まり、平行に走って重なっていた。
+- 変更: 実際に動く2案を現在の表示と並べて比較。A（おすすめ）：元の画面の真下にフォルダのツリーのように縦に並べる。B：ブランチごとに1行、下へ伸びる線なし。どちらも線が交差・重複せず、端が必ず画面・ボタン・枠に触れることをテスト。
+
 ## v3.12 (22/12/2026)
 - Phạm vi: A6, A19 và mọi màn phát ふた絵 hoặc chia sẻ ảnh, video (nghệ sĩ), dọc và ngang, 日本語 và English
 - Vấn đề: ふた絵 và chia sẻ đều là nội dung phát thay camera của mình nhưng khác nhau: icon trên viên (⇄ và ô vuông đỏ), nhãn trên ô (khối đen và viên xanh), thứ tự và chữ trong menu; ふた絵 là ảnh vẫn ghi 映像. Nguyên nhân: v3.06 chép hình dạng viên chia sẻ, không dùng chung component.

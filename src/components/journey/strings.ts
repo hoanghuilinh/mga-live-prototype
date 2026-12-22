@@ -19,6 +19,7 @@ const S = {
   map: ['Bản đồ thu nhỏ', 'ミニマップ'],
   canvas: ['Sơ đồ luồng màn hình', '画面フロー図'],
   go: ['Đến', '移動'],
+  from: ['Từ', '元の画面'],
   phaseBadge: ['Phase {n}', 'フェーズ{n}'],
   close: ['Đóng', '閉じる'],
   prev: ['Trước', '前へ'],
