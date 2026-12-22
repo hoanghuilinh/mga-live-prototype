@@ -6,9 +6,9 @@ export type JText = { vi: string; ja: string }
 
 /** Một màn (case) trên trục hoặc trong nhánh; next: thao tác dẫn sang màn kế tiếp. */
 export type JScreen = { id: string; next?: JText }
-/** Ô chữ (điểm bắt đầu, điểm về): go là node cần bay tới khi bấm. */
-export type JText2 = { key: string; text: JText; go?: string; next?: JText }
-export type JStep = JScreen | JText2
+/** Màn nhắc lại (điểm bắt đầu, điểm về ở luồng khác hoặc đầu luồng): vẽ ảnh màn go ngay tại chỗ (v3.16), nút Đến bay tới màn gốc. */
+export type JRef = { key: string; go: string; next?: JText }
+export type JStep = JScreen | JRef
 
 /** Chuỗi màn trong một nhánh: màn đầu nối từ màn gốc (action), các màn sau nối theo next. */
 export type JChain = { action?: JText; error?: boolean; nodes: JScreen[] }
@@ -30,7 +30,7 @@ export const JOURNEY: JLane[] = [
       { id: 'a2', next: t('Bấm 配信する', '「配信する」') },
       { id: 'a8', next: t('Bấm X, xác nhận 配信を終了', '×→「配信を終了」') },
       { id: 'a12', next: t('Về danh sách', '一覧に戻る') },
-      { key: 'artist-back', text: t('Về danh sách live (A1)', 'ライブ一覧へ（A1）'), go: 'a1' },
+      { key: 'artist-back', go: 'a1' },
     ],
     branches: [
       { id: 'a1-err', from: 'a1', error: true, title: t('Không vào được', '入れない'), chains: err('e4') },
@@ -87,9 +87,9 @@ export const JOURNEY: JLane[] = [
     title: t('Nghệ sĩ vào xem trước', 'アーティスト：視聴から参加'),
     desc: t('Nghệ sĩ vào xem buổi live đang phát, rồi tham gia phát.', '配信中のライブを視聴してから配信に参加します。'),
     spine: [
-      { key: 'viewer-start', text: t('Từ danh sách live (A1): bấm 入場する', 'ライブ一覧（A1）で「入場する」'), go: 'a1', next: t('Vào xem', '視聴') },
+      { key: 'viewer-start', go: 'a1', next: t('Bấm 入場する', '「入場する」') },
       { id: 'b1', next: t('Bấm 配信に参加', '「配信に参加」') },
-      { key: 'viewer-prep', text: t('Màn chuẩn bị (A2)', '配信準備（A2）へ'), go: 'a2' },
+      { key: 'viewer-prep', go: 'a2' },
     ],
     branches: [{ id: 'b1-state', from: 'b1', title: t('Trạng thái sân khấu', 'ステージの状態'), chains: one('b2', 'b3') }],
   },
@@ -105,7 +105,7 @@ export const JOURNEY: JLane[] = [
       { id: 'd4', next: t('Bấm 参加する', '「参加する」') },
       { id: 'd5', next: t('Nghệ sĩ kết thúc', 'アーティストが終了') },
       { id: 'd8', next: t('Bấm 退出する', '「退出する」') },
-      { key: 'fan-back', text: t('Về danh sách live (D1)', 'ライブ一覧へ（D1）'), go: 'd1' },
+      { key: 'fan-back', go: 'd1' },
     ],
     branches: [
       { id: 'd1-state', from: 'd1', title: t('Trạng thái danh sách', '一覧の状態'), chains: [...one('d22', 'd23', 'd7'), ...err('e8')] },
@@ -148,7 +148,7 @@ export const JOURNEY: JLane[] = [
       { id: 'p23', next: t('Nghệ sĩ bắt đầu phát', 'アーティストが配信開始') },
       { id: 'p26', next: t('Xin lên sân khấu', '参加をリクエスト') },
       { id: 'p8', next: t('Nghệ sĩ mời', 'アーティストが招待') },
-      { key: 'p2fan-invite', text: t('Nhận lời mời (D4)', '招待を受ける（D4）へ'), go: 'd4' },
+      { key: 'p2fan-invite', go: 'd4' },
     ],
     branches: [
       { id: 'p23-ended', from: 'p23', title: t('Link buổi đã kết thúc', '終了したライブのリンク'), chains: one('p20') },

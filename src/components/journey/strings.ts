@@ -19,6 +19,8 @@ const S = {
   map: ['Bản đồ thu nhỏ', 'ミニマップ'],
   canvas: ['Sơ đồ luồng màn hình', '画面フロー図'],
   go: ['Đến', '移動'],
+  refSame: ['Quay lại màn của luồng này', 'このフローの画面に戻る'],
+  refOther: ['Thuộc luồng: {t}', '別フロー：{t}'],
   from: ['Từ', '元の画面'],
   phaseBadge: ['Phase {n}', 'フェーズ{n}'],
   close: ['Đóng', '閉じる'],

@@ -45,6 +45,7 @@
 - **v3.07, v3.08** (17/12/2026): nút カメラロール mở thư viện mô phỏng (trước tự gán). ふた絵 chọn được ảnh hoặc video (Linh chốt: đều lặp lại trong buổi live), thư viện giống A17; thumbnail chỉ ảnh.
 - **v3.12** (22/12/2026): Linh chọn phương án A (so sánh: https://mga-live-prototype-beryl.vercel.app/compare/media-controls). ふた絵 và chia sẻ ảnh/video dùng chung component: viên (ảnh tròn nhỏ 24, thời gian, ⌃; màn ngang là nút tròn 44), nhãn trên ô (viên xanh có icon), menu (変更 trước, mục dừng màu đỏ sau). Nguyên tắc: mọi nội dung phát thay camera của mình dùng một kiểu điều khiển; thêm loại mới thì dùng lại `ContentPill`, `MenuHead`, `tagCls`, không chép.
 - **v3.15** (22/12/2026): Toàn cảnh luồng, Linh chọn phương án A (so sánh: https://mga-live-prototype-beryl.vercel.app/compare/journey-lines): nhánh xếp dọc ngay dưới màn gốc như cây thư mục, nút mở thành khung tại chỗ. Nguyên tắc dây nối: hai đầu luôn chạm một vật, không cắt, không đè nhau, một màu trung tính; lỗi nhận biết bằng nút, khung và mã màn đỏ, không tô đỏ dây.
+- **v3.16** (22/12/2026): Toàn cảnh luồng, màn dẫn vào hoặc đi ra nằm ở luồng khác thì vẽ lại ảnh màn đó ngay tại chỗ (khung nét đứt, ghi thuộc luồng nào, nút Đến), không dùng ô chữ. Nguyên tắc: xem một luồng không phải rời khỏi luồng đó.
 - Khung thiết bị: iPhone 16 Black thật (`.device-iphone`), Pixel 8 thật (`.device-android`), chung `.device-real`. Giữ nguyên.
 
 ## 2. Chuẩn phải theo

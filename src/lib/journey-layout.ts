@@ -10,8 +10,7 @@ export const SH = HEAD + CH
 export const CHIP_H = 32
 export const BOX_BAR = 64
 const LANE_HEAD = 76
-const TEXT_W = 200
-const TEXT_H = 96
+const REF_GO = 44 // nút Đến dưới màn nhắc lại
 const SPINE_GAP = 136 // đủ chỗ cho nhãn thao tác
 const COL_GAP = 56
 const LABELED_GAP = 136
@@ -26,7 +25,8 @@ const CHIP_STEP = 40
 export type Pt = [number, number]
 export type GNode = {
   id: string
-  kind: 'screen' | 'text'
+  /** ref: màn nhắc lại của luồng khác, go là mã màn gốc. */
+  kind: 'screen' | 'ref'
   x: number
   y: number
   w: number
@@ -36,7 +36,6 @@ export type GNode = {
   /** Dòng nhỏ dưới tiêu đề: thao tác dẫn vào màn (màn đầu của một chuỗi trong nhánh). */
   state?: JText
   error?: boolean
-  text?: JText
   go?: string
 }
 export type GEdge = { key: string; from: string; to: string; points: Pt[]; label?: JText; labelAt?: Pt; branch?: string
@@ -122,7 +121,8 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
     for (const s of lane.spine) {
       const n: GNode = isScreen(s)
         ? { id: s.id, kind: 'screen', x, y: y0, w: CW, h: SH, lane: lane.id }
-        : { id: s.key, kind: 'text', x, y: cy - TEXT_H / 2, w: TEXT_W, h: TEXT_H, lane: lane.id, text: s.text, go: s.go }
+        : { id: s.key, kind: 'ref', x, y: y0, w: CW, h: SH, lane: lane.id, go: s.go }
+      if (n.kind === 'ref') laneBottom = Math.max(laneBottom, bottom + REF_GO)
       spine.push(n)
       g.nodes.push(n)
       const mine = lane.branches.filter((b) => b.from === n.id)

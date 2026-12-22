@@ -126,8 +126,8 @@ export function JourneyView() {
     ctx.stroke()
     for (const n of g.nodes) {
       ctx.fillStyle = css.getPropertyValue(n.error ? '--destructive' : '--foreground')
-      ctx.globalAlpha = n.kind === 'text' ? 0.18 : 0.4
-      ctx.fillRect(ox + n.x * k, oy + (n.y + (n.kind === 'screen' ? HEAD : 0)) * k, Math.max(1, n.w * k), Math.max(1, (n.h - (n.kind === 'screen' ? HEAD : 0)) * k))
+      ctx.globalAlpha = n.kind === 'ref' ? 0.18 : 0.4
+      ctx.fillRect(ox + n.x * k, oy + (n.y + HEAD) * k, Math.max(1, n.w * k), Math.max(1, (n.h - HEAD) * k))
     }
     ctx.globalAlpha = 1
     ctx.strokeStyle = css.getPropertyValue('--primary')
@@ -168,7 +168,7 @@ export function JourneyView() {
     const cam = new JourneyCamera(v, w, {
       view: () => graphRef.current,
       onCommit: drawHud,
-      panOk: '[data-testid=j-card]',
+      panOk: '[data-testid=j-card], [data-testid=j-ref]',
       blocked: () => detailRef.current !== null,
     })
     camera.current = cam
@@ -255,6 +255,8 @@ export function JourneyView() {
     [lang, phase, mode, embed],
   )
   const pushed = useRef(false)
+  /** Thẻ đã bấm: màn nhắc lại thì khi đóng, ảnh bay về đúng chỗ đó chứ không về màn gốc. */
+  const origin = useRef<{ id: string; node: string } | null>(null)
   useEffect(() => {
     window.history.replaceState(window.history.state, '', urlFor(detailRef.current))
   }, [urlFor])
@@ -268,7 +270,8 @@ export function JourneyView() {
     return () => window.removeEventListener('popstate', pop)
   }, [])
   /** Mở màn chi tiết; mở sẵn nhánh và phase của màn để khi đóng, ảnh bay về đúng thẻ. */
-  const openDetail = (id: string) => {
+  const openDetail = (id: string, node = id) => {
+    origin.current = { id, node }
     const w = WHERE[id]
     const ph: Phase = w?.lane.phase === 2 ? 2 : phase
     if (ph !== phase) setPhase(ph)
@@ -288,13 +291,14 @@ export function JourneyView() {
     setDetail(null)
   }
   const cardRect = (id: string, closing: boolean) => {
-    const img = world.current?.querySelector<HTMLImageElement>(`[data-testid=j-card][data-id="${id}"] img`)
+    const node = origin.current?.id === id ? origin.current.node : id
+    const img = world.current?.querySelector<HTMLImageElement>(`[data-node="${node}"] img`)
     if (!img) return null
     if (closing) {
       const r = img.getBoundingClientRect()
       const v = vp.current!.getBoundingClientRect()
       const inView = r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom && r.width > 40
-      const n = graphRef.current.nodes.find((x) => x.id === id)
+      const n = graphRef.current.nodes.find((x) => x.id === node)
       if (!inView && n) focusNode(n, false)
     }
     return img.getBoundingClientRect()
@@ -581,15 +585,20 @@ export function JourneyView() {
             </button>
           ))}
 
-          {graph.nodes.map((n) =>
-            n.kind === 'screen' ? (
+          {graph.nodes.map((n) => {
+            // Màn nhắc lại: cùng ảnh, cùng cách bấm; khung nét đứt và dòng "thuộc luồng" để phân biệt với màn gốc.
+            const ref = n.kind === 'ref'
+            const id = n.go ?? n.id
+            const home = ref ? WHERE[id].lane : undefined
+            const state = home ? JS(L, home.id === n.lane ? 'refSame' : 'refOther').replace('{t}', tx(home.title)) : n.state && tx(n.state)
+            return (
               <button
                 key={n.id}
                 type="button"
-                data-testid="j-card"
-                data-id={n.id}
+                data-testid={ref ? 'j-ref' : 'j-card'}
+                data-id={id}
                 data-node={n.id}
-                onClick={() => openDetail(n.id)}
+                onClick={() => openDetail(id, n.id)}
                 onPointerEnter={() => trace(n.id)}
                 onPointerLeave={() => trace(null)}
                 onFocus={() => trace(n.id)}
@@ -599,15 +608,15 @@ export function JourneyView() {
               >
                 <span className="flex flex-col justify-end pb-2" style={{ height: HEAD }}>
                   <span className="flex items-baseline gap-1.5">
-                    <b className={cn('flex-none text-[11px] font-semibold tabular-nums', n.error ? 'text-destructive' : 'text-muted-foreground')}>{n.id.toUpperCase()}</b>
-                    <span className={cn('text-[13px] leading-[18px] font-medium', n.state ? 'line-clamp-1' : 'line-clamp-2')}>{title(n.id)}</span>
+                    <b className={cn('flex-none text-[11px] font-semibold tabular-nums', n.error ? 'text-destructive' : 'text-muted-foreground')}>{id.toUpperCase()}</b>
+                    <span className={cn('text-[13px] leading-[18px] font-medium', state ? 'line-clamp-1' : 'line-clamp-2')}>{title(id)}</span>
                   </span>
-                  {n.state && <span className={cn('truncate text-[11px] leading-4', n.error ? 'text-destructive' : 'text-muted-foreground')}>{tx(n.state)}</span>}
+                  {state && <span className={cn('truncate text-[11px] leading-4', n.error ? 'text-destructive' : 'text-muted-foreground')}>{state}</span>}
                 </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/journey/${lang}/${n.id}.webp`}
-                  alt={title(n.id)}
+                  src={`/journey/${lang}/${id}.webp`}
+                  alt={title(id)}
                   width={CW}
                   height={CH}
                   loading="lazy"
@@ -616,30 +625,31 @@ export function JourneyView() {
                   className={cn(
                     'block bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
                     n.error && 'ring-destructive/40',
+                    ref && 'outline-1 outline-offset-4 outline-foreground/30 outline-dashed',
                     hi === n.id && 'ring-3 ring-primary',
                   )}
                   style={{ width: CW, height: CH }}
                 />
               </button>
-            ) : (
-              <div
-                key={n.id}
-                data-testid="j-text"
-                data-node={n.id}
-                onPointerEnter={() => trace(n.id)}
-                onPointerLeave={() => trace(null)}
-                className="absolute flex flex-col justify-between border-y border-foreground/15 py-3"
-                style={{ left: n.x, top: n.y, width: n.w, height: n.h }}
+            )
+          })}
+
+          {graph.nodes.map((n) =>
+            n.go ? (
+              <Button
+                key={n.id + ':go'}
+                variant="outline"
+                size="xs"
+                data-testid="j-go"
+                data-go={n.go}
+                className="absolute bg-background"
+                style={{ left: n.x, top: n.y + n.h + 12 }}
+                onClick={() => flyTo(n.go!)}
               >
-                <span className="text-sm leading-snug">{tx(n.text!)}</span>
-                {n.go && (
-                  <Button variant="outline" size="xs" className="self-start bg-background" onClick={() => flyTo(n.go!)}>
-                    {JS(L, 'go')} {n.go.toUpperCase()}
-                    <ArrowRight data-icon="inline-end" />
-                  </Button>
-                )}
-              </div>
-            ),
+                {JS(L, 'go')} {n.go.toUpperCase()}
+                <ArrowRight data-icon="inline-end" />
+              </Button>
+            ) : null,
           )}
         </div>
 

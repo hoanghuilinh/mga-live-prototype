@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.16 (22/12/2026)
+- Phạm vi: Toàn cảnh luồng, đầu và cuối mọi luồng: A1 trước B1, A2 sau B1, A1 cuối luồng nghệ sĩ, D1 cuối luồng fan, D4 cuối luồng fan phase 2
+- Vấn đề: muốn biết màn nào dẫn tới B1 phải bấm "Đến A1", rời luồng đang xem, vì chỗ đó chỉ là ô chữ
+- Thay đổi: vẽ ảnh màn thật ngay tại chỗ, cùng cỡ và cùng hàng với các màn khác. Khung nét đứt và dòng ghi thuộc luồng nào để biết là màn nhắc lại. Bấm ảnh để xem bản chạy thật, đóng thì ở nguyên chỗ; nút Đến vẫn còn bên dưới. Nhãn mũi tên vào B1 ghi rõ nút bấm.
+- 範囲: 全体フローの各フローの始点・終点：B1 の前の A1、B1 の後の A2、アーティストの最後の A1、ファンの最後の D1、フェーズ2ファンの最後の D4
+- 課題: B1 にどの画面から来るのかを見るには「移動 A1」を押してフローを離れる必要があった。始点と終点が文字だけだったため。
+- 変更: 実際の画面をその場に、ほかの画面と同じ大きさ・同じ行で表示。点線の枠と「別フロー」の表示で再掲と分かる。画像を押すと実際に動く画面が開き、閉じても位置は変わらない。「移動」ボタンは画像の下に残した。B1 への矢印には押すボタン名を明記。
+
 ## v3.15 (22/12/2026)
 - Phạm vi: Toàn cảnh luồng (/journey), phase 1 và 2, 日本語 và English
 - Vấn đề: dây nối đứt đoạn, song song, đè nhau; nhánh mở trôi xa màn gốc

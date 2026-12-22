@@ -167,7 +167,7 @@ test('bảng lệnh: / hoặc ⌘K, gõ không dấu vẫn ra, Enter bay tới m
   await expect(page).toHaveURL(/detail=c2/)
 })
 
-test('phím tắt và nút: + − 0 1, ô chữ "về danh sách" bay tới màn đích', async ({ page }) => {
+test('phím tắt và nút: + − 0 1, nút Đến dưới màn nhắc lại bay tới màn đích', async ({ page }) => {
   await page.goto('/journey')
   await ready(page)
   await page.getByTestId('j-zin').click()
@@ -183,7 +183,7 @@ test('phím tắt và nút: + − 0 1, ô chữ "về danh sách" bay tới màn
   await page.keyboard.press('1')
   await page.waitForTimeout(700)
   await expect(page.getByTestId('j-pct')).toHaveText('100%')
-  await page.getByTestId('j-text').filter({ hasText: 'D1' }).getByRole('button').click()
+  await page.locator('[data-testid=j-go][data-go=d1]').click()
   await page.waitForTimeout(700)
   const b = (await page.locator('[data-testid=j-card][data-id=d1]').boundingBox())!
   expect(b.x).toBeGreaterThan(0)
@@ -293,4 +293,29 @@ test('ảnh màn phẳng như nút Chụp màn hình: không bo, không khung, k
   for (const c of r.corners) expect(Math.min(...c), JSON.stringify(r.corners)).toBeGreaterThan(230)
   await page.locator('[data-testid=j-card][data-id=a1]').click()
   await expect(page.getByTestId('jd-img')).toHaveCSS('border-top-left-radius', '0px')
+})
+
+test('đầu và cuối mỗi luồng là ảnh màn thật, không phải ô chữ (v3.16): B1 có A1 ngay bên trái; bấm xem được, đóng thì ở nguyên chỗ', async ({ page }) => {
+  for (const l of JOURNEY) for (const s of l.spine) if (!('id' in s)) expect(SCREENS, `${l.id}/${s.key}`).toContain(s.go)
+  await page.goto('/journey?phase=2')
+  await ready(page)
+  const refs = page.getByTestId('j-ref')
+  await expect(refs).toHaveCount(JOURNEY.flatMap((l) => l.spine).filter((s) => !('id' in s)).length)
+  const a1 = page.locator('[data-node=viewer-start]')
+  await expect(a1.locator('img')).toHaveAttribute('src', '/journey/ja/a1.webp')
+  // Cùng hàng, cùng cỡ với B1, ngay bên trái.
+  const at = (sel: string) => page.locator(sel).evaluate((e) => { const el = e as HTMLElement; return { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } })
+  const [r, b] = [await at('[data-node=viewer-start]'), await at('[data-node=b1]')]
+  expect([r.y, r.w, r.h]).toEqual([b.y, b.w, b.h])
+  expect(b.x - (r.x + r.w)).toBeLessThanOrEqual(136)
+  await page.goto('/journey?node=b1') // hộp hướng dẫn đã ẩn từ lần mở trước
+  await expect(page.getByTestId('j-loader')).toHaveCount(0)
+  const before = (await a1.boundingBox())!
+  await a1.click()
+  await expect(page).toHaveURL(/detail=a1/)
+  await page.keyboard.press('Escape')
+  await expect(page).not.toHaveURL(/detail=/)
+  await page.waitForTimeout(500)
+  const after = (await a1.boundingBox())!
+  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeLessThan(2)
 })
