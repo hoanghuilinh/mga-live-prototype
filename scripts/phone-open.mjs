@@ -56,6 +56,14 @@ export async function openCase(browser, base, lang, id, scale = 1) {
       const seeked = new Promise((done) => v.addEventListener('seeked', done, { once: true }))
       v.currentTime = at
       await seeked
+      // Thay video bằng ảnh tĩnh của đúng khung hình đó: máy bận thì trình duyệt còn hiện khung cũ lúc chụp (A18, v3.23).
+      const still = document.createElement('canvas')
+      still.width = v.videoWidth
+      still.height = v.videoHeight
+      still.getContext('2d').drawImage(v, 0, 0)
+      still.className = v.className
+      still.style.cssText = v.style.cssText
+      v.replaceWith(still)
     }
   }, VIDEO_AT)
   await page.waitForTimeout(80)

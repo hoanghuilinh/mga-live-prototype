@@ -6,10 +6,10 @@ Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 ## v3.23 (22/12/2026)
 - Phạm vi: rà file Figma với prototype và Toàn cảnh luồng, 77 màn, 日本語 và English; hàng chip ở màn live giai đoạn 2
 - Vấn đề: ảnh Toàn cảnh luồng và Figma chụp ở hai lúc khác nhau nên số người xem, giờ phát lệch nhau; script xuất Figma vẽ sai video chờ ở A6 mà không báo. Ở giai đoạn 2, chip số người trên sân khấu thấp hơn chip người xem vài px.
-- Thay đổi: ảnh Toàn cảnh luồng và file xuất Figma dùng chung một cách chụp với đồng hồ cố định, chụp lại toàn bộ 154 ảnh. Sửa script xuất (video chờ, "1/12", đồng hồ). Thêm công cụ so Figma với prototype và bài học (`docs/07_FIGMA_SYNC.md`). Hai chip nằm thẳng hàng. File Figma của khách chưa đổi, chờ Linh nói "đồng bộ Figma".
+- Thay đổi: ảnh Toàn cảnh luồng và file xuất Figma dùng chung một cách chụp với đồng hồ cố định, chụp lại toàn bộ 154 ảnh. Sửa script xuất (video chờ, "1/12", đồng hồ). Thêm công cụ so Figma với prototype và bài học (`docs/07_FIGMA_SYNC.md`). Hai chip nằm thẳng hàng. File Figma của khách đã đồng bộ theo bản này, giữ nguyên khung của từng màn.
 - 範囲: Figmaファイルとプロトタイプ・全体フローの照合、77画面、日本語・English。フェーズ2の配信画面のチップ
 - 課題: 全体フローの画像とFigmaは別々のタイミングで撮影していたため、視聴者数や配信時間が一致していなかった。A6のふた絵映像の書き出しも正しくなかった。フェーズ2では参加人数のチップが視聴者数のチップより数px下にずれていた。
-- 変更: 全体フローの画像とFigmaの書き出しを、時刻を固定した同じ撮影方法に統一し、154枚をすべて撮り直した。書き出しスクリプトを修正（ふた絵映像、「1/12」、時計）。Figmaとプロトタイプの比較ツールと注意点を追加（`docs/07_FIGMA_SYNC.md`）。2つのチップの高さを揃えた。お客様用Figmaファイルは未更新。
+- 変更: 全体フローの画像とFigmaの書き出しを、時刻を固定した同じ撮影方法に統一し、154枚をすべて撮り直した。書き出しスクリプトを修正（ふた絵映像、「1/12」、時計）。Figmaとプロトタイプの比較ツールと注意点を追加（`docs/07_FIGMA_SYNC.md`）。2つのチップの高さを揃えた。お客様用Figmaファイルもこの版に同期済み（各画面の枠はそのまま）。
 
 ## v3.22 (22/12/2026)
 - Phạm vi: file Figma cho khách bình luận, 77 màn, iPhone dọc, 日本語 và English

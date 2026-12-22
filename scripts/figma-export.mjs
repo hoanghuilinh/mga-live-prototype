@@ -99,12 +99,9 @@ async function capture(lang, id) {
         const c = getComputedStyle(s)
         for (const k of ['opacity', 'transform', 'translate', 'scale', 'rotate', 'background-color', 'clip-path']) d.style.setProperty(k, c.getPropertyValue(k), 'important')
       }
-      // Video thành ảnh của khung hình đang thấy, đặt đúng vùng hình (contain hoặc cover); sọc chéo thành ảnh (Figma không có gradient lặp).
-      if (s.tagName === 'VIDEO') {
-        const c = document.createElement('canvas')
-        c.width = s.videoWidth
-        c.height = s.videoHeight
-        c.getContext('2d').drawImage(s, 0, 0)
+      // Video (phone-open.mjs đã thay bằng canvas đứng yên) thành ảnh, đặt đúng vùng hình (contain hoặc cover); sọc chéo thành ảnh (Figma không có gradient lặp).
+      if (s.tagName === 'CANVAS') {
+        const c = s
         const fit = getComputedStyle(s).objectFit === 'cover' ? Math.max : Math.min
         const k = fit(s.offsetWidth / c.width, s.offsetHeight / c.height)
         const [vw, vh] = [c.width * k, c.height * k]

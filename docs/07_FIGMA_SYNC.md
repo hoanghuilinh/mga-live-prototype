@@ -38,9 +38,17 @@
 
 - **Không tin ngưỡng rộng.** Ngưỡng 7% cũ đã che lỗi A6: video chờ lấp đầy khung (`object-cover`) nhưng sang Figma bị thu nhỏ. Màn lệch nhiều hơn hẳn các màn khác phải mở ra xem, không đoán là "do video đang chạy".
 - **Mọi thứ chạy theo giờ phải đứng yên khi chụp**: số người xem, giờ phát, giây đếm ngược, khung hình video. `scripts/phone-open.mjs` dùng đồng hồ giả, là cách mở case duy nhất cho cả ảnh Toàn cảnh luồng lẫn Figma. Không viết cách mở thứ hai.
+- Video được thay bằng ảnh tĩnh (canvas) ngay sau khi nhảy tới giây cố định. Chỉ chờ sự kiện `seeked` là chưa đủ: máy bận thì ảnh chụp vẫn còn khung hình cũ (A18).
 - Mỗi case một context Playwright riêng: đồng hồ giả dùng chung cho cả context, chạy song song trong một context sẽ đẩy giờ của nhau.
 - Hai đoạn chữ liền nhau ("1" và "/12") phải chung một thẻ khi xuất, nếu không thành "1 /12".
 - Figma bỏ `tabular-nums`: script bù bằng giãn chữ để đồng hồ rộng như thật.
 - Chữ Nhật mang font Inter, Figma tự lấy font Nhật thay thế và ra hình giống web. Đã thử ép Noto Sans JP: bình luận khớp hơn nhưng tiêu đề lệch xuống 1 pt và dấu "…" đổi dáng, nên không ép.
 - **Không thể trùng từng điểm ảnh**: Figma vẽ chữ và làm tròn vị trí theo cách riêng, dòng bình luận có thể cao hơn khoảng 1 pt. Lệch trung bình 0,6% là bình thường.
 - Figma bỏ các dòng bình luận đã cuộn khuất; đó không phải thiếu chữ.
+
+## Các lần đồng bộ
+
+| Ngày | Bản | Kết quả |
+|---|---|---|
+| 22/12/2026 | v3.22 | Lần đầu, 164 khung |
+| 22/12/2026 | v3.23 | Giữ nguyên id 164 khung, công cụ so sánh báo 0 chỗ khác, lệch hình trung bình 0,52% (ja), 0,56% (en). Lúc đó chưa có bình luận |
