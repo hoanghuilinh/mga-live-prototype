@@ -21,10 +21,12 @@ type Props = {
   /** Case đang xem (tên tệp ảnh chụp); trang tài liệu không có điện thoại nên nút chụp tắt. */
   caseId: string
   isDoc: boolean
+  /** Nút Bình luận (v3.20), chỉ có khi tính năng đang bật. */
+  extra?: React.ReactNode
 }
 
 /** Thanh công cụ (toolbar của v2.29). */
-export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide, caseId, isDoc }: Props) {
+export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onToggleSide, caseId, isDoc, extra }: Props) {
   const one = <T,>(v: T[], f: (x: T) => void) => v.length && f(v[0])
 
   // Các nút chọn chế độ: trên máy tính nằm thẳng trên thanh; dưới 768 gom vào menu 表示設定 để thanh còn một hàng (v3.03).
@@ -124,9 +126,13 @@ export function Toolbar({ view, lang, landscape, zoomPct, onChange, onReset, onT
       <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={ui(lang, 'caseList')} onClick={onToggleSide}>
         <PanelLeft />
       </Button>
-      <h1 className="me-auto min-w-0 flex-1 truncate text-base font-semibold tracking-tight whitespace-nowrap md:flex-none md:basis-full md:text-xl 2xl:basis-auto">
+      {/* Nút Bình luận nằm cùng hàng tiêu đề để hàng nút bên dưới không bị đẩy xuống thêm một hàng. */}
+      <div className="contents md:flex md:basis-full md:items-center md:gap-2 2xl:contents">
+      <h1 className="me-auto min-w-0 flex-1 truncate text-base font-semibold tracking-tight whitespace-nowrap md:text-xl 2xl:flex-none">
         {ui(lang, 'title')}
       </h1>
+        {extra}
+      </div>
 
       <div className="contents max-md:hidden">{controls}</div>
       <Popover>

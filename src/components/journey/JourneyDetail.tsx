@@ -8,18 +8,18 @@
 // tối đều tách khỏi nền. Không phủ mờ lên sơ đồ. Chữ trên nền xám dùng màu chữ chính.
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, ExternalLink, Hand, MessageSquare, MessageSquarePlus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, Hand, MessageSquare, X } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getCase, isPhase2Only, memberNames } from '@/cases/registry'
 import { refText, ui, type UiLang } from '@/i18n/ui'
-import { caseHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
+import { caseHref, commentHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 import type { Comments } from '@/lib/comments/client'
-import type { Scope } from '@/lib/comments/types'
+import { onBase } from '@/lib/comments/types'
 import { cn } from '@/lib/utils'
-import { Composer, InternalAccess, ThreadItem } from './CommentParts'
+import { CommentPanel, PinHint, PinLayer, useCommentFlow } from './CommentFlow'
 import { JS } from './strings'
 
 export type SeqItem = { id: string; depth: 0 | 1; group: string; meta?: string; error?: boolean }
@@ -64,31 +64,13 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
   const [zoomFor, setZoomFor] = useState(id)
 
   // --- Bình luận ---------------------------------------------------------------------------------------------
-  const threads = cm.threads.filter((t) => t.screen === id)
-  const openN = threads.filter((t) => !t.resolvedBy).length
   const [tab, setTab] = useState<'info' | 'comments'>(active ? 'comments' : 'info')
-  const [placing, setPlacing] = useState(false)
-  const [draft, setDraft] = useState<{ x: number; y: number } | null>(null)
-  /** Chữ đang viết: giữ lại khi đổi chỗ ghim, huỷ nhầm hoặc sang màn khác. */
-  const [text, setText] = useState('')
-  // Người nội bộ: mặc định chỉ nội bộ, muốn khách thấy thì phải tự chọn.
-  const [scope, setScope] = useState<Scope>('internal')
+  const flow = useCommentFlow({ cm, screen: id, active, onActive, onOpen: () => setTab('comments') })
+  const { openN, placing, draft, pick } = flow
   const showComments = cm.enabled && tab === 'comments'
-  const shown = threads.filter((t) => !t.resolvedBy || t.id === active)
-  const hidden = threads.filter((t) => t.resolvedBy && t.id !== active)
-  const [seeDone, setSeeDone] = useState(false)
-  const pick = (t: string | null) => {
-    setDraft(null)
-    setPlacing(false)
-    if (t) setTab('comments')
-    onActive(t)
-  }
   const startPlacing = () => {
-    onActive(null)
-    setDraft(null)
     setLive(false)
-    setPlacing(true)
-    setTab('comments')
+    flow.start()
   }
   const linkOf = (t: string) => {
     const q = new URLSearchParams({ ...(lang === 'en' && { lang }), detail: id, comment: t })
@@ -98,7 +80,6 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
     // Đổi màn: bỏ phóng to.
     setZoomFor(id)
     setZ({ s: 1, x: 0, y: 0 })
-    setDraft(null)
   }
   const root = useRef<HTMLDivElement>(null)
   const veil = useRef<HTMLDivElement>(null)
@@ -146,8 +127,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
     closeRefFn.current = requestClose
     placeRef.current = startPlacing
     escRef.current = () => {
-      if (!placing && !draft && !active) return false
-      pick(null)
+      if (!flow.escape()) return false
       focusDialog()
       return true
     }
@@ -191,13 +171,8 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
   const onImgDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     if (placing) {
-      const r = img.current!.getBoundingClientRect()
-      const x = (e.clientX - r.left) / r.width
-      const y = (e.clientY - r.top) / r.height
-      if (x < 0 || x > 1 || y < 0 || y > 1) return
-      e.preventDefault() // giữ tiêu điểm cho ô viết vừa mở
-      setDraft({ x, y })
-      setPlacing(false)
+      // Giữ tiêu điểm cho ô viết vừa mở.
+      if (flow.place(e, img.current!.getBoundingClientRect())) e.preventDefault()
       return
     }
     drag.current = { x: e.clientX, y: e.clientY, z, down: true, dy: 0 }
@@ -372,51 +347,9 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                 style={{ translate: `${z.x}px ${z.y}px`, scale: String(z.s) }}
               />
               {cm.enabled && box && (
-                <div
-                  data-chrome
-                  data-testid="c-pins"
-                  className={cn('pointer-events-none absolute transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]', placing && 'ring-3 ring-primary')}
-                  style={{ ...box, translate: `${z.x}px ${z.y}px`, scale: String(z.s) }}
-                >
-                  {[...shown, ...(seeDone ? hidden : [])].map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      data-testid="c-pin"
-                      data-id={t.id}
-                      aria-pressed={t.id === active}
-                      aria-label={`${JS(L, 'cTitle')} ${threads.indexOf(t) + 1}: ${t.name}`}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onDoubleClick={(e) => e.stopPropagation()}
-                      onClick={() => pick(t.id === active ? null : t.id)}
-                      className={cn(
-                        // Đầu nhọn (góc trái dưới) nằm đúng điểm đã bấm, thân ghim không che điểm đó.
-                        'absolute grid size-7 origin-bottom-left -translate-y-full place-items-center rounded-full rounded-bl-none text-xs font-semibold tabular-nums shadow-md ring-2 ring-background outline-none after:absolute after:-inset-2 hover:z-[1] focus-visible:ring-ring',
-                        placing ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer',
-                        t.resolvedBy ? 'bg-muted text-foreground' : t.scope === 'internal' ? 'bg-foreground text-background' : 'bg-primary text-primary-foreground',
-                        t.id === active && 'z-[2] ring-4',
-                      )}
-                      style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%`, scale: String((t.id === active ? 1.25 : 1) / z.s) }}
-                    >
-                      {threads.indexOf(t) + 1}
-                    </button>
-                  ))}
-                  {draft && (
-                    <span
-                      data-testid="c-draft"
-                      className="absolute grid size-8 origin-bottom-left -translate-y-full place-items-center rounded-full rounded-bl-none bg-primary text-primary-foreground shadow-md ring-2 ring-background"
-                      style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, scale: String(1 / z.s) }}
-                    >
-                      <MessageSquarePlus className="size-4" />
-                    </span>
-                  )}
-                </div>
+                <PinLayer L={L} flow={flow} show={onBase} k={z.s} className="transition-[scale,translate] duration-300 ease-[cubic-bezier(.2,0,0,1)]" style={{ ...box, translate: `${z.x}px ${z.y}px`, scale: String(z.s) }} />
               )}
-              {placing && (
-                <p role="status" data-testid="c-hint" className="pointer-events-none absolute top-2 left-1/2 z-[3] w-max max-w-full -translate-x-1/2 rounded-full bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground shadow-lg ring-2 ring-background">
-                  {JS(L, 'cPlace')}
-                </p>
-              )}
+              {placing && <PinHint L={L} className="top-2 z-[3]" />}
             </div>
           )}
         </div>
@@ -500,56 +433,21 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                   <X />
                 </Button>
               </header>
-              <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-4 [scrollbar-width:thin] max-lg:px-4">
-                {draft ? (
-                  <Composer
-                    L={L}
-                    cm={cm}
-                    text={text}
-                    onText={setText}
-                    scope={scope}
-                    onScope={setScope}
-                    placeholder={JS(L, 'cWrite')}
-                    onCancel={() => setDraft(null)}
-                    onSend={async () => {
-                      const r = await cm.add({ screen: id, ...draft, scope: cm.internal ? scope : 'client', body: text })
-                      if (r.ok) {
-                        setText('')
-                        setDraft(null)
-                        onActive(r.id ?? null)
-                      }
-                      return r
-                    }}
-                  />
-                ) : (
-                  <Button className="w-full" variant={placing ? 'secondary' : 'default'} onClick={() => (placing ? setPlacing(false) : startPlacing())} title={JS(L, 'cAdd')} data-testid="c-add">
-                    {!placing && <MessageSquarePlus data-icon="inline-start" />}
-                    {JS(L, placing ? 'cCancel' : 'cAddShort')}
-                  </Button>
-                )}
-                {active && cm.ready && !threads.some((t) => t.id === active) && (
-                  <p role="alert" data-testid="c-gone" className="pt-4 text-sm text-muted-foreground">
-                    {JS(L, 'cGone')}
-                  </p>
-                )}
-                <ul className="-mx-3 grid gap-1 pt-3">
-                  {[...shown, ...(seeDone ? hidden : [])].map((t) => (
-                    <li key={t.id} className={cn(t.id === active && 'px-3 py-1')}>
-                      <ThreadItem L={L} cm={cm} t={t} no={threads.indexOf(t) + 1} open={t.id === active} onOpen={() => pick(t.id)} onClose={() => pick(null)} link={linkOf(t.id)} />
-                    </li>
-                  ))}
-                </ul>
-                {!threads.length && !draft && !active && <p className="py-6 text-center text-sm text-muted-foreground">{JS(L, 'cEmpty')}</p>}
-                {(hidden.length > 0 || seeDone) && (
-                  <Button variant="ghost" size="sm" className="mt-1 w-full" aria-expanded={seeDone} onClick={() => setSeeDone((v) => !v)} data-testid="c-see-done">
-                    {JS(L, 'cDone')} <span className="tabular-nums">{hidden.length}</span>
-                    <ChevronRight data-icon="inline-end" className={cn('transition-transform', seeDone && 'rotate-90')} />
-                  </Button>
-                )}
-              </div>
-              <footer className="grid border-t px-5 py-3 max-lg:px-3">
-                <InternalAccess L={L} cm={cm} />
-              </footer>
+              <CommentPanel
+                L={L}
+                flow={{ ...flow, start: startPlacing }}
+                linkOf={(t) => linkOf(t.id)}
+                note={(t) =>
+                  !onBase(t) && (
+                    <p className="text-xs text-muted-foreground" data-testid="c-off">
+                      {JS(L, 'cOff')}{' '}
+                      <Link href={commentHref(id, { ...DEFAULT_VIEW, lang, phase, dev: t.dev, or: t.or }, t.id)} className="font-medium text-primary underline-offset-4 hover:underline">
+                        {JS(L, 'openCase')}
+                      </Link>
+                    </p>
+                  )
+                }
+              />
             </section>
           )}
           <div className={cn('min-h-0 flex-1 overflow-y-auto px-6 pb-6 max-lg:hidden', showComments && 'hidden')}>

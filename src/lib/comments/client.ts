@@ -2,7 +2,7 @@
 
 // Bình luận phía trình duyệt: tải, tự cập nhật, gửi. Bản chưa cấu hình (thiếu database hoặc mật khẩu trang) thì enabled = false và giao diện ẩn hẳn.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CommentsState, Scope } from './types'
+import type { CommentsState, Scope, Spot } from './types'
 
 const POLL = 30_000
 /** Không thao tác 10 phút thì ngừng tự cập nhật, để database gói miễn phí được nghỉ. */
@@ -42,8 +42,12 @@ async function call(method: string, body: unknown, path = ''): Promise<Result> {
   }
 }
 
+type State = CommentsState & { ready: boolean }
+/** Giữ kết quả gần nhất khi chuyển trang trong app, để ghim và số không nháy. */
+let cache: State | null = null
+
 export function useComments() {
-  const [state, setState] = useState<CommentsState & { ready: boolean }>({ enabled: false, internal: false, threads: [], ready: false })
+  const [state, setState] = useState<State>(() => cache ?? { enabled: false, internal: false, threads: [], ready: false })
   const [name, setNameState] = useState('')
   const last = useRef('')
   const turn = useRef(0)
@@ -56,7 +60,8 @@ export function useComments() {
       // Bỏ câu trả lời đến trễ hơn lượt tải mới; không vẽ lại khi không có gì đổi.
       if (t !== turn.current || s === last.current) return
       last.current = s
-      setState({ ...(JSON.parse(s) as CommentsState), ready: true })
+      cache = { ...(JSON.parse(s) as CommentsState), ready: true }
+      setState(cache)
     } catch {}
   }, [])
 
@@ -103,7 +108,7 @@ export function useComments() {
         setNameState(n)
         keep('mgaCommentName', n)
       },
-      add: (c: { screen: string; x: number; y: number; scope: Scope; body: string }) => send('POST', { ...c, name }),
+      add: (c: Spot & { screen: string; x: number; y: number; scope: Scope; body: string }) => send('POST', { ...c, name }),
       reply: (parent: string, body: string) => send('POST', { parent, body, name }),
       resolve: (id: string, resolved: boolean) => send('PATCH', { id, resolved, name: name.trim() || '?' }),
       remove: (id: string) => send('DELETE', { id }),

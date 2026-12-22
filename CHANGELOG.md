@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.20 (22/12/2026)
+- Phạm vi: trang từng case, dọc và ngang, iPhone và Android, máy tính và điện thoại, 日本語 và English
+- Vấn đề: đang bấm thử prototype mà muốn góp ý thì phải quay về Toàn cảnh luồng; ảnh ở đó chỉ có trạng thái ban đầu, chiều dọc.
+- Thay đổi: nút Bình luận (phím C) ở trang case, ghim thẳng lên điện thoại đang chạy, ở bất kỳ bước nào. Ghim nhớ loại máy, chiều máy và bước đang mở nên không trỏ nhầm chỗ ở bước khác. Bấm một bình luận đặt lúc máy ngang thì máy xoay theo. Dữ liệu dùng chung với Toàn cảnh luồng; thanh bên hiện số chưa xử lý của từng case.
+- 範囲: 各ケース画面、縦・横、iPhone・Android、PC・スマートフォン、日本語・English
+- 課題: 操作しながらフィードバックするには全体フローに戻る必要があり、そこには縦向きの初期状態の画像しかなかった。
+- 変更: ケース画面に「コメント」ボタン（Cキー）を追加し、動いている端末のどの段階にもピンを付けられる。ピンは端末の種類・向き・開いている画面を記録し、別の段階では誤った位置に表示されない。横向きで付けたコメントを押すと端末も横向きになる。データは全体フローと共有し、サイドバーにケースごとの未対応件数を表示。
+
 ## v3.19 (22/12/2026)
 - Phạm vi: Toàn cảnh luồng và màn chi tiết, máy tính và điện thoại, 日本語 và English
 - Vấn đề: khách và nội bộ chưa có chỗ góp ý, đặt câu hỏi ngay trên màn.

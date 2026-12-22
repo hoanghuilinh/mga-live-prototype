@@ -43,7 +43,7 @@ src/
                                ảnh public/journey/<ja|en>/<id>.webp (786 × 1704, phẳng như nút Chụp màn hình: không khung, không bo; v3.10) chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
     api/comments/              Bình luận ghim trên màn /journey (v3.19): route.ts (đọc, viết, xử lý, xoá), access/route.ts (mã nội bộ);
                                logic ở src/lib/comments (store.ts: Postgres, Neon trên Vercel, PGlite trong bộ nhớ khi test; access.ts; client.ts),
-                               giao diện CommentParts.tsx và JourneyDetail; điều kiện bật và biến môi trường ở docs/05
+                               giao diện CommentParts.tsx, CommentFlow.tsx (dùng chung), JourneyDetail và shell/CaseComments.tsx (trang case, v3.20: ghim lưu dev, or, scene = màn:overlay); điều kiện bật và biến môi trường ở docs/05
   components/
     ui/                        component shadcn (sinh bằng CLI, không sửa tay trừ khi cần)
     shell/                     Sidebar, PhaseSwitcher, Toolbar, NotesPanel, CaseSearch

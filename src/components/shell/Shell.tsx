@@ -8,8 +8,10 @@ import { Phone } from '@/components/phone/Phone'
 import { PORTED } from '@/cases/defs'
 import { caseForPhase, getCase, resolveCase } from '@/cases/registry'
 import { ui, type UiLang } from '@/i18n/ui'
-import { caseHref, parseView, type Phase, type ViewState } from '@/lib/url-state'
+import { commentHref, parseView, type Phase, type ViewState } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
+import { useComments } from '@/lib/comments/client'
+import { CaseComments, CasePins, useCaseComments } from './CaseComments'
 import { DocPage } from './DocPages'
 import { NotesPanel } from './NotesPanel'
 import { Sidebar } from './Sidebar'
@@ -27,7 +29,7 @@ export function Shell({ id }: { id: string }) {
   const resolved = resolveCase(id, view.phase)
   const needsFix = resolved.id !== id || resolved.phase !== view.phase
   useEffect(() => {
-    if (needsFix) router.replace(caseHref(resolved.id, { ...view, phase: resolved.phase }), { scroll: false })
+    if (needsFix) router.replace(commentHref(resolved.id, { ...view, phase: resolved.phase }, params.get('comment')), { scroll: false })
   })
 
   const c = getCase(resolved.id)!
@@ -39,10 +41,13 @@ export function Shell({ id }: { id: string }) {
   }, [lang])
 
   const go = useCallback(
-    (patch: Partial<ViewState>, target = resolved.id) => router.replace(caseHref(target, { ...view, ...patch }), { scroll: false }),
-    [router, view, resolved.id],
+    (patch: Partial<ViewState>, target = resolved.id, comment = target === resolved.id ? params.get('comment') : null) => router.replace(commentHref(target, { ...view, ...patch }, comment), { scroll: false }),
+    [router, view, params, resolved.id],
   )
   const setPhase = (p: Phase) => go({ phase: p }, caseForPhase(resolved.id, p))
+
+  const cm = useComments()
+  const cc = useCaseComments({ cm, id: resolved.id, view: { ...view, phase: resolved.phase }, doc: !!c.doc, run: `${resolved.id}:${run}`, active: params.get('comment'), onView: (p, comment) => go(p, resolved.id, comment) })
 
   // Vừa màn (mặc định): thu nhỏ cả khung bằng CSS zoom, không phóng to quá 100%, tối thiểu 50% (applyZoom của v2.29); cửa sổ hẹp hơn máy ở 50% (điện thoại, máy ngang) thì thu tiếp cho vừa bề ngang.
   const mainRef = useRef<HTMLElement>(null)
@@ -83,7 +88,7 @@ export function Shell({ id }: { id: string }) {
           !sideOpen && 'max-md:-translate-x-full',
         )}
       >
-        <Sidebar current={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} onPhase={setPhase} onNavigate={() => setSideOpen(false)} />
+        <Sidebar current={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} onPhase={setPhase} onNavigate={() => setSideOpen(false)} notes={cc.notes} />
       </aside>
       {sideOpen && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setSideOpen(false)} aria-hidden />}
 
@@ -98,13 +103,14 @@ export function Shell({ id }: { id: string }) {
           onToggleSide={() => setSideOpen((o) => !o)}
           caseId={resolved.id}
           isDoc={!!c.doc}
+          extra={cc.button(lang)}
         />
         <div className="flex flex-1 flex-col pt-3">
           {c.doc ? (
             <DocPage kind={c.doc} id={resolved.id} view={{ ...view, phase: resolved.phase }} lang={lang} />
           ) : (
             <div className="my-auto flex flex-wrap items-start justify-center gap-x-12 gap-y-9 py-2">
-              <div ref={wrapRef} className="flex-none" style={{ zoom }} data-testid="phwrap">
+              <div ref={wrapRef} className="relative flex-none" style={{ zoom }} data-testid="phwrap" onPointerDownCapture={cc.onTouch} onKeyDownCapture={cc.onTouch}>
                 {PORTED[resolved.id] ? (
                   <Phone
                     key={`${resolved.id}:${run}`}
@@ -114,18 +120,21 @@ export function Shell({ id }: { id: string }) {
                     dev={view.dev}
                     or={or}
                     lang={view.lang}
+                    onScene={cc.onScene}
                   />
                 ) : (
                   <DeviceFrame dev={view.dev} or={or} lang={view.lang}>
                     <PlaceholderScreen key={run} id={resolved.id} lang={view.lang} />
                   </DeviceFrame>
                 )}
+                <CasePins cc={cc} dev={view.dev} zoom={zoom} lang={lang} />
               </div>
               {view.notes && <NotesPanel c={c} phase={resolved.phase} lang={lang} />}
             </div>
           )}
         </div>
       </main>
+      <CaseComments cc={cc} lang={lang} />
     </div>
   )
 }

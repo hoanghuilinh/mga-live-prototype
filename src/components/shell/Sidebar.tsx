@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useId, useMemo, useState } from 'react'
-import { ChevronsUpDown, Search, Workflow } from 'lucide-react'
+import { MessageSquare, ChevronsUpDown, Search, Workflow } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { CASES, memberNames, phaseGroups } from '@/cases/registry'
+import { JS } from '@/components/journey/strings'
 import { ui, type UiLang } from '@/i18n/ui'
 import { caseHref, type Phase, type ViewState } from '@/lib/url-state'
 import { cn } from '@/lib/utils'
@@ -36,9 +37,11 @@ type Props = {
   lang: UiLang
   onPhase: (p: Phase) => void
   onNavigate?: () => void
+  /** Số bình luận chưa xử lý theo case (v3.20). */
+  notes?: Record<string, number>
 }
 
-export function Sidebar({ current, view, lang, onPhase, onNavigate }: Props) {
+export function Sidebar({ current, view, lang, onPhase, onNavigate, notes }: Props) {
   const [q, setQ] = useState('')
   const uid = useId()
   const ja = lang === 'ja'
@@ -135,6 +138,12 @@ export function Sidebar({ current, view, lang, onPhase, onNavigate }: Props) {
                         {id.toUpperCase()}
                       </span>
                       <span className="flex-1">{memberNames(ja ? c.title.ja : c.title.vi, ja)}</span>
+                      {!!notes?.[id] && (
+                        <span data-testid="side-notes" aria-label={JS(lang, 'cCount', notes[id])} className="flex h-5 flex-none items-center gap-1 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums">
+                          <MessageSquare className="size-3" />
+                          {notes[id]}
+                        </span>
+                      )}
                     </Link>
                   </li>
                 )

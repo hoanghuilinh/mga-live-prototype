@@ -23,7 +23,7 @@ Kiểm tra lại giá và tên tính năng trên trang Vercel trước khi chọ
 | `DATABASE_URL` | Lưu bình luận ở `/journey` (v3.19) | Vercel tự thêm khi tạo database Neon ở mục Storage và nối với dự án; không tự gõ |
 | `COMMENTS_INTERNAL_CODE` | Mã nội bộ, tối thiểu 8 ký tự; nhập đúng mới thấy bình luận nội bộ | Vercel, Production. Không đưa mã cho khách. Đổi mã thì mọi người nội bộ phải nhập lại |
 
-### Bình luận (v3.19)
+### Bình luận (v3.19, trang case từ v3.20)
 
 - Chỉ bật khi có đủ `DATABASE_URL` và `SITE_PASSWORD`. Thiếu một trong hai thì nút Bình luận tự ẩn và API từ chối: link không mật khẩu (Netlify) không ai đọc, viết được.
 - Bật lần đầu: tạo database Neon gói miễn phí ở Vercel > Storage, nối với dự án; thêm `COMMENTS_INTERNAL_CODE`; redeploy. Bảng dữ liệu tự tạo ở lần gọi đầu tiên.

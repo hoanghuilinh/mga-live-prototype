@@ -1,7 +1,7 @@
 'use client'
 
 // Các mảnh dùng chung của bình luận: ô viết, một chuỗi trả lời, khung vào quyền nội bộ, danh sách chung.
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Check, KeyRound, Link2, Lock, LogOut, MessageSquare, RotateCcw, Send, Trash2, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -158,8 +158,11 @@ function Message({ L, c, canDelete, onDelete }: { L: UiLang; c: Reply; canDelete
   )
 }
 
+/** Loại máy, chiều máy lúc ghim; iPhone dọc là mặc định nên không ghi. */
+export const spotText = (L: UiLang, t: Thread) => [t.dev === 'android' && 'Android', t.or === 'land' && JS(L, 'cLand')].filter(Boolean).join(' · ')
+
 /** Một bình luận: thu gọn là một dòng để bấm; mở ra là cả chuỗi, ô trả lời, đã xử lý, chép link. */
-export function ThreadItem({ L, cm, t, no, open, onOpen, onClose, link }: { L: UiLang; cm: Comments; t: Thread; no: number; open: boolean; onOpen: () => void; onClose: () => void; link: string }) {
+export function ThreadItem({ L, cm, t, no, open, onOpen, onClose, link, note }: { L: UiLang; cm: Comments; t: Thread; no: number; open: boolean; onOpen: () => void; onClose: () => void; link: string; note?: ReactNode }) {
   const [text, setText] = useState('')
   const [err, setErr] = useState<SendError | null>(null)
   const [copied, setCopied] = useState(false)
@@ -184,10 +187,11 @@ export function ThreadItem({ L, cm, t, no, open, onOpen, onClose, link }: { L: U
             <span className="flex-none text-xs text-muted-foreground tabular-nums">{when(L, t.at)}</span>
           </span>
           <span className="line-clamp-2 text-sm break-words">{t.body}</span>
-          {(cm.internal || t.replies.length > 0) && (
-            <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          {(cm.internal || t.replies.length > 0 || spotText(L, t)) && (
+            <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {cm.internal && <ScopeBadge L={L} scope={t.scope} />}
-              {t.replies.length > 0 && JS(L, 'cReplies', t.replies.length)}
+              {spotText(L, t) && <span>{spotText(L, t)}</span>}
+              {t.replies.length > 0 && <span>{JS(L, 'cReplies', t.replies.length)}</span>}
             </span>
           )}
         </span>
@@ -197,7 +201,10 @@ export function ThreadItem({ L, cm, t, no, open, onOpen, onClose, link }: { L: U
     <section data-testid="c-thread" data-id={t.id} className="grid gap-4 rounded-2xl border bg-background p-4">
       <header className="flex items-center gap-1">
         {num}
-        <span className="mr-auto pl-1">{cm.internal && <ScopeBadge L={L} scope={t.scope} />}</span>
+        <span className="mr-auto flex items-center gap-2 pl-1 text-xs text-muted-foreground">
+          {cm.internal && <ScopeBadge L={L} scope={t.scope} />}
+          {spotText(L, t)}
+        </span>
         <Button
           variant="ghost"
           size="icon-sm"
@@ -220,6 +227,7 @@ export function ThreadItem({ L, cm, t, no, open, onOpen, onClose, link }: { L: U
           <X />
         </Button>
       </header>
+      {note}
       <Message L={L} c={t} canDelete={cm.internal || (t.mine && !t.replies.length)} onDelete={() => void run(cm.remove(t.id)).then((ok) => ok && onClose())} />
       {t.replies.map((r) => (
         <Message key={r.id} L={L} c={r} canDelete={cm.internal || r.mine} onDelete={() => void run(cm.remove(r.id))} />

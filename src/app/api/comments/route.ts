@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   })
 }
 
-/** Bình luận mới { screen, x, y, scope, name, body } hoặc trả lời { parent, name, body }. */
+/** Bình luận mới { screen, x, y, dev, or, scene, scope, name, body } hoặc trả lời { parent, name, body }. */
 export const POST = (req: NextRequest) =>
   write(req, async (b, internal, author) => {
     const name = text(b.name, MAX_NAME)
@@ -63,9 +63,13 @@ export const POST = (req: NextRequest) =>
     const x = ratio(b.x)
     const y = ratio(b.y)
     if (typeof b.screen !== 'string' || !SCREENS.has(b.screen) || x === null || y === null) return fail(400, 'input')
+    const dev = b.dev ?? 'ios'
+    const or = b.or ?? 'port'
+    const scene = b.scene ?? null
+    if ((dev !== 'ios' && dev !== 'android') || (or !== 'port' && or !== 'land') || !(scene === null || (typeof scene === 'string' && /^[\w:]{1,60}$/.test(scene)))) return fail(400, 'input')
     if (b.scope !== 'client' && b.scope !== 'internal') return fail(400, 'input')
     if (b.scope === 'internal' && !internal) return fail(403, 'internal')
-    return reply({ id: await addThread({ ...who, screen: b.screen, x, y, scope: b.scope }) }, 201)
+    return reply({ id: await addThread({ ...who, screen: b.screen, x, y, dev, or, scene, scope: b.scope }) }, 201)
   })
 
 /** { id, resolved: boolean, name } */

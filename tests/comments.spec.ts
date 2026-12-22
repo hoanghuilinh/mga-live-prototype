@@ -235,3 +235,113 @@ test('danh sách người nội bộ: lọc khách và nội bộ', async ({ bro
   await p.getByTestId('c-sc-client').click()
   await expect(p.getByTestId('c-row').filter({ hasText: 'SECRET' })).toHaveCount(0)
 })
+
+// ---- Trang case: điện thoại chạy thật (v3.20) ----
+async function pinPhone(page: Page, x: number, y: number) {
+  const b = (await page.getByTestId('phone').boundingBox())!
+  await page.mouse.click(b.x + b.width * x, b.y + b.height * y)
+}
+const tipAt = async (page: Page, sel: string, x: number, y: number) => {
+  const b = (await page.getByTestId(sel).boundingBox())!
+  const pin = (await page.getByTestId('c-pin').first().boundingBox())!
+  expect(Math.abs(pin.x - (b.x + b.width * x))).toBeLessThan(2)
+  expect(Math.abs(pin.y + pin.height - (b.y + b.height * y))).toBeLessThan(2)
+}
+
+test('trang case: ghim lên máy đang chạy, đúng chỗ khi thu nhỏ, hiện cả ở Toàn cảnh luồng, link mở đúng case', async ({ browser }) => {
+  const p = await open(browser, '/case/a3')
+  await p.getByTestId('case-comments-btn').click()
+  await p.getByTestId('c-add').click()
+  // Đang chọn điểm ghim: bấm lên máy không chạy nút của app.
+  await pinPhone(p, 0.5, 0.94)
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').fill('ボタンの位置を確認したいです')
+  await p.getByTestId('c-send').click()
+  await expect(p.getByTestId('c-thread')).toContainText('ボタンの位置')
+  await expect(p).toHaveURL(/\/case\/a3\?comment=[0-9a-f-]{36}/)
+  await p.waitForTimeout(300)
+  await tipAt(p, 'phone', 0.5, 0.94)
+  expect(Math.round((await p.getByTestId('c-pin').boundingBox())!.width)).toBe(35) // 28 × 1,25, không nhỏ theo máy
+  await expect(p.locator('[data-testid=side-notes]:visible').first()).toBeVisible()
+  await p.setViewportSize({ width: 1200, height: 640 })
+  await p.waitForTimeout(300)
+  await tipAt(p, 'phone', 0.5, 0.94)
+  await p.getByTestId('c-copy').click()
+  const link = await p.evaluate(() => navigator.clipboard.readText())
+  const q = await open(browser, link)
+  await expect(q.getByTestId('c-thread')).toContainText('ボタンの位置')
+  const id = new URL(link).searchParams.get('comment')
+  await q.goto(`/journey?detail=a3&comment=${id}`)
+  await tipAt(q, 'jd-img', 0.5, 0.94)
+  await expect(q.getByTestId('c-off')).toHaveCount(0)
+})
+
+test('trang case: ghim sau khi thao tác chỉ hiện đúng bước đó, không trỏ nhầm ở bước khác và trên ảnh', async ({ browser }) => {
+  const p = await open(browser, '/case/a8')
+  await p.getByTestId('phone').getByRole('button', { name: '閉じる' }).or(p.getByTestId('phone').getByRole('button').first()).first().click()
+  await expect(p.getByTestId('phone').locator('[role=alertdialog], [role=dialog]').first()).toBeVisible()
+  await p.keyboard.press('c')
+  await pinPhone(p, 0.5, 0.5)
+  await p.getByTestId('c-name').fill('佐藤')
+  await p.getByTestId('c-body').fill('終了の文言を短くしたいです')
+  await p.getByTestId('c-send').click()
+  await expect(p.getByTestId('c-thread')).toContainText('終了の文言')
+  await expect(p.getByTestId('c-off')).toHaveCount(0)
+  const url = p.url()
+  const id = new URL(url).searchParams.get('comment')!
+  await expect(p.locator(`[data-testid=c-pin][data-id="${id}"]`)).toBeVisible()
+  await p.getByTestId('reset').click() // về trạng thái ban đầu
+  await expect(p.locator(`[data-testid=c-pin][data-id="${id}"]`)).toHaveCount(0)
+  await expect(p.getByTestId('c-off')).toBeVisible()
+  await p.goto(`/journey?detail=a8&comment=${id}`)
+  await expect(p.getByTestId('c-off')).toBeVisible()
+  await expect(p.locator(`[data-testid=c-pin][data-id="${id}"]`)).toHaveCount(0)
+  await expect(p.getByTestId('c-off').getByRole('link')).toHaveAttribute('href', `/case/a8?comment=${id}`)
+})
+
+test('trang case: ghim khi máy ngang; bấm trong danh sách ở máy dọc thì máy xoay theo; đổi ngôn ngữ giữ bình luận', async ({ browser }) => {
+  const p = await open(browser, '/case/a9?or=land&dev=android')
+  await expect(p.getByTestId('case-comments-btn')).toBeVisible()
+  await p.keyboard.press('c')
+  await pinPhone(p, 0.8, 0.3)
+  await p.getByTestId('c-name').fill('田中')
+  await p.getByTestId('c-body').fill('横向きの余白')
+  await p.getByTestId('c-send').click()
+  await expect(p.getByTestId('c-thread')).toContainText('Android · 横向き')
+  await tipAt(p, 'phone', 0.8, 0.3)
+  await p.getByTestId('c-close').click()
+  await p.getByTestId('or-port').click()
+  await expect(p.getByTestId('device')).toHaveAttribute('data-or', 'port')
+  await expect(p.getByTestId('c-pin')).toHaveCount(0)
+  await p.getByTestId('c-item').filter({ hasText: '横向きの余白' }).click()
+  await expect(p.getByTestId('device')).toHaveAttribute('data-or', 'land')
+  await expect(p.getByTestId('c-pin')).toHaveCount(1)
+  await p.getByTestId('lang-en').click()
+  await expect(p.getByTestId('c-thread')).toContainText('Android · Ngang')
+  // Gõ c, s trong ô viết: không bật ghim, không chụp màn hình.
+  await p.getByTestId('c-body').pressSequentially('cs')
+  await expect(p.getByTestId('c-hint')).toHaveCount(0)
+  await expect(p.getByTestId('shot-pop')).toHaveCount(0)
+  await p.keyboard.press('Escape')
+  await expect(p.getByTestId('c-thread')).toHaveCount(0)
+  await p.getByTestId('case-comments-x').click()
+  await expect(p.getByTestId('case-comments')).toHaveCount(0)
+})
+
+test('trang case, màn hẹp: bảng nhường chỗ khi ghim, không tràn ngang; trang tài liệu không có nút; máy chủ chặn vị trí sai', async ({ browser, playwright }) => {
+  const p = await open(browser, '/case/a16', { width: 390, height: 844 })
+  await p.getByTestId('case-comments-btn').click()
+  await expect(p.getByTestId('case-comments')).toBeInViewport()
+  expect(await p.getByTestId('case-comments').innerText()).not.toMatch(/[ăâđêôơưạảãàáậặẹẻẽếềểễệịọộợụứừửữựỳỵ]/i)
+  await p.getByTestId('c-add').click()
+  await expect(p.getByTestId('case-comments')).toBeHidden()
+  await pinPhone(p, 0.5, 0.3)
+  await expect(p.getByTestId('c-form')).toBeInViewport()
+  expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await p.goto('/case/f1')
+  await expect(p.getByTestId('toolbar')).toBeVisible()
+  await p.waitForTimeout(500)
+  await expect(p.getByTestId('case-comments-btn')).toHaveCount(0)
+  const r = await playwright.request.newContext({ baseURL: ORIGIN })
+  for (const bad of [{ dev: 'pc' }, { or: 'up' }, { scene: '<b>' }, { scene: 5 }]) expect((await post(r, 'me', { ...thread('a6', 'x'), ...bad })).status()).toBe(400)
+})

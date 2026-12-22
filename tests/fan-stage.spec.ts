@@ -9,11 +9,12 @@ test('D4 lời mời: vòng đếm, xem trước, 3 dòng, nút tham gia; đếm
   const ph = await open(page, 'd4?zoom=real')
   const sh = ph.getByTestId('fan-invite')
   await expect(sh).toBeVisible()
+  // Đồng hồ vẫn chạy thật: đọc số ngay khi sheet hiện, trước các phép đo.
+  await expect(ph.getByTestId('inv-left')).toContainText(/^(30|29)/)
   expect((await rel(page, '[data-testid=fan-invite]'))[1]).toBeCloseTo(277, 0)
   near(await rel(page, '[data-testid=inv-preview]'), [16, 472.9, 120.1, 120.1], 'xem trước')
   near(await rel(page, '[data-testid=inv-accept]'), [16, 706, 361, 44], 'nút 参加する')
   for (const r of ['inv-cam', 'inv-mic', 'inv-flip']) expect((await rel(page, `[data-testid=${r}]`))[3]).toBeGreaterThanOrEqual(44)
-  await expect(ph.getByTestId('inv-left')).toContainText('30')
   expect(await hit44(page)).toEqual([])
   await page.clock.runFor(30500)
   await expect(sh).toHaveCount(0)

@@ -47,9 +47,11 @@ type Props = {
   lang: Lang
   /** Phương án trên trang so sánh (?opt=), chỉ dùng trong /embed. */
   opt?: Opt
+  /** Báo màn và lớp đang mở ('live:shareMenu'), máy có đang xoay ngang không: để ghim bình luận đúng bước (v3.20). */
+  onScene?: (scene: string, land: boolean) => void
 }
 
-export function Phone({ id, def, p2, dev, or, lang, opt = null }: Props) {
+export function Phone({ id, def, p2, dev, or, lang, opt = null, onScene }: Props) {
   const [store] = useState(() => createSim(p2, def, lang, opt))
   useEffect(() => {
     store.getState().start()
@@ -71,6 +73,8 @@ export function Phone({ id, def, p2, dev, or, lang, opt = null }: Props) {
   // P20 (link buổi đã kết thúc) luôn dọc như v2.29: không có hình để xem, bố cục ngang cắt mất thẻ buổi tiếp theo (v3.03).
   const endedLink = useStore(store, (s) => s.linkEnded && !s.hosts.length)
   const land = or === 'land' && LAND_SCREENS.includes(screen) && !sharing && !endedLink
+  const scene = useStore(store, (s) => `${s.screen}:${s.overlay ?? ''}`)
+  useEffect(() => onScene?.(scene, land), [onScene, scene, land])
 
   return (
     <SimContext.Provider value={store}>

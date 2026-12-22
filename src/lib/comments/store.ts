@@ -3,7 +3,7 @@ import 'server-only'
 // Lưu bình luận bằng Postgres. Vercel: Neon (biến DATABASE_URL do Vercel tự thêm khi tạo database).
 // Test và máy cá nhân: COMMENTS_STORE=memory chạy Postgres trong bộ nhớ (PGlite), nên test chạy đúng câu SQL của bản thật.
 import { neon } from '@neondatabase/serverless'
-import type { Reply, Scope, Thread } from './types'
+import type { Reply, Scope, Spot, Thread } from './types'
 
 type Row = Record<string, unknown>
 type Query = (text: string, params?: unknown[]) => Promise<Row[]>
@@ -26,6 +26,8 @@ const SCHEMA = [
     deleted_at timestamptz
   )`,
   `create index if not exists mga_comments_parent on mga_comments (parent_id)`,
+  // v3.20: ghim trên điện thoại chạy thật.
+  `alter table mga_comments add column if not exists dev text not null default 'ios', add column if not exists orient text not null default 'port', add column if not exists scene text`,
   `create table if not exists mga_comment_attempts (at timestamptz not null default clock_timestamp())`,
 ]
 
@@ -66,7 +68,7 @@ const visible = `deleted_at is null and ($1::boolean or scope = 'client')`
 export async function listThreads(internal: boolean, author: string): Promise<Thread[]> {
   const q = await db()
   const rows = await q(
-    `select id, parent_id, screen, x::float8 as x, y::float8 as y, scope, name, body, staff, author = $2 as mine,
+    `select id, parent_id, screen, x::float8 as x, y::float8 as y, dev, orient, scene, scope, name, body, staff, author = $2 as mine,
        (extract(epoch from created_at) * 1000)::float8 as at, resolved_by
      from mga_comments where ${visible} order by created_at`,
     [internal, author],
@@ -75,17 +77,19 @@ export async function listThreads(internal: boolean, author: string): Promise<Th
   const threads = new Map<string, Thread>()
   for (const r of rows)
     if (!r.parent_id)
-      threads.set(r.id as string, { ...base(r), screen: r.screen as string, x: Number(r.x), y: Number(r.y), scope: r.scope as Scope, resolvedBy: r.resolved_by as string | null, replies: [] })
+      threads.set(r.id as string, { ...base(r), screen: r.screen as string, x: Number(r.x), y: Number(r.y), dev: r.dev as Spot['dev'], or: r.orient as Spot['or'], scene: r.scene as string | null, scope: r.scope as Scope, resolvedBy: r.resolved_by as string | null, replies: [] })
   for (const r of rows) if (r.parent_id) threads.get(r.parent_id as string)?.replies.push(base(r))
   return [...threads.values()]
 }
 
 type Who = { name: string; body: string; staff: boolean; author: string }
 
-export async function addThread(c: Who & { screen: string; x: number; y: number; scope: Scope }) {
+export async function addThread(c: Who & Spot & { screen: string; x: number; y: number; scope: Scope }) {
   const q = await db()
   const id = crypto.randomUUID()
-  await q(`insert into mga_comments (id, screen, x, y, scope, name, body, staff, author) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`, [id, c.screen, c.x, c.y, c.scope, c.name, c.body, c.staff, c.author])
+  await q(`insert into mga_comments (id, screen, x, y, scope, name, body, staff, author, dev, orient, scene) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`, [
+    id, c.screen, c.x, c.y, c.scope, c.name, c.body, c.staff, c.author, c.dev, c.or, c.scene,
+  ])
   return id
 }
 

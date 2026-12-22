@@ -47,3 +47,9 @@ export function viewQuery(v: ViewState): string {
 export function caseHref(id: string, v: ViewState) {
   return `/case/${id}${viewQuery(v)}`
 }
+
+/** Link case kèm bình luận đang mở (?comment=<id>, v3.20). */
+export function commentHref(id: string, v: ViewState, comment: string | null) {
+  const h = caseHref(id, v)
+  return comment ? `${h}${h.includes('?') ? '&' : '?'}comment=${comment}` : h
+}
