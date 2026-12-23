@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.27 (23/12/2026)
+- Phạm vi: Toàn cảnh luồng (`/journey`), phase 1 và 2, 日本語 và English
+- Vấn đề: Dây nối từ cạnh màn sang cạnh màn, phải đọc chữ mới biết bấm vào đâu; nhãn ở A8 gộp hai bước.
+- Thay đổi: Linh chọn B: dây đi từ đúng nút hoặc mục được bấm, đầu dây có chấm tròn, nhãn đúng từng bước. Khoanh mặc định ẩn, bật bằng nút Hiện khoanh ở góc phải dưới. Cách cũ còn ở trang so sánh `/compare/journey-wires`.
+- 範囲: 全体フロー（`/journey`）、フェーズ1・2、日本語・English
+- 課題: 線が画面の端から端へ引かれ、どこを押すのかは文字を読まないと分からなかった。A8の説明は2ステップをまとめていた。
+- 変更: B案を採用。押すボタンや項目から線を引き、始点に丸を付け、説明は1ステップずつに。枠は初期状態では非表示で、右下の「枠を表示」で表示できる。以前の版は比較ページ`/compare/journey-wires`に残した。
+
 ## v3.26 (23/12/2026)
 - Phạm vi: Toàn cảnh luồng, bản thử dây nối từ đúng phần tử, 日本語 và English
 - Vấn đề: Dây đã nối đúng phần tử nên viền khoanh quanh nút thành thừa, làm rối ảnh màn.

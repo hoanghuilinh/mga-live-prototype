@@ -69,7 +69,8 @@ test('bản chính (A): bấm nút thì khung mở tại chỗ, rê chuột lên
   await expect(page.locator('[data-testid=j-region][data-box=a2-err] [data-testid=j-region-x]')).toBeFocused()
   await page.waitForTimeout(700)
   await page.locator('[data-testid=j-card][data-id=e5]').hover()
-  for (const k of ['a2-opt:trunk', 'a2-err:trunk', 'a2-err:in']) await expect(page.locator(`path[data-edge="${k}"]`)).toHaveClass(/(^| )on( |$)/)
+  // Nhánh a2-opt nối từ nút Camera và Set (v3.27), không còn dùng thân dây chung.
+  for (const k of ['a2-err:trunk', 'a2-err:in']) await expect(page.locator(`path[data-edge="${k}"]`)).toHaveClass(/(^| )on( |$)/)
   await expect(page.locator('path[data-edge="a2-opt:in"]')).not.toHaveClass(/(^| )on( |$)/)
 })
 

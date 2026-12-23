@@ -1,4 +1,4 @@
-// Đo vị trí phần tử bấm được trên từng màn, cho dây nối từ đúng phần tử ở Toàn cảnh luồng (/journey?wires=tap, v3.25).
+// Đo vị trí phần tử bấm được trên từng màn, cho dây nối từ đúng phần tử ở Toàn cảnh luồng (/journey, v3.27).
 // Mở màn bằng openCase như lúc chụp ảnh, nên vị trí khớp ảnh trong public/journey. Chạy lại mỗi khi chụp lại ảnh:
 //   pnpm build && pnpm exec next start -p 3300, rồi BASE=http://localhost:3300 node scripts/journey-taps.mjs
 // Ghi src/data/journey-taps.json: { ja|en: { "<màn>.<phần tử>": [x, y, rộng, cao, bo góc] } }, đơn vị pt của máy 393 × 852.

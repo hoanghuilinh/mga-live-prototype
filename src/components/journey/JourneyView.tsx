@@ -59,10 +59,10 @@ export function JourneyView() {
   const lanes = useMemo(() => lanesFor(phase), [phase])
   // Trang so sánh /compare/journey-lines: ?layout=rows (phương án B), &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
   const mode: JLayout = sp.get('layout') === 'rows' ? 'rows' : 'tree'
-  // ?wires=tap (v3.25, /compare/journey-wires, chờ duyệt): dây đi từ đúng phần tử được bấm thay vì từ cạnh màn.
-  const taps = mode === 'tree' && sp.get('wires') === 'tap' ? TAP_RECTS[lang] : undefined
-  /** Khoanh quanh phần tử (Linh, v3.26): ẩn thì dây chạm thẳng vào phần tử, đầu dây có chấm tròn. ?ring=0 giữ lựa chọn trong link. */
-  const [ringOn, setRingOn] = useState(() => sp.get('ring') !== '0')
+  // Dây đi từ đúng phần tử được bấm (Linh chọn B, v3.27). ?wires=edge: cách cũ, nối từ cạnh màn, chỉ để đối chiếu ở /compare/journey-wires.
+  const taps = mode === 'tree' && sp.get('wires') !== 'edge' ? TAP_RECTS[lang] : undefined
+  /** Khoanh quanh phần tử (Linh, v3.26), mặc định ẩn (v3.27): dây chạm thẳng vào phần tử, đầu dây có chấm tròn. ?ring=1 là hiện. */
+  const [ringOn, setRingOn] = useState(() => sp.get('ring') === '1')
   const gap = ringOn ? RING : 0
   const embed = sp.get('embed') === '1'
   const [open, setOpen] = useState<Set<string>>(() => {
@@ -275,15 +275,15 @@ export function JourneyView() {
       if (lang === 'en') q.set('lang', 'en')
       if (ph === 2) q.set('phase', '2')
       if (mode === 'rows') q.set('layout', mode)
-      if (taps) q.set('wires', 'tap')
-      if (taps && !ringOn) q.set('ring', '0')
+      if (sp.get('wires') === 'edge') q.set('wires', 'edge')
+      if (taps && ringOn) q.set('ring', '1')
       if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
       if (d && active) q.set('comment', active)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
     },
-    [lang, phase, mode, taps, ringOn, embed, active],
+    [lang, phase, mode, taps, ringOn, embed, active, sp],
   )
   const pushed = useRef(false)
   /** Thẻ đã bấm: màn nhắc lại thì khi đóng, ảnh bay về đúng chỗ đó chứ không về màn gốc. */

@@ -10,8 +10,8 @@ export type CompareOption = {
   opt: Opt
   /** Toàn cảnh luồng: cách xếp nhánh (?layout=), thay cho opt. */
   layout?: 'rows'
-  /** Toàn cảnh luồng: dây nối từ đúng phần tử được bấm (?wires=). */
-  wires?: 'tap'
+  /** Toàn cảnh luồng: dây nối từ cạnh màn như trước v3.27 (?wires=). */
+  wires?: 'edge'
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -182,8 +182,8 @@ export const COMPARE: Record<string, CompareTopic> = {
     journey: true,
     title: { ja: '全体フロー：線の始点', vi: 'Toàn cảnh luồng: dây bắt đầu từ đâu' },
     question: {
-      ja: '現在の線は画面の端から次の画面の端へ引かれているため、どこを押すと進むのかは文字を読まないと分かりません。押す場所そのものから線を引くとどうなるか。',
-      vi: 'Hiện dây nối từ cạnh màn này sang cạnh màn kia, phải đọc chữ mới biết bấm vào đâu. Nếu dây đi từ đúng phần tử được bấm thì sao?',
+      ja: 'v3.26 までは線が画面の端から次の画面の端へ引かれていたため、どこを押すと進むのかは文字を読まないと分かりませんでした。12/23 に B を採用。',
+      vi: 'Đến v3.26, dây nối từ cạnh màn này sang cạnh màn kia, phải đọc chữ mới biết bấm vào đâu. Linh chọn B ngày 23/12/2026.',
     },
     cases: [
       { id: 'none', label: { ja: '折りたたみ', vi: 'Thu gọn' }, hint: { ja: 'A8 の「×」から A12 への線をご覧ください。', vi: 'Xem dây từ nút X của A8 sang A12.' } },
@@ -193,13 +193,12 @@ export const COMPARE: Record<string, CompareTopic> = {
     options: [
       {
         opt: null,
-        wires: 'tap',
         name: { ja: 'B：押す場所から', vi: 'B: nối từ đúng phần tử' },
-        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        tag: { ja: '採用（v3.27）', vi: 'Đã chọn (v3.27)' },
         pick: true,
         how: {
-          ja: '押すボタンや項目を枠で囲み、そこから次の画面へ線を引く。自動で進む画面、ほかの人の操作で進む画面には押す場所がないため、枠なしで画面の端から引く。位置は実際に動く画面から測定。',
-          vi: 'Khoanh đúng nút hoặc mục được bấm, dây đi từ đó sang màn kế. Màn tự chuyển hoặc do người khác thao tác thì không có gì để bấm, nên không khoanh và dây vẫn đi từ cạnh màn. Vị trí đo từ app chạy thật.',
+          ja: '押すボタンや項目から次の画面へ線を引き、始点に丸を付ける。右下のボタンで押す場所を枠で囲むこともできる。自動で進む画面、ほかの人の操作で進む画面には押す場所がないため、丸なしで画面の端から引く。位置は実際に動く画面から測定。',
+          vi: 'Dây đi từ đúng nút hoặc mục được bấm sang màn kế, đầu dây có chấm tròn. Nút ở góc phải dưới bật khoanh quanh chỗ bấm khi cần. Màn tự chuyển hoặc do người khác thao tác thì không có gì để bấm, nên không có chấm và dây vẫn đi từ cạnh màn. Vị trí đo từ app chạy thật.',
         },
         pros: [
           { ja: '文字を読まなくても、どこを押すか分かる', vi: 'Nhìn là biết bấm vào đâu, không cần đọc chữ' },
@@ -207,14 +206,15 @@ export const COMPARE: Record<string, CompareTopic> = {
           { ja: '1ステップずつ正確（A8 は「×」、A12 は「配信を終了」）', vi: 'Đúng từng bước: A8 bấm X, A12 mới bấm 配信を終了' },
         ],
         cons: [
-          { ja: '画面の上に枠と線が少し重なる', vi: 'Có khoanh và một đoạn dây nằm trên ảnh màn' },
+          { ja: '画面の上に線が少し重なる', vi: 'Có một đoạn dây nằm trên ảnh màn' },
           { ja: '画面のデザインが変わったら位置を測り直す（スクリプトあり）', vi: 'Đổi giao diện thì phải đo lại vị trí (đã có script)' },
         ],
       },
       {
         opt: null,
+        wires: 'edge',
         name: { ja: 'A：画面の端から', vi: 'A: nối từ cạnh màn' },
-        tag: { ja: '現在', vi: 'Hiện tại' },
+        tag: { ja: '以前（v3.26まで）', vi: 'Trước đây (đến v3.26)' },
         how: { ja: '線は画面の右端の中央から次の画面の左端の中央へ。操作は線の上の文字で示す。', vi: 'Dây đi từ giữa cạnh phải sang giữa cạnh trái của màn kế. Thao tác ghi bằng chữ trên dây.' },
         pros: [{ ja: '画面の画像に何も重ならない', vi: 'Không có gì nằm trên ảnh màn' }],
         cons: [{ ja: '押す場所は文字を読んで画面の中で探す必要がある', vi: 'Phải đọc chữ rồi tự tìm nút trong màn' }],

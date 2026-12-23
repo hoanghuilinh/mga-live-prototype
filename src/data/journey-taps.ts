@@ -1,4 +1,4 @@
-// Nối dây từ đúng phần tử ở Toàn cảnh luồng (/journey?wires=tap, v3.25, chờ Linh duyệt).
+// Nối dây từ đúng phần tử ở Toàn cảnh luồng (v3.25, Linh chọn làm bản chính ở v3.27).
 // Chỉ khai báo thao tác bấm thật; màn tự chuyển, do người khác hoặc hết giờ thì không có ở đây, dây vẫn đi từ cạnh màn.
 // Vị trí phần tử đo từ app chạy thật bằng scripts/journey-taps.mjs, không gõ tay.
 import type { JText } from './journey'

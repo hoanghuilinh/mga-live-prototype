@@ -1,4 +1,4 @@
-// Dây nối từ đúng phần tử ở Toàn cảnh luồng (/journey?wires=tap, /compare/journey-wires, v3.25).
+// Dây nối từ đúng phần tử ở Toàn cảnh luồng (/journey, bản chính từ v3.27; cách cũ ?wires=edge, /compare/journey-wires).
 import { expect, test } from '@playwright/test'
 import { JOURNEY } from '../src/data/journey'
 import { TAP_BRANCH, TAP_EDGE, TAP_RECTS, TAP_STATE } from '../src/data/journey-taps'
@@ -61,26 +61,26 @@ test('vị trí đã lưu khớp app chạy thật (mẫu các phần tử dễ 
   )
 })
 
-test('bản hiện tại không đổi: không khoanh; bản thử: khoanh, rê chuột làm nổi phần tử mở ra màn, link giữ wires', async ({ page }) => {
+test('cách cũ (wires=edge): dây từ cạnh màn; bản chính bật khoanh: rê chuột làm nổi phần tử mở ra màn, link giữ lựa chọn', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 })
-  await page.goto('/journey?lang=en')
+  await page.goto('/journey?wires=edge&lang=en')
   await expect(page.getByTestId('j-loader')).toHaveCount(0)
   await expect(page.locator('[data-ring]')).toHaveCount(0)
   await expect(page.locator('path[data-tap]')).toHaveCount(0)
-  await page.goto('/journey?wires=tap&lang=en&open=a2-err')
+  await page.goto('/journey?ring=1&lang=en&open=a2-err')
   await expect(page.getByTestId('j-loader')).toHaveCount(0)
   await expect(page.locator('path[data-edge="a8>a12"]')).toHaveAttribute('data-tap', 'a8.end')
   await page.locator('[data-testid=j-card][data-id=e5]').hover()
   await expect(page.locator('[data-ring="a2.set"]')).toHaveClass(/(^| )on( |$)/)
   await expect(page.locator('[data-ring="a2.cam"]')).not.toHaveClass(/(^| )on( |$)/)
-  await expect(page).toHaveURL(/wires=tap/)
+  await expect(page).toHaveURL(/ring=1/)
   // Khoanh không chặn bấm: bấm vào đúng chỗ khoanh vẫn mở màn chi tiết.
   const b = (await page.locator('[data-ring="a2.go"]').boundingBox())!
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
-  await expect(page).toHaveURL(/wires=tap.*detail=a2/)
+  await expect(page).toHaveURL(/ring=1.*detail=a2/)
 })
 
-test('ẩn khoanh (v3.26, Linh gửi ảnh): không còn viền, dây chạm sát phần tử và có chấm đầu dây, link giữ lựa chọn, bật lại được', async ({ page }) => {
+test('mặc định ẩn khoanh (v3.27, Linh chọn): không có viền, dây chạm sát phần tử và có chấm đầu dây, link giữ lựa chọn, bật lại được', async ({ page }) => {
   for (const lang of ['ja', 'en'] as const) {
     const g = layoutJourney(JOURNEY, ALL, 'tree', TAP_RECTS[lang], 0)
     for (const e of g.edges.filter((x) => x.tap)) {
@@ -90,33 +90,33 @@ test('ẩn khoanh (v3.26, Linh gửi ảnh): không còn viền, dây chạm sá
     }
   }
   await page.setViewportSize({ width: 1600, height: 1000 })
-  await page.goto('/journey?wires=tap&lang=en&open=a2-err')
+  await page.goto('/journey?lang=en&open=a2-err')
   await expect(page.getByTestId('j-loader')).toHaveCount(0)
-  await expect(page.locator('[data-dot]')).toHaveCount(0)
-  await page.getByTestId('j-ring').click()
   await expect(page.locator('[data-ring]')).toHaveCount(0)
   await expect(page.locator('[data-dot="a8.end"]')).toHaveCount(1)
-  await expect(page).toHaveURL(/ring=0/)
   await page.locator('[data-testid=j-card][data-id=e5]').hover()
-  await expect(page.locator('[data-ring]')).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByTestId('j-ring')).toHaveText('Hiện khoanh')
   await expect(page.locator('[data-ring]')).toHaveCount(0)
   await page.getByTestId('j-ring').click()
   await expect(page.locator('[data-ring]').first()).toBeAttached()
-  await expect(page).not.toHaveURL(/ring=0/)
-  await page.goto('/journey')
+  await expect(page.locator('[data-dot]')).toHaveCount(0)
+  await expect(page).toHaveURL(/ring=1/)
+  await page.reload()
+  await expect(page.getByTestId('j-ring')).toHaveText('Ẩn khoanh')
+  await page.getByTestId('j-ring').click()
+  await expect(page.locator('[data-ring]')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/ring=/)
+  await page.goto('/journey?wires=edge')
   await expect(page.getByTestId('j-ring')).toHaveCount(0)
 })
 
 test('trang so sánh: B và A chạy thật; chế độ 日本語 không có tiếng Việt', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 })
   await page.goto('/compare/journey-wires')
-  for (const o of ['tap', 'cur']) await expect(page.getByTestId(`cmp-opt-${o}`)).toBeVisible()
+  for (const o of ['cur', 'edge']) await expect(page.getByTestId(`cmp-opt-${o}`)).toBeVisible()
   expect(await page.locator('body').innerText()).not.toMatch(VI)
-  const f = page.getByTestId('cmp-opt-tap').frameLocator('iframe')
-  await expect(f.locator('[data-ring]').first()).toBeAttached()
-  await page.goto('/journey?wires=tap&phase=2&open=all')
+  const f = page.getByTestId('cmp-opt-cur').frameLocator('iframe')
+  await expect(f.locator('[data-dot]').first()).toBeAttached()
+  await page.goto('/journey?ring=1&phase=2&open=all')
   await expect(page.locator('[data-ring]').first()).toBeAttached()
   expect(await page.getByTestId('j-world').innerText()).not.toMatch(VI)
   expect(await page.getByTestId('j-help').innerText()).not.toMatch(VI)
