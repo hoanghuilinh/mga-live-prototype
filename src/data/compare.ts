@@ -10,6 +10,8 @@ export type CompareOption = {
   opt: Opt
   /** Toàn cảnh luồng: cách xếp nhánh (?layout=), thay cho opt. */
   layout?: 'rows'
+  /** Toàn cảnh luồng: dây nối từ đúng phần tử được bấm (?wires=). */
+  wires?: 'tap'
   name: T
   tag: T
   /** Phương án em đề xuất. */
@@ -173,6 +175,58 @@ export const COMPARE: Record<string, CompareTopic> = {
           ja: 'iOS の画面収録・ブロードキャストは、何を流していても同じ赤いインジケータと同じ停止操作（画面の観察）。TikTok LIVE・Instagram Live にふた絵に当たる機能の公式説明は見つからず、OBS の「Be right back」シーンも通常の映像ソースと同じ切り替え方。',
           vi: 'iOS: ghi màn hình hay phát sóng thì cùng một chỉ báo đỏ và một cách dừng, dù đang phát gì (quan sát giao diện). TikTok LIVE, Instagram Live không có tài liệu chính thức cho tính năng giống video chờ; cảnh "Be right back" của OBS cũng bật tắt như mọi nguồn hình khác.',
         },
+      },
+    ],
+  },
+  'journey-wires': {
+    journey: true,
+    title: { ja: '全体フロー：線の始点', vi: 'Toàn cảnh luồng: dây bắt đầu từ đâu' },
+    question: {
+      ja: '現在の線は画面の端から次の画面の端へ引かれているため、どこを押すと進むのかは文字を読まないと分かりません。押す場所そのものから線を引くとどうなるか。',
+      vi: 'Hiện dây nối từ cạnh màn này sang cạnh màn kia, phải đọc chữ mới biết bấm vào đâu. Nếu dây đi từ đúng phần tử được bấm thì sao?',
+    },
+    cases: [
+      { id: 'none', label: { ja: '折りたたみ', vi: 'Thu gọn' }, hint: { ja: 'A8 の「×」から A12 への線をご覧ください。', vi: 'Xem dây từ nút X của A8 sang A12.' } },
+      { id: 'a2-opt,a8-share,a8-invite', label: { ja: '3つ展開', vi: 'Mở 3 nhánh' }, hint: { ja: '画面にカーソルを合わせると、その画面を開く場所が強調されます。', vi: 'Rê chuột lên một màn để thấy phần tử mở ra màn đó.' } },
+      { id: 'all', label: { ja: 'すべて展開', vi: 'Mở hết' }, hint: { ja: 'ドラッグで移動、Ctrl＋スクロールで拡大縮小。', vi: 'Kéo để di chuyển, Ctrl + cuộn để phóng.' } },
+    ],
+    options: [
+      {
+        opt: null,
+        wires: 'tap',
+        name: { ja: 'B：押す場所から', vi: 'B: nối từ đúng phần tử' },
+        tag: { ja: 'おすすめ', vi: 'Đề xuất' },
+        pick: true,
+        how: {
+          ja: '押すボタンや項目を枠で囲み、そこから次の画面へ線を引く。自動で進む画面、ほかの人の操作で進む画面には押す場所がないため、枠なしで画面の端から引く。位置は実際に動く画面から測定。',
+          vi: 'Khoanh đúng nút hoặc mục được bấm, dây đi từ đó sang màn kế. Màn tự chuyển hoặc do người khác thao tác thì không có gì để bấm, nên không khoanh và dây vẫn đi từ cạnh màn. Vị trí đo từ app chạy thật.',
+        },
+        pros: [
+          { ja: '文字を読まなくても、どこを押すか分かる', vi: 'Nhìn là biết bấm vào đâu, không cần đọc chữ' },
+          { ja: '操作による遷移と自動の遷移を見分けられる', vi: 'Phân biệt được màn do bấm và màn tự chuyển' },
+          { ja: '1ステップずつ正確（A8 は「×」、A12 は「配信を終了」）', vi: 'Đúng từng bước: A8 bấm X, A12 mới bấm 配信を終了' },
+        ],
+        cons: [
+          { ja: '画面の上に枠と線が少し重なる', vi: 'Có khoanh và một đoạn dây nằm trên ảnh màn' },
+          { ja: '画面のデザインが変わったら位置を測り直す（スクリプトあり）', vi: 'Đổi giao diện thì phải đo lại vị trí (đã có script)' },
+        ],
+      },
+      {
+        opt: null,
+        name: { ja: 'A：画面の端から', vi: 'A: nối từ cạnh màn' },
+        tag: { ja: '現在', vi: 'Hiện tại' },
+        how: { ja: '線は画面の右端の中央から次の画面の左端の中央へ。操作は線の上の文字で示す。', vi: 'Dây đi từ giữa cạnh phải sang giữa cạnh trái của màn kế. Thao tác ghi bằng chữ trên dây.' },
+        pros: [{ ja: '画面の画像に何も重ならない', vi: 'Không có gì nằm trên ảnh màn' }],
+        cons: [{ ja: '押す場所は文字を読んで画面の中で探す必要がある', vi: 'Phải đọc chữ rồi tự tìm nút trong màn' }],
+      },
+    ],
+    research: [
+      {
+        text: {
+          ja: 'Figma：プロトタイプの接続は、ボタンなどの要素（ホットスポット）から遷移先のフレームへ引く（ヘルプ）。B 案と同じ考え方。',
+          vi: 'Figma: dây prototype đi từ hotspot (ví dụ một nút) tới khung đích (trang trợ giúp). Cùng cách nghĩ với phương án B.',
+        },
+        url: 'https://help.figma.com/hc/en-us/articles/360040315773',
       },
     ],
   },

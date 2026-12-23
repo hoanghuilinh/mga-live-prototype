@@ -2,6 +2,7 @@
 // mỗi làn là một trục chính nằm ngang (các màn nối bằng mũi tên có nhãn thao tác); nhánh xếp dọc ngay dưới màn gốc
 // như cây thư mục. Hàm thuần: đầu vào là các làn và tập nhánh đang mở.
 import { isScreen, type JLane, type JText } from '@/data/journey'
+import { TAP_BRANCH, TAP_EDGE, TAP_STATE, type TapRects } from '@/data/journey-taps'
 
 export const CW = 200 // bề ngang ảnh màn (393 × 852 thu nhỏ)
 export const CH = Math.round((CW * 852) / 393)
@@ -44,7 +45,9 @@ export type GEdge = { key: string; from: string; to: string; points: Pt[]; label
   /** Góc cong dùng trọn đoạn đầu và cuối (dây cây nối tiếp nhau không hở). */
   full?: boolean
   /** Các màn khi rê chuột thì dây này nổi lên (đường từ màn gốc tới nhánh). */
-  via?: string[] }
+  via?: string[]
+  /** Phần tử mà dây bắt đầu từ đó (chế độ nối theo phần tử). */
+  tap?: string }
 export type GChip = { branch: string; from: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number }
 export type GBox = { id: string; from: string; lane: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number; w: number; h: number }
 export type GLane = { id: string; phase: 1 | 2; title: JText; desc: JText; x: number; y: number }
@@ -53,10 +56,17 @@ export type Graph = { lanes: GLane[]; nodes: GNode[]; edges: GEdge[]; chips: GCh
 /** Cách xếp nhánh: tree là bản chính (Linh chọn A ở /compare/journey-lines, v3.15); rows là phương án B, chỉ để đối chiếu. */
 export type JLayout = 'tree' | 'rows'
 
+/** Khoanh quanh phần tử dày 3: dây bắt đầu từ mép ngoài của khoanh. */
+export const RING = 3
 const TREE_X = 12 // thân cây, tính từ mép trái màn gốc
 const TREE_INDENT = 32 // mép trái nút và khung nhánh
 const TREE_R = 10
 const ROW_STEP = 20
+/** Khung phần tử trên canvas: đổi từ pt của máy (393) sang ảnh rộng CW. */
+export const tapBox = ([x, y, w, h, r]: number[], n: Pick<GNode, 'x' | 'y'>) => {
+  const k = CW / 393
+  return { x: n.x + x * k, y: n.y + HEAD + y * k, w: w * k, h: h * k, r: r * k }
+}
 const nodesOf = (b: JLane['branches'][number]) => b.chains.flatMap((c) => c.nodes.map((n) => n.id))
 
 /**
@@ -65,10 +75,26 @@ const nodesOf = (b: JLane['branches'][number]) => b.chains.flatMap((c) => c.node
  * Mọi dây một màu trung tính (Linh, v3.14): lỗi nhận biết bằng nút và khung đỏ, dây không đổi màu giữa chừng;
  * rows: trục giữ nguyên, mỗi nhánh mở là một hàng riêng bên dưới, ghi rõ từ màn nào, không cần dây nối xuống.
  */
-export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout = 'tree'): Graph {
+export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout = 'tree', taps?: TapRects): Graph {
   const g: Graph = { lanes: [], nodes: [], edges: [], chips: [], boxes: [], width: 0, height: 0 }
   const maxCols = mode === 'tree' ? 4 : Infinity
   let top = CANVAS_PAD
+
+  // Nối từ đúng phần tử (?wires=tap, v3.25): dây ra khỏi phần tử theo hướng ít che màn nhất, rồi đi ngang tới màn kế.
+  const tapEdge = (key: string, from: GNode, x2: number, spine?: boolean): Partial<GEdge> | null => {
+    const t = TAP_EDGE[key]
+    if (!taps || !t) return null
+    const r = tapBox(taps[t.el], from)
+    const right = from.x + from.w
+    const img = from.y + HEAD
+    const mid = r.y + r.h / 2
+    let points: Pt[] = [[r.x + r.w + RING, mid], [x2, mid]]
+    if (t.exit === 'top') points = [[r.x + 6, r.y - RING], [r.x + 6, img - 7], [x2 - 24, img - 7], [x2 - 24, img + 24], [x2, img + 24]]
+    if (t.exit === 'above') points = [[r.x + r.w / 2, r.y - RING], [r.x + r.w / 2, r.y - 5], [x2, r.y - 5]]
+    if (t.exit === 'below') points = [[r.x + r.w / 2, r.y + r.h + RING], [r.x + r.w / 2, r.y + r.h + 6], [x2, r.y + r.h + 6]]
+    const y = t.exit === 'top' ? img - 7 : points[points.length - 1][1]
+    return { points, label: t.label, labelAt: [right + (spine ? SPINE_GAP : LABELED_GAP) / 2 - (t.exit === 'top' ? 8 : 0), y], tap: t.el }
+  }
 
   const measure = (b: JLane['branches'][number]) => {
     const rows: (typeof b.chains)[] = [[]]
@@ -93,16 +119,17 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
       let rx = x + PAD_X
       for (const chain of row)
         chain.nodes.forEach((n, i) => {
-          g.nodes.push({ id: n.id, kind: 'screen', x: rx, y: ry, w: CW, h: SH, lane: lane.id, branch: b.id, error: chain.error, state: i === 0 ? chain.action : undefined })
+          g.nodes.push({ id: n.id, kind: 'screen', x: rx, y: ry, w: CW, h: SH, lane: lane.id, branch: b.id, error: chain.error, state: i === 0 ? ((taps && TAP_STATE[n.id]?.text) ?? chain.action) : undefined })
           const nx = chain.nodes[i + 1]
           if (!nx) {
             rx += CW + COL_GAP
             return
           }
           const cy = ry + HEAD + CH / 2
+          const src = g.nodes[g.nodes.length - 1]
           const x1 = rx + CW
           rx = x1 + LABELED_GAP
-          g.edges.push({ key: `${n.id}>${nx.id}`, from: n.id, to: nx.id, points: [[x1, cy], [rx, cy]], label: n.next, labelAt: n.next ? [(x1 + rx) / 2, cy] : undefined, branch: b.id })
+          g.edges.push({ key: `${n.id}>${nx.id}`, from: n.id, to: nx.id, points: [[x1, cy], [rx, cy]], label: n.next, labelAt: n.next ? [(x1 + rx) / 2, cy] : undefined, branch: b.id, ...tapEdge(`${n.id}>${nx.id}`, src, rx) })
         })
       ry += SH + ROW_GAP
     }
@@ -125,7 +152,9 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
       if (n.kind === 'ref') laneBottom = Math.max(laneBottom, bottom + REF_GO)
       spine.push(n)
       g.nodes.push(n)
-      const mine = lane.branches.filter((b) => b.from === n.id)
+      // Nhánh có dây từ phần tử: phần tử bên phải lên đầu, bên trái xuống cuối, nên các dây không cắt nhau.
+      const side = (b: JLane['branches'][number]) => (taps && TAP_BRANCH[b.id] ? (TAP_BRANCH[b.id].exit === 'left' ? 2 : 0) : 1)
+      const mine = lane.branches.filter((b) => b.from === n.id).sort((a, b) => side(a) - side(b))
       let colW = n.w + SPINE_GAP
       let y = bottom + (mode === 'tree' ? ROW_STEP : 16)
       let prev = bottom
@@ -146,8 +175,27 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
           colW = Math.max(colW, TREE_INDENT + g.boxes[g.boxes.length - 1].w + SIBLING_GAP * 2)
         } else g.chips.push({ branch: b.id, from: b.from, title: b.title, count, error: b.error, open: false, x: bx, y })
         const at = y + (isOpen ? BOX_BAR : CHIP_H) / 2
+        const tb = taps && TAP_BRANCH[b.id]
+        if (taps && tb) {
+          const via = nodesOf(b)
+          const rail = n.x + (tb.exit === 'left' ? 4 : 22)
+          tb.els.forEach((el, i) => {
+            const r = tapBox(taps[el], n)
+            const mid = r.y + r.h / 2
+            const out = n.x + n.w + 8
+            const tail: Pt[] = [[rail, bottom + 8], [rail, at], [bx, at]]
+            const base = { from: b.from, to: b.id, via, branch: b.id, tap: el }
+            if (i) g.edges.push({ ...base, key: `${b.id}:${i}:trunk`, points: [[r.x + r.w + RING, mid], [out, mid]] })
+            else if (tb.exit === 'left') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x - RING, mid], [rail, mid], [rail, at], [bx, at]] })
+            else if (tb.exit === 'down') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w / 2, r.y + r.h + RING], [r.x + r.w / 2, bottom + 8], ...tail] })
+            else g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w + RING, mid], [out, mid], [out, bottom + 8], ...tail] })
+          })
+          y += h + (isOpen || open.has(mine[k + 1]?.id) ? ROW_STEP : CHIP_STEP - CHIP_H)
+          laneBottom = Math.max(laneBottom, y)
+          return
+        }
         const tx = n.x + TREE_X
-        g.edges.push({ key: `${b.id}:trunk`, from: b.from, to: b.id, points: [[tx, prev], [tx, at - TREE_R]], via: mine.slice(k).flatMap(nodesOf), branch: b.id })
+        g.edges.push({ key: `${b.id}:trunk`, from: b.from, to: b.id, points: [[tx, prev], [tx, at - TREE_R]], via: mine.slice(k).filter((m) => side(m) === 1).flatMap(nodesOf), branch: b.id })
         g.edges.push({ key: `${b.id}:in`, from: b.from, to: b.id, points: [[tx, at - TREE_R], [tx, at], [bx, at]], full: true, via: nodesOf(b), branch: b.id })
         prev = at - TREE_R
         y += h + (isOpen || open.has(mine[k + 1]?.id) ? ROW_STEP : CHIP_STEP - CHIP_H)
@@ -159,7 +207,7 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
       const b = spine[i + 1]
       const label = lane.spine[i].next
       const x1 = a.x + a.w
-      g.edges.push({ key: `${a.id}>${b.id}`, from: a.id, to: b.id, points: [[x1, cy], [b.x, cy]], label, labelAt: label ? [x1 + SPINE_GAP / 2, cy] : undefined, spine: true })
+      g.edges.push({ key: `${a.id}>${b.id}`, from: a.id, to: b.id, points: [[x1, cy], [b.x, cy]], label, labelAt: label ? [x1 + SPINE_GAP / 2, cy] : undefined, spine: true, ...tapEdge(`${a.id}>${b.id}`, a, b.x, true) })
       g.width = Math.max(g.width, b.x + b.w + CANVAS_PAD)
     })
     if (mode === 'rows') {

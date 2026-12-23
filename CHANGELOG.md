@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.25 (23/12/2026)
+- Phạm vi: Toàn cảnh luồng, bản thử dây nối từ đúng phần tử (`/compare/journey-wires`, `/journey?wires=tap`), 日本語 và English, phase 1 và 2
+- Vấn đề: Dây nối từ cạnh màn này sang cạnh màn kia nên phải đọc chữ mới biết bấm vào đâu. Nhãn ở A8 gộp hai bước: bấm X (A8) và bấm 配信を終了 (thật ra nằm ở A12).
+- Thay đổi: Bản thử khoanh đúng nút hoặc mục được bấm và kéo dây từ đó; màn tự chuyển hoặc do người khác thao tác thì không khoanh. Rê chuột lên một màn thấy phần tử mở ra nó. Nhãn ghi đúng từng bước. Vị trí đo từ app chạy thật (`scripts/journey-taps.mjs`). Bản hiện tại không đổi, chờ duyệt.
+- 範囲: 全体フロー、押す場所から線を引く試作版（`/compare/journey-wires`、`/journey?wires=tap`）、日本語・English、フェーズ1・2
+- 課題: 線が画面の端から端へ引かれているため、どこを押すのかは文字を読まないと分からなかった。A8の説明は「×」（A8）と「配信を終了」（実際はA12）の2ステップをまとめていた。
+- 変更: 試作版では押すボタンや項目を枠で囲み、そこから線を引く。自動またはほかの人の操作で進む画面には枠なし。画面にカーソルを合わせると、その画面を開く場所を強調。説明は1ステップずつ。位置は実際に動く画面から測定（`scripts/journey-taps.mjs`）。現在の版は変更なし、確認待ち。
+
 ## v3.24 (23/12/2026)
 - Phạm vi: Bản trên claude.ai (artifact), cùng link cũ: toàn bộ case, Toàn cảnh luồng, trang so sánh, tài liệu F1 đến F4
 - Vấn đề: Link claude.ai vẫn là bản v2.29.

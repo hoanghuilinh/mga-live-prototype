@@ -13,9 +13,10 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CASES, memberNames } from '@/cases/registry'
 import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/journey'
+import { TAP_RECTS, TAP_STATE } from '@/data/journey-taps'
 import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
-import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
+import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, tapBox, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { useComments } from '@/lib/comments/client'
 import { cn } from '@/lib/utils'
@@ -58,6 +59,8 @@ export function JourneyView() {
   const lanes = useMemo(() => lanesFor(phase), [phase])
   // Trang so sánh /compare/journey-lines: ?layout=rows (phương án B), &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
   const mode: JLayout = sp.get('layout') === 'rows' ? 'rows' : 'tree'
+  // ?wires=tap (v3.25, /compare/journey-wires, chờ duyệt): dây đi từ đúng phần tử được bấm thay vì từ cạnh màn.
+  const taps = mode === 'tree' && sp.get('wires') === 'tap' ? TAP_RECTS[lang] : undefined
   const embed = sp.get('embed') === '1'
   const [open, setOpen] = useState<Set<string>>(() => {
     const o = sp.get('open')
@@ -66,7 +69,7 @@ export function JourneyView() {
     const w = n ? WHERE[n] : undefined
     return new Set(w?.branch ? [w.branch] : [])
   })
-  const graph = useMemo(() => layoutJourney(lanes, open, mode), [lanes, open, mode])
+  const graph = useMemo(() => layoutJourney(lanes, open, mode, taps), [lanes, open, mode, taps])
   const allBranches = useMemo(() => lanes.flatMap((l) => l.branches.map((b) => b.id)), [lanes])
   const allOpen = allBranches.every((b) => open.has(b))
   const seq = useMemo<SeqItem[]>(
@@ -174,7 +177,7 @@ export function JourneyView() {
     const op = w?.branch && !open.has(w.branch) ? new Set(open).add(w.branch) : open
     if (ph !== phase) setPhase(ph)
     if (op !== open) setOpen(op)
-    const n = layoutJourney(lanesFor(ph), op, mode).nodes.find((x) => x.id === id)
+    const n = layoutJourney(lanesFor(ph), op, mode, taps).nodes.find((x) => x.id === id)
     if (!n) return
     focusNode(n, animate)
     setHi(id)
@@ -252,7 +255,7 @@ export function JourneyView() {
     }
     const n = new Set(open).add(b)
     setOpen(n)
-    const box = layoutJourney(lanes, n, mode).boxes.find((x) => x.id === b)
+    const box = layoutJourney(lanes, n, mode, taps).boxes.find((x) => x.id === b)
     if (!c || !box) return
     before.current[b] = { ...c.cam }
     c.focusBounds({ x: box.x - 24, y: box.y - 120, width: box.w + 48, height: box.h + 144 }, true, Math.min(1, Math.max(c.cam.scale, 0.5)))
@@ -269,13 +272,14 @@ export function JourneyView() {
       if (lang === 'en') q.set('lang', 'en')
       if (ph === 2) q.set('phase', '2')
       if (mode === 'rows') q.set('layout', mode)
+      if (taps) q.set('wires', 'tap')
       if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
       if (d && active) q.set('comment', active)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
     },
-    [lang, phase, mode, embed, active],
+    [lang, phase, mode, taps, embed, active],
   )
   const pushed = useRef(false)
   /** Thẻ đã bấm: màn nhắc lại thì khi đóng, ảnh bay về đúng chỗ đó chứ không về màn gốc. */
@@ -384,8 +388,30 @@ export function JourneyView() {
       p.classList.toggle('on', on)
       if (!p.dataset.edge!.endsWith(':trunk')) p.setAttribute('marker-end', `url(#${on ? 'jm-on' : 'jm'})`)
     })
+    w.querySelectorAll<HTMLElement>('[data-ring]').forEach((r) => r.classList.toggle('on', !!id && (r.dataset.from === id || !!r.dataset.to?.split(' ').includes(id))))
     w.querySelectorAll<HTMLElement>('[data-label]').forEach((l) => l.classList.toggle('on', !!id && (l.dataset.from === id || l.dataset.to === id)))
   }
+
+  /** Phần tử cần khoanh: phần tử có dây thì luôn khoanh; phần tử của nhánh trạng thái chỉ khoanh khi rê chuột lên màn nó mở. */
+  const rings = useMemo(() => {
+    if (!taps) return []
+    const m = new Map<string, { key: string; node: GNode; el: string; wired: boolean; to: Set<string> }>()
+    const add = (node: GNode | undefined, el: string, to: string[], wired: boolean) => {
+      if (!node) return
+      const key = `${node.id}:${el}`
+      const r = m.get(key) ?? { key, node, el, wired: false, to: new Set<string>() }
+      r.wired ||= wired
+      to.forEach((x) => r.to.add(x))
+      m.set(key, r)
+    }
+    const at = (id: string) => graph.nodes.find((n) => n.id === id)
+    for (const e of graph.edges) if (e.tap) add(at(e.from), e.tap, e.via ? [] : [e.to], true)
+    for (const n of graph.nodes) {
+      const el = TAP_STATE[n.id]?.el
+      if (el) add(at(el.split('.')[0]), el, [n.id], false)
+    }
+    return [...m.values()]
+  }, [graph, taps])
 
   // --- Đang tải: chờ ảnh trong khung nhìn đầu tiên (tối đa 850 ms) ---------------------------------------------
   const [load, setLoad] = useState<number | null>(0)
@@ -550,7 +576,7 @@ export function JourneyView() {
               </section>
             ))}
 
-          <svg aria-hidden className="pointer-events-none absolute inset-0 overflow-visible" width={graph.width} height={graph.height}>
+          <svg aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-visible', taps && 'z-1')} width={graph.width} height={graph.height}>
             <defs>
               {(
                 [
@@ -563,6 +589,19 @@ export function JourneyView() {
                 </marker>
               ))}
             </defs>
+            {/* Viền sáng dưới đoạn dây nằm trên ảnh, để dây thấy rõ trên cả màn sáng lẫn màn tối. */}
+            {taps && (
+              <>
+                <clipPath id="j-shots">
+                  {graph.nodes.map((n) => (
+                    <rect key={n.id} x={n.x} y={n.y + HEAD} width={CW} height={CH} />
+                  ))}
+                </clipPath>
+                <g clipPath="url(#j-shots)">
+                  {graph.edges.map((e) => e.tap && <path key={e.key} d={connectorPath(e.points)} fill="none" strokeWidth={5} className="stroke-background" />)}
+                </g>
+              </>
+            )}
             {graph.edges.map((e) => (
               <path
                 key={e.key}
@@ -570,6 +609,7 @@ export function JourneyView() {
                 data-from={e.from}
                 data-to={e.to}
                 data-via={e.via?.join(' ')}
+                data-tap={e.tap}
                 d={connectorPath(e.points, e.full)}
                 pathLength={1}
                 fill="none"
@@ -646,7 +686,7 @@ export function JourneyView() {
                 className="group absolute grid content-start text-left outline-none"
                 style={{ left: n.x, top: n.y, width: n.w }}
               >
-                <span className="flex flex-col justify-end pb-2" style={{ height: HEAD }}>
+                <span className={cn('flex flex-col justify-end pb-2', taps && 'pb-4')} style={{ height: HEAD }}>
                   <span className="flex items-baseline gap-1.5">
                     <b className={cn('flex-none text-[11px] font-semibold tabular-nums', n.error ? 'text-destructive' : 'text-muted-foreground')}>{id.toUpperCase()}</b>
                     <span className={cn('text-[13px] leading-[18px] font-medium', state ? 'line-clamp-1' : 'line-clamp-2')}>{title(id)}</span>
@@ -663,7 +703,8 @@ export function JourneyView() {
                   decoding="async"
                   draggable={false}
                   className={cn(
-                    'block bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:-translate-y-0.5 group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
+                    'block bg-muted shadow-sm ring-1 ring-foreground/10 transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(.2,0,0,1)] group-hover:shadow-md group-focus-visible:ring-3 group-focus-visible:ring-ring',
+                    !taps && 'group-hover:-translate-y-0.5', // khoanh phần tử đứng yên nên ảnh cũng phải đứng yên
                     n.error && 'ring-destructive/40',
                     ref && 'outline-1 outline-offset-4 outline-foreground/30 outline-dashed',
                     hi === n.id && 'ring-3 ring-primary',
@@ -684,6 +725,25 @@ export function JourneyView() {
               </button>
             )
           })}
+
+          {taps &&
+            rings.map(({ key, node, el, wired, to }) => {
+              const b = tapBox(taps[el], node)
+              return (
+                <span
+                  key={key}
+                  aria-hidden
+                  data-ring={el}
+                  data-from={node.id}
+                  data-to={[...to].join(' ')}
+                  className={cn(
+                    'pointer-events-none absolute z-1 outline-2 outline-background ring-2 ring-foreground/70 ring-offset-0 transition-opacity duration-150 group-[.tracing]/w:opacity-25 [&.on]:opacity-100! [&.on]:ring-foreground',
+                    !wired && 'opacity-0 group-[.tracing]/w:opacity-0',
+                  )}
+                  style={{ left: b.x - 1, top: b.y - 1, width: b.w + 2, height: b.h + 2, borderRadius: b.r + 1, outlineOffset: 2 }}
+                />
+              )
+            })}
 
           {graph.nodes.map((n) =>
             n.go ? (
@@ -717,6 +777,7 @@ export function JourneyView() {
               {JS(L, 'helpT')}
             </b>
             <p className="text-muted-foreground">{JS(L, 'help')}</p>
+            {taps && <p className="text-muted-foreground">{JS(L, 'helpTap')}</p>}
             <p className="text-xs text-muted-foreground max-md:hidden">{JS(L, 'keys')}</p>
             <Button size="sm" variant="secondary" className="justify-self-start" onClick={hideHelp} data-testid="j-help-ok">
               {JS(L, 'gotIt')}

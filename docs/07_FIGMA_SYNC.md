@@ -5,7 +5,7 @@
 
 ## Quy trình làm việc (Linh chốt 22/12/2026)
 
-1. Linh góp ý trong chat. 2. Sửa prototype. 3. Chụp lại ảnh Toàn cảnh luồng (`scripts/journey-capture.mjs`), deploy Vercel. 4. Linh duyệt. 5. Linh nói "đồng bộ Figma" thì mới làm phần Đồng bộ lại. 6. Chạy công cụ so sánh, báo kết quả.
+1. Linh góp ý trong chat. 2. Sửa prototype. 3. Chụp lại ảnh Toàn cảnh luồng (`scripts/journey-capture.mjs`) và đo lại phần tử (`scripts/journey-taps.mjs`), deploy Vercel. 4. Linh duyệt. 5. Linh nói "đồng bộ Figma" thì mới làm phần Đồng bộ lại. 6. Chạy công cụ so sánh, báo kết quả.
 - File cũ `rJftj3mnYYh99tKvBdRb0N` (v1.7.2) giữ nguyên, không sửa. Không ghi vào [HL] Design System.
 
 ## Cấu trúc

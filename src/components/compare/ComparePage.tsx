@@ -43,9 +43,10 @@ export function ComparePage({ topic }: { topic: string }) {
   }, [caseId, lang, L, t.cases])
 
   const cur = t.cases.find((c) => c.id === caseId)!
-  const src = ({ opt, layout }: CompareOption) =>
+  const idOf = (o: CompareOption) => o.wires ?? o.layout ?? o.opt ?? 'cur'
+  const src = ({ opt, layout, wires }: CompareOption) =>
     t.journey
-      ? `/journey?${new URLSearchParams({ embed: '1', z: '0.6', open: caseId, ...(lang === 'en' && { lang: 'en' }), ...(layout && { layout }) })}`
+      ? `/journey?${new URLSearchParams({ embed: '1', z: '0.6', open: caseId, ...(lang === 'en' && { lang: 'en' }), ...(layout && { layout }), ...(wires && { wires }) })}`
       : `/embed/${caseId}?${new URLSearchParams({ ...(lang === 'en' && { lang: 'en' }), ...(opt && { opt }) })}`
 
   return (
@@ -88,7 +89,7 @@ export function ComparePage({ topic }: { topic: string }) {
 
         <div className={`mt-5 grid gap-5 ${t.journey ? '' : t.options.length > 2 ? 'lg:grid-cols-3' : 'max-w-5xl lg:grid-cols-2'}`}>
           {t.options.map((o) => (
-            <Card key={o.layout ?? o.opt ?? 'cur'} data-testid={`cmp-opt-${o.layout ?? o.opt ?? 'cur'}`}>
+            <Card key={idOf(o)} data-testid={`cmp-opt-${idOf(o)}`}>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   {o.name[L]}

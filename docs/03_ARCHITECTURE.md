@@ -41,6 +41,8 @@ src/
                                bố cục src/lib/journey-layout.ts (cây: nhánh xếp dọc dưới màn gốc, v3.15; phương án B còn ở ?layout=rows), camera src/lib/journey-camera.ts (chạy ngoài React:
                                không đưa vị trí camera vào state, mọi cử chỉ ghi thẳng transform), bảng lệnh JourneyPalette, chi tiết JourneyDetail;
                                ảnh public/journey/<ja|en>/<id>.webp (786 × 1704, phẳng như nút Chụp màn hình: không khung, không bo; v3.10) chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
+                               v3.25, chờ duyệt: ?wires=tap nối dây từ đúng phần tử (khai báo src/data/journey-taps.ts, vị trí journey-taps.json
+                               đo bằng scripts/journey-taps.mjs: chạy lại cùng lúc với journey:capture), so sánh ở /compare/journey-wires
     api/comments/              Bình luận ghim trên màn /journey (v3.19): route.ts (đọc, viết, xử lý, xoá), access/route.ts (mã nội bộ);
                                logic ở src/lib/comments (store.ts: Postgres, Neon trên Vercel, PGlite trong bộ nhớ khi test; access.ts; client.ts),
                                giao diện CommentParts.tsx, CommentFlow.tsx (dùng chung), JourneyDetail và shell/CaseComments.tsx (trang case, v3.20: ghim lưu dev, or, scene = màn:overlay); v3.21 như Figma: PinPopup là khung cạnh ghim (bám ghim bằng requestAnimationFrame, đặt ngoài vùng zoom), CommentPanel chỉ là danh sách, cảm xúc ở bảng mga_comment_reactions, đã đọc ở localStorage mgaCommentSeen; điều kiện bật và biến môi trường ở docs/05

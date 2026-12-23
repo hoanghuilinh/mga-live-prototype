@@ -33,6 +33,7 @@ const S = {
     'Kéo hoặc cuộn để di chuyển; Ctrl + cuộn hoặc chụm hai ngón để phóng to. Mỗi hàng là một vai trò, đi từ trái sang phải. Bấm nút dưới màn để mở các trạng thái khác; nhánh đỏ là lỗi. Bấm một màn để xem bản chạy thật.',
     'ドラッグかスクロールで移動、Ctrl＋スクロールかピンチで拡大縮小します。1行が1つの役割で、左から右へ進みます。画面の下のボタンでほかの状態を展開します（赤はエラー）。画面を押すと実際に動く画面を表示します。',
   ],
+  helpTap: ['Khoanh là chỗ người dùng bấm, dây đi từ đó sang màn kế. Không có khoanh là màn tự chuyển hoặc do người khác thao tác.', '枠は押す場所で、そこから次の画面へ線がつながります。枠がない線は、自動またはほかの人の操作で進みます。'],
   keys: ['Phím tắt: + − phóng, 0 xem toàn bộ, 1 về 100%, M bản đồ, ⌘K hoặc / tìm', 'ショートカット：＋ − 拡大縮小、0 全体、1 100%、M ミニマップ、⌘K か / で検索'],
   screens: ['{n} màn', '{n}画面'],
   closeBranch: ['Thu gọn nhánh này', 'このブランチを閉じる'],
