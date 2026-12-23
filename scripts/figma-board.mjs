@@ -35,7 +35,7 @@ const board = (lang) => `<div class="piece board" style="width:${W}px;height:${H
   <p class="meta">${version}（${date.split('/').reverse().join('/')}）・iPhone 縦・${count}画面</p>
   <div class="cols">
     <div><h2>コメントの書き方</h2><p>1. C キーを押すか、ツールバーのコメントを選びます。</p><p>2. 気になる場所をクリックし、内容を書いて送信します。</p><p>3. 点線の枠は、ほかの場所にもある同じ画面です。コメントは実線の画面にお願いします。</p></div>
-    <div><h2>動く画面で確認する</h2><p>画面名を押すと、プロトタイプの同じ画面が開きます（ログインが必要です）。</p><p>赤い枠はエラー、灰色の枠は1つの画面から分かれる状態です。</p></div>
+    <div><h2>動く画面で確認する</h2><p>画面名を押すと、プロトタイプの同じ画面が開きます（ログインが必要です）。</p><p>赤い枠はエラー、灰色の枠は1つの画面から分かれる状態です。</p><p>線の始点の丸は、押す場所です。</p></div>
   </div>
 </div>
 ${L.boxes.map((b) => `<div class="box${b[6] ? ' bad' : ''}" style="left:${X(b[0])}px;top:${Y(b[1])}px;width:${X(b[2])}px;height:${X(b[3])}px"><b>${esc(b[4])}</b><span>${b[5]}</span></div>`).join('\n')}
@@ -52,8 +52,26 @@ ${L.nodes
   .join('\n')}
 </div>`
 
-// [x, y, id, khoá, là màn nhắc lại, lỗi, tên] theo toạ độ trong Figma.
-const spots = L.nodes.map(([x, y, id, key, ref, title, , bad]) => [X(x), Y(y + HEAD), id, key, ref, bad, title])
+// Dây bắt đầu từ phần tử trong màn (v3.27): nền nằm dưới các màn nên phần dây trên màn phải vẽ lại thành lớp trên cùng của màn đó.
+// Viền trắng, đường, chấm như JourneyView; 画面 cắt phần thừa ra ngoài.
+const CH = 852 / K
+const start = (d) => d.match(/-?[\d.]+/g).slice(0, 2).map(Number)
+const drawn = new Set()
+const wires = (x, y) => {
+  const mine = L.dots.filter(([cx, cy]) => cx >= x && cx <= x + 200 && cy >= y && cy <= y + CH)
+  if (!mine.length) return ''
+  const lines = L.edges.filter(([d]) => mine.some(([cx, cy]) => Math.hypot(start(d)[0] - cx, start(d)[1] - cy) < 0.1))
+  if (lines.length !== mine.length) throw new Error(`${mine.length} chấm nhưng ${lines.length} dây ở ${x},${y}`)
+  mine.forEach((m) => drawn.add(String(m)))
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="393" height="852" viewBox="0 0 393 852" fill="none"><g transform="scale(${K}) translate(${-x} ${-y})" stroke-linecap="round" stroke-linejoin="round">${lines.map(([d]) => `<path d="${d}" stroke="#ffffff" stroke-width="5"/>`).join('')}${lines
+    .map(([d, spine]) => `<path d="${d}" stroke="${spine ? '#858585' : '#b5b5b5'}" stroke-width="${spine ? 2 : 1.5}"/>`)
+    .join('')}${mine.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3" fill="#0a0a0a" stroke="#ffffff" stroke-width="1.5"/>`).join('')}</g></svg>`
+}
+
+// [x, y, id, khoá, là màn nhắc lại, lỗi, tên, dây trên màn (SVG)] theo toạ độ trong Figma.
+const spots = L.nodes.map(([x, y, id, key, ref, title, , bad]) => [X(x), Y(y + HEAD), id, key, ref, bad, title, wires(x, y + HEAD)])
+writeFileSync(`${OUT}/wires.json`, JSON.stringify(Object.fromEntries(spots.filter((s) => !s[4] && s[7]).map((s) => [s[2], s[7]])))) // cho figma-audit
+if (drawn.size !== L.dots.length) throw new Error(`Chỉ đặt được ${drawn.size}/${L.dots.length} chấm`)
 writeFileSync(
   `${OUT}/board.html`,
   `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><style>

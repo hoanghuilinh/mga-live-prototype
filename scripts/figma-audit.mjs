@@ -9,6 +9,7 @@ import { join, resolve } from 'node:path'
 const OUT = resolve(process.env.OUT ?? '.')
 const LIMIT = 1.5
 const manifest = JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8'))
+const wires = JSON.parse(readFileSync(join(OUT, 'wires.json'), 'utf8')) // dây vẽ trên màn (figma-board): ảnh prototype không có, phải vẽ thêm trước khi so
 const b64 = (f) => readFileSync(f).toString('base64')
 const browser = await chromium.launch()
 let bad = 0
@@ -82,7 +83,7 @@ async function audit(lang) {
     const id = name.toLowerCase()
     if (!web[id]) continue // khung nhắc lại dùng cùng nội dung
     const [pct, both] = await page.evaluate(
-      async ([src, x, y]) => {
+      async ([src, x, y, svg]) => {
         const [W, H] = [393, 852]
         const pic = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob())
         const c = Object.assign(document.createElement('canvas'), { width: W * 2 + 8, height: H })
@@ -91,6 +92,12 @@ async function audit(lang) {
         g.fillRect(0, 0, W, H)
         g.drawImage(window.sheet, x, y, W, H, 0, 0, W, H)
         g.drawImage(pic, W + 8, 0)
+        if (svg) {
+          const im = new Image()
+          im.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
+          await im.decode()
+          g.drawImage(im, W + 8, 0)
+        }
         const A = g.getImageData(0, 0, W, H).data
         const B = g.getImageData(W + 8, 0, W, H).data
         // Một điểm chỉ tính là lệch khi không giống điểm nào trong 1 pt xung quanh ở ảnh kia.
@@ -107,7 +114,7 @@ async function audit(lang) {
         for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (off(A, B, i, j) || off(B, A, i, j)) n++
         return [+((n / W / H) * 100).toFixed(2), c.toDataURL('image/png').split(',')[1]]
       },
-      [b64(join(OUT, `${lang}-${id}.png`)), x, y],
+      [b64(join(OUT, `${lang}-${id}.png`)), x, y, wires[id]],
     )
     score.push([pct, id])
     if (pct > LIMIT) {

@@ -9,7 +9,9 @@ await work.loadAsync()
 await figma.setCurrentPageAsync(page)
 const spots = JSON.parse((await figma.getNodeByIdAsync(DATA)).findOne((n) => n.type === 'TEXT').characters)
 const src = Object.fromEntries(work.findAll((n) => n.name.startsWith(LANG + '/')).map((n) => [n.name.slice(3), n]))
-const lost = spots.filter((s) => !src[s[2]]).map((s) => s[2])
+// Màn không nhập lại thì giữ nguyên ruột cũ; chỉ báo thiếu khi trong trang cũng chưa có.
+const old = (id) => page.children.find((n) => n.type === 'FRAME' && n.name === id.toUpperCase())
+const lost = spots.filter((s) => !src[s[2]] && !old(s[2])).map((s) => s[2])
 if (lost.length) throw new Error('Thiếu màn: ' + lost.join(' '))
 
 // Nền sơ đồ: lần đầu dùng luôn khung nhập, lần sau thay ruột của khung cũ.
@@ -32,7 +34,7 @@ if (!board) {
 const line = (hex) => [{ type: 'SOLID', color: figma.util.rgb(hex) }]
 const map = {}, added = [], seen = {}
 for (let i = 0; i < spots.length; i++) {
-  const [x, y, id, key, ref, bad] = spots[i]
+  const [x, y, id, key, ref, bad, , wires] = spots[i]
   // Figma luôn vẽ tên khung ngay trên khung: tên để ngắn, tiêu đề đầy đủ nằm trong khung để nhãn không đè lên chữ.
   if (ref) seen[id] = (seen[id] || 0) + 1
   const name = id.toUpperCase() + (ref ? ` 同じ画面${seen[id] > 1 ? seen[id] : ''}` : '')
@@ -43,7 +45,8 @@ for (let i = 0; i < spots.length; i++) {
     f.name = name
     added.push(name)
   }
-  for (const c of [...f.children]) c.remove()
+  const keep = src[id] ? null : (f.children.find((c) => c.name === '画面') || old(id).children.find((c) => c.name === '画面').clone())
+  for (const c of [...f.children]) if (c !== keep) c.remove()
   const title = links[i]
   const head = Math.round(title.height)
   f.clipsContent = false
@@ -54,7 +57,7 @@ for (let i = 0; i < spots.length; i++) {
   f.appendChild(title)
   title.name = '画面名'
   title.x = title.y = 0
-  const s = figma.createFrame()
+  const s = keep || figma.createFrame()
   f.appendChild(s)
   s.name = '画面'
   s.resize(393, 852)
@@ -65,8 +68,16 @@ for (let i = 0; i < spots.length; i++) {
   s.strokes = line(bad ? '#f0a3a3' : ref ? '#8a8a8a' : '#dedede')
   s.strokeAlign = 'OUTSIDE'
   s.strokeWeight = 2
-  if (ref) s.dashPattern = [12, 8]
-  for (const c of src[id].children) s.appendChild(c.clone())
+  s.dashPattern = ref ? [12, 8] : []
+  if (!keep) for (const c of src[id].children) s.appendChild(c.clone())
+  for (const c of [...s.children]) if (c.name === '線') c.remove()
+  if (wires) {
+    const w = figma.createNodeFromSvg(wires)
+    s.appendChild(w)
+    w.name = '線'
+    w.x = w.y = 0
+    w.locked = true
+  }
   map[ref ? key : id] = f.id
   // Tên màn là link mở đúng màn trong prototype.
   const url = `${SITE}/case/${id}?lang=${LANG}${/^p\d/.test(id) ? '&phase=2' : ''}`

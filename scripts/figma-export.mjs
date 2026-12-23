@@ -324,6 +324,7 @@ const layout = await map.evaluate(() => {
     lanes: q('[data-testid=j-lane]').map((e) => [...at(e), e.querySelector('h2').textContent, e.children[1].textContent, e.querySelector('p').textContent]),
     boxes: q('[data-testid=j-region]').map((e) => [...at(e), parseFloat(e.style.width), parseFloat(e.style.height), e.querySelector('h3').textContent, e.querySelector('header span').textContent, e.className.includes('destructive') ? 1 : 0]),
     edges: q('path[data-edge]').map((e) => [e.getAttribute('d'), e.getAttribute('stroke-width') === '2' ? 1 : 0, e.hasAttribute('marker-end') ? 1 : 0]),
+    dots: q('circle[data-dot]').map((e) => [Number(e.getAttribute('cx')), Number(e.getAttribute('cy'))]),
     labels: q('[data-label]').map((e) => [...at(e), e.textContent]),
     chips: q('[data-testid=j-chip]').map((e) => [...at(e), e.offsetWidth, e.querySelector('span').textContent, e.className.includes('text-destructive') ? 1 : 0]),
     nodes: q('[data-node]').map((e) => {

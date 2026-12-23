@@ -13,6 +13,7 @@
 - 2 trang cho khách: `日本語版（コメント用）` (0:1), `英語版アプリ（コメント用）` (3:2). Trang `同期用（作業スペース）` (3:3) chỉ dùng lúc đồng bộ, bình thường để trống.
 - Mỗi trang: 1 khung nền `全体フロー（背景）` và 82 khung màn (77 màn, 5 màn nhắc lại viền đứt), xếp như Toàn cảnh luồng khi mở hết nhánh.
 - Khung màn là con trực tiếp của trang, tên ngắn (`A1`, `A1 同じ画面`), trong có `画面名` (tiêu đề, có link mở prototype) và `画面` (393 × 852). Tên ngắn vì Figma luôn vẽ tên khung phía trên khung.
+- Dây bắt đầu từ phần tử trong màn (v3.27): nền nằm dưới các màn nên phần dây trên màn là lớp `線` (đã khoá), nằm trên cùng trong `画面`.
 - Id khung: `docs/data/figma-map.json`.
 - Chưa có trong file: máy ngang, Android, tài liệu F1 đến F4.
 
@@ -24,7 +25,7 @@
 4. `OUT=<thư mục tạm> node scripts/figma-board.mjs`, xem `board.html` bằng Playwright.
 5. Nhập từng file bằng `html_to_figma` vào trang 3:3 (`cssSelector` là `.screen` cho màn, `.piece` cho nền). Nhập lần lượt từng file: gửi song song thì thứ tự kết quả có thể lẫn giữa hai ngôn ngữ.
 6. Đặt tên từng màn vừa nhập theo thứ tự trong `manifest.json`: `ja/a1`, `en/a1`... Kiểm tra ngôn ngữ bằng chữ trong màn (bản en không có kana, trừ câu mẫu ở P19).
-7. Dán `scripts/figma-place.txt` vào `use_figma`, thay 4 giá trị đầu, chạy một lần mỗi trang. Cần đủ 77 màn của ngôn ngữ đó. `added` phải rỗng (trừ màn mới); `extra` là khung không còn trong luồng: **không tự xoá, hỏi Linh** vì có thể có bình luận.
+7. Dán `scripts/figma-place.txt` vào `use_figma`, thay 4 giá trị đầu, chạy một lần mỗi trang. Chỉ cần nhập màn có nội dung đổi (xem `git diff` ảnh `public/journey` từ lần đồng bộ trước); màn không nhập thì giữ ruột cũ. Bước 3 vẫn xuất đủ 77 màn để bước 8 so được hết. `added` phải rỗng (trừ màn mới); `extra` là khung không còn trong luồng: **không tự xoá, hỏi Linh** vì có thể có bình luận.
 8. So với prototype: chạy `scripts/figma-dump.txt` cho từng trang, lưu thành `figma-ja.json`, `figma-en.json`; chụp cả trang bằng `get_screenshot` (`maxDimension` đủ lớn để 1 điểm = 1 pt, vd 23830), lưu thành `figma-ja.png`, `figma-en.png`, đều trong thư mục tạm. Rồi `OUT=<thư mục tạm> node scripts/figma-audit.mjs`: báo màn khác chữ, sai link, thiếu màn, lệch hình trên 1,5%.
 9. Đọc lại bình luận và so với bước 1, dọn trang 3:3, cập nhật `figma-map.json`.
 
@@ -52,3 +53,4 @@
 |---|---|---|
 | 22/12/2026 | v3.22 | Lần đầu, 164 khung |
 | 22/12/2026 | v3.23 | Giữ nguyên id 164 khung, công cụ so sánh báo 0 chỗ khác, lệch hình trung bình 0,52% (ja), 0,56% (en). Lúc đó chưa có bình luận |
+| 23/12/2026 | v3.28 | Nhập lại P26 và nền, thêm lớp dây. Giữ nguyên id 164 khung, 0 chỗ khác, lệch hình trung bình 0,52% (ja), 0,57% (en). Chưa có bình luận |
