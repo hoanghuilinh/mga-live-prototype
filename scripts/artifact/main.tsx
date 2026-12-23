@@ -8,11 +8,8 @@ import { EmbedPhone } from '@/components/shell/EmbedPhone'
 import { Shell } from '@/components/shell/Shell'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { COMPARE } from '@/data/compare'
+import { mga } from './jsx-runtime'
 import { usePathname } from './router'
-
-// Artifact không có máy chủ: /api trả 404 như bản chưa cấu hình, phần bình luận tự ẩn.
-const realFetch = window.fetch.bind(window)
-window.fetch = (input, init) => (typeof input === 'string' && input.startsWith('/api/') ? Promise.resolve(new Response(null, { status: 404 })) : realFetch(input, init))
 
 // Tải file trong khung của claude.ai phải qua quyền downloads (đã khai trên artifact); mở ngoài claude.ai thì tải như thường.
 type Downloads = { save(r: { filename: string; data: Blob }): Promise<unknown> }
@@ -28,6 +25,16 @@ URL.createObjectURL = (b: Blob | MediaSource) => {
 URL.revokeObjectURL = (u) => {
   blobs.delete(u)
   drop(u)
+}
+
+// Artifact không có máy chủ: /api trả 404 như bản chưa cấu hình, phần bình luận tự ẩn.
+// Chụp màn hình đọc ảnh bằng fetch, mà khung của claude.ai chặn fetch tới blob: trả thẳng từ bộ nhớ.
+const realFetch = window.fetch.bind(window)
+window.fetch = (input, init) => {
+  const u = typeof input === 'string' ? input : ''
+  if (u.startsWith('/api/')) return Promise.resolve(new Response(null, { status: 404 }))
+  const b = blobs.get(u) ?? mga.blobs.get(u)
+  return b ? Promise.resolve(new Response(b, { headers: { 'content-type': b.type } })) : realFetch(input, init)
 }
 const saver = claude?.use('downloads').catch(() => null)
 const nativeClick = HTMLAnchorElement.prototype.click

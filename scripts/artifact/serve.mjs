@@ -7,7 +7,7 @@ import { extname, join, resolve } from 'node:path'
 
 const port = Number(process.argv[2] ?? 3100)
 const dir = resolve(process.argv[3] ?? 'out/artifact')
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.woff2': 'font/woff2' }
+const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4', '.woff2': 'font/woff2' }
 const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'"
 const esc = (s) => s.replace(/[^A-Ya-z0-9-]/g, (c) => `Z${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
 

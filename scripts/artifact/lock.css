@@ -1,0 +1,27 @@
+/* Màn khoá: cùng token và kích thước với shadcn preset của prototype (Luma, Neutral, Green); class riêng vì CSS chính đã mã hoá. */
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:oklch(0.145 0 0)}
+.lk{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:oklch(0.985 0 0);font-family:"Inter","Noto Sans JP",ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+.lk form{width:100%;max-width:384px;display:grid;gap:24px;padding:24px;background:#fff;border-radius:26px;box-shadow:0 0 0 1px oklch(0.145 0 0/.05),0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1)}
+.lk header{display:flex;align-items:center;justify-content:space-between}
+.lk .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:oklch(0.527 0.154 150.069);color:oklch(0.982 0.018 155.826)}
+.lk svg{width:16px;height:16px;flex:none}.lk .ic svg{width:20px;height:20px}
+.lk h1{margin:0 0 6px;font-size:18px;line-height:28px;font-weight:600}
+.lk p{margin:0}.lk .mu{color:oklch(0.5 0 0)}
+.lk .fd{display:grid;gap:8px}.lk label{font-weight:500}
+.lk .in{position:relative}
+.lk input{width:100%;height:44px;padding:4px 48px 4px 16px;font:inherit;font-size:16px;color:inherit;border:1px solid transparent;border-radius:22px;background:oklch(0.922 0 0/.5);outline:none}
+.lk input::-ms-reveal{display:none}
+.lk button{font:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:26px;outline:none;color:inherit;background:transparent}
+.lk input:focus-visible,.lk button:focus-visible{border-color:oklch(0.708 0 0);box-shadow:0 0 0 3px oklch(0.708 0 0/.3)}
+.lk input[aria-invalid=true]{border-color:oklch(0.577 0.245 27.325);box-shadow:0 0 0 3px oklch(0.577 0.245 27.325/.2)}
+.lk .eye{position:absolute;inset:0 0 0 auto;width:44px;height:44px;color:oklch(0.5 0 0)}
+.lk .go{height:44px;background:oklch(0.527 0.154 150.069);color:oklch(0.982 0.018 155.826)}
+.lk .go:hover{background:oklch(0.527 0.154 150.069/.8)}.lk .go:disabled{opacity:.6;cursor:default}
+.lk .er{color:oklch(0.52 0.22 27.325)}.lk .er:empty{display:none}
+.lk .lg{display:inline-flex}.lk .lg button{height:36px;padding:0 12px;border-color:oklch(0.922 0 0)}
+.lk .lg button:first-child{border-radius:26px 0 0 26px}.lk .lg button:last-child{border-radius:0 26px 26px 0;border-left:0}
+.lk .lg [aria-pressed=true]{background:oklch(0.97 0 0)}
+.lk .sp{animation:lk 1s linear infinite}@keyframes lk{to{transform:rotate(360deg)}}
+.lk .wait{display:flex;align-items:center;gap:8px}
+@media(prefers-reduced-motion:reduce){.lk .sp{animation-duration:3s}}
