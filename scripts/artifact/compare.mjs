@@ -1,23 +1,14 @@
 // So bản artifact với bản Next.js, từng điểm ảnh, cả trang (thanh bên, thanh công cụ, điện thoại):
-//   ARTIFACT_PASSWORD=... node scripts/artifact/compare.mjs http://localhost:3300 http://localhost:3100 [ja|en] [thư mục ghi ảnh lệch] [case,case]
+//   node scripts/artifact/compare.mjs http://localhost:3300 http://localhost:3100 [ja|en] [thư mục ghi ảnh lệch] [case,case]
 // Mức dao động tự nhiên (vòng xoay đang tải, khử răng cưa): chạy với hai địa chỉ giống nhau rồi so.
 // Mọi case ở iPhone dọc (openCase: đồng hồ cố định) và các trang tài liệu, luồng, so sánh.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { openCase } from '../phone-open.mjs'
-import { key } from './crypt.mjs'
 
 const [A, B, lang = 'ja', dir = 'out/diff', only] = process.argv.slice(2)
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch()
-// Mở khoá sẵn bản artifact.
-const saved = key().toString('base64')
-const context = browser.newContext.bind(browser)
-browser.newContext = async (o) => {
-  const c = await context(o)
-  await c.addInitScript((v) => localStorage.setItem('mga-key', v), saved)
-  return c
-}
 const tool = await browser.newPage()
 const nav = await browser.newPage()
 await nav.goto(`${A}/case/a1`)

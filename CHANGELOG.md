@@ -3,14 +3,6 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
-## v3.25 (23/12/2026)
-- Phạm vi: Bản trên claude.ai (artifact): màn nhập mật khẩu, 日本語 và English
-- Vấn đề: Ai có link artifact cũng xem được; artifact không có máy chủ để kiểm tra mật khẩu như Vercel.
-- Thay đổi: Linh chọn phương án B: mã nguồn, ảnh và video của artifact được mã hoá, nhập đúng mật khẩu mới giải mã được; trình duyệt nhớ, lần sau không phải nhập lại. Link giữ nguyên. Prototype không đổi. Cách mã hoá, đổi mật khẩu và giới hạn: `docs/08_ARTIFACT.md`.
-- 範囲: claude.ai版（アーティファクト）：パスワード入力画面、日本語・English
-- 課題: リンクを知っていれば誰でも閲覧できた。アーティファクトにはVercelのようにパスワードを確認するサーバーがない。
-- 変更: B案を採用：ソースコード、画像、動画を暗号化し、正しいパスワードを入力した場合のみ復号して表示。同じブラウザでは次回から入力不要。リンクは従来のまま。プロトタイプ自体の変更はなし。暗号化の仕組み、パスワードの変更方法、制限事項は `docs/08_ARTIFACT.md`。
-
 ## v3.24 (23/12/2026)
 - Phạm vi: Bản trên claude.ai (artifact), cùng link cũ: toàn bộ case, Toàn cảnh luồng, trang so sánh, tài liệu F1 đến F4
 - Vấn đề: Link claude.ai vẫn là bản v2.29.
