@@ -7,7 +7,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Info, Languages, Maximize, MessageSquare, Minus, Plus, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Eye, EyeOff, Info, Languages, Maximize, MessageSquare, Minus, Plus, Search, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -16,7 +16,7 @@ import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/j
 import { TAP_RECTS, TAP_STATE } from '@/data/journey-taps'
 import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
-import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, tapBox, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
+import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, RING, tapBox, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
 import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
 import { useComments } from '@/lib/comments/client'
 import { cn } from '@/lib/utils'
@@ -61,6 +61,9 @@ export function JourneyView() {
   const mode: JLayout = sp.get('layout') === 'rows' ? 'rows' : 'tree'
   // ?wires=tap (v3.25, /compare/journey-wires, chờ duyệt): dây đi từ đúng phần tử được bấm thay vì từ cạnh màn.
   const taps = mode === 'tree' && sp.get('wires') === 'tap' ? TAP_RECTS[lang] : undefined
+  /** Khoanh quanh phần tử (Linh, v3.26): ẩn thì dây chạm thẳng vào phần tử, đầu dây có chấm tròn. ?ring=0 giữ lựa chọn trong link. */
+  const [ringOn, setRingOn] = useState(() => sp.get('ring') !== '0')
+  const gap = ringOn ? RING : 0
   const embed = sp.get('embed') === '1'
   const [open, setOpen] = useState<Set<string>>(() => {
     const o = sp.get('open')
@@ -69,7 +72,7 @@ export function JourneyView() {
     const w = n ? WHERE[n] : undefined
     return new Set(w?.branch ? [w.branch] : [])
   })
-  const graph = useMemo(() => layoutJourney(lanes, open, mode, taps), [lanes, open, mode, taps])
+  const graph = useMemo(() => layoutJourney(lanes, open, mode, taps, gap), [lanes, open, mode, taps, gap])
   const allBranches = useMemo(() => lanes.flatMap((l) => l.branches.map((b) => b.id)), [lanes])
   const allOpen = allBranches.every((b) => open.has(b))
   const seq = useMemo<SeqItem[]>(
@@ -177,7 +180,7 @@ export function JourneyView() {
     const op = w?.branch && !open.has(w.branch) ? new Set(open).add(w.branch) : open
     if (ph !== phase) setPhase(ph)
     if (op !== open) setOpen(op)
-    const n = layoutJourney(lanesFor(ph), op, mode, taps).nodes.find((x) => x.id === id)
+    const n = layoutJourney(lanesFor(ph), op, mode, taps, gap).nodes.find((x) => x.id === id)
     if (!n) return
     focusNode(n, animate)
     setHi(id)
@@ -255,7 +258,7 @@ export function JourneyView() {
     }
     const n = new Set(open).add(b)
     setOpen(n)
-    const box = layoutJourney(lanes, n, mode, taps).boxes.find((x) => x.id === b)
+    const box = layoutJourney(lanes, n, mode, taps, gap).boxes.find((x) => x.id === b)
     if (!c || !box) return
     before.current[b] = { ...c.cam }
     c.focusBounds({ x: box.x - 24, y: box.y - 120, width: box.w + 48, height: box.h + 144 }, true, Math.min(1, Math.max(c.cam.scale, 0.5)))
@@ -273,13 +276,14 @@ export function JourneyView() {
       if (ph === 2) q.set('phase', '2')
       if (mode === 'rows') q.set('layout', mode)
       if (taps) q.set('wires', 'tap')
+      if (taps && !ringOn) q.set('ring', '0')
       if (embed) q.set('embed', '1')
       if (d) q.set('detail', d)
       if (d && active) q.set('comment', active)
       const s = q.toString()
       return `${window.location.pathname}${s ? `?${s}` : ''}`
     },
-    [lang, phase, mode, taps, embed, active],
+    [lang, phase, mode, taps, ringOn, embed, active],
   )
   const pushed = useRef(false)
   /** Thẻ đã bấm: màn nhắc lại thì khi đóng, ảnh bay về đúng chỗ đó chứ không về màn gốc. */
@@ -394,7 +398,7 @@ export function JourneyView() {
 
   /** Phần tử cần khoanh: phần tử có dây thì luôn khoanh; phần tử của nhánh trạng thái chỉ khoanh khi rê chuột lên màn nó mở. */
   const rings = useMemo(() => {
-    if (!taps) return []
+    if (!taps || !ringOn) return []
     const m = new Map<string, { key: string; node: GNode; el: string; wired: boolean; to: Set<string> }>()
     const add = (node: GNode | undefined, el: string, to: string[], wired: boolean) => {
       if (!node) return
@@ -411,7 +415,7 @@ export function JourneyView() {
       if (el) add(at(el.split('.')[0]), el, [n.id], false)
     }
     return [...m.values()]
-  }, [graph, taps])
+  }, [graph, taps, ringOn])
 
   // --- Đang tải: chờ ảnh trong khung nhìn đầu tiên (tối đa 850 ms) ---------------------------------------------
   const [load, setLoad] = useState<number | null>(0)
@@ -469,6 +473,7 @@ export function JourneyView() {
     { key: 'fit', kind: 'action', title: JS(L, 'actFit'), meta: '0', run: () => camera.current?.fit() },
     { key: '100', kind: 'action', title: JS(L, 'act100'), meta: '1', run: () => camera.current?.reset100() },
     { key: 'mini', kind: 'action', title: JS(L, 'actMini'), meta: 'M', run: () => setMiniOn((m) => !m) },
+    ...(taps ? [{ key: 'ring', kind: 'action' as const, title: JS(L, ringOn ? 'ringHide' : 'ringShow'), run: () => setRingOn((v) => !v) }] : []),
     { key: 'expand', kind: 'action', title: JS(L, allOpen ? 'collapse' : 'expand'), run: () => setOpen(allOpen ? new Set() : new Set(allBranches)) },
     { key: 'phase', kind: 'action', title: JS(L, phase === 2 ? 'actPhase1' : 'actPhase2'), run: () => setPhase(phase === 2 ? 1 : 2) },
     { key: 'lang', kind: 'action', title: JS(L, 'actLang'), run: () => setLang(lang === 'ja' ? 'en' : 'ja') },
@@ -621,6 +626,10 @@ export function JourneyView() {
                 )}
               />
             ))}
+            {/* Ẩn khoanh: chấm tròn ở đầu dây vẫn cho biết dây đi từ phần tử nào. */}
+            {taps &&
+              !ringOn &&
+              graph.edges.map((e) => e.tap && <circle key={e.key} data-dot={e.tap} cx={e.points[0][0]} cy={e.points[0][1]} r={3} strokeWidth={1.5} className="fill-foreground stroke-background" />)}
           </svg>
 
           {graph.edges.map((e) =>
@@ -777,7 +786,7 @@ export function JourneyView() {
               {JS(L, 'helpT')}
             </b>
             <p className="text-muted-foreground">{JS(L, 'help')}</p>
-            {taps && <p className="text-muted-foreground">{JS(L, 'helpTap')}</p>}
+            {taps && <p className="text-muted-foreground">{JS(L, ringOn ? 'helpTap' : 'helpDot')}</p>}
             <p className="text-xs text-muted-foreground max-md:hidden">{JS(L, 'keys')}</p>
             <Button size="sm" variant="secondary" className="justify-self-start" onClick={hideHelp} data-testid="j-help-ok">
               {JS(L, 'gotIt')}
@@ -818,6 +827,12 @@ export function JourneyView() {
         </div>
 
         <div className="absolute right-3 bottom-3 z-10 flex items-center gap-2" data-noscroll>
+          {taps && (
+            <Button variant="outline" data-testid="j-ring" className="bg-background shadow-sm" onClick={() => setRingOn((v) => !v)}>
+              {ringOn ? <EyeOff data-icon="inline-start" /> : <Eye data-icon="inline-start" />}
+              {JS(L, ringOn ? 'ringHide' : 'ringShow')}
+            </Button>
+          )}
           <div role="group" aria-label={JS(L, 'zoom')} className="flex items-center rounded-full bg-background p-0.5 shadow-sm ring-1 ring-foreground/10">
             <Button variant="ghost" size="icon-sm" aria-label={JS(L, 'zoomOut')} data-testid="j-zout" onClick={() => camera.current?.zoomStep(-1)}>
               <Minus />

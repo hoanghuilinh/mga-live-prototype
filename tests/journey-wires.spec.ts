@@ -80,6 +80,35 @@ test('bản hiện tại không đổi: không khoanh; bản thử: khoanh, rê 
   await expect(page).toHaveURL(/wires=tap.*detail=a2/)
 })
 
+test('ẩn khoanh (v3.26, Linh gửi ảnh): không còn viền, dây chạm sát phần tử và có chấm đầu dây, link giữ lựa chọn, bật lại được', async ({ page }) => {
+  for (const lang of ['ja', 'en'] as const) {
+    const g = layoutJourney(JOURNEY, ALL, 'tree', TAP_RECTS[lang], 0)
+    for (const e of g.edges.filter((x) => x.tap)) {
+      const b = tapBox(TAP_RECTS[lang][e.tap!], g.nodes.find((n) => n.id === e.from)!)
+      const [x, y] = e.points[0]
+      expect(Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)), e.key).toBeCloseTo(0, 1)
+    }
+  }
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  await page.goto('/journey?wires=tap&lang=en&open=a2-err')
+  await expect(page.getByTestId('j-loader')).toHaveCount(0)
+  await expect(page.locator('[data-dot]')).toHaveCount(0)
+  await page.getByTestId('j-ring').click()
+  await expect(page.locator('[data-ring]')).toHaveCount(0)
+  await expect(page.locator('[data-dot="a8.end"]')).toHaveCount(1)
+  await expect(page).toHaveURL(/ring=0/)
+  await page.locator('[data-testid=j-card][data-id=e5]').hover()
+  await expect(page.locator('[data-ring]')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('j-ring')).toHaveText('Hiện khoanh')
+  await expect(page.locator('[data-ring]')).toHaveCount(0)
+  await page.getByTestId('j-ring').click()
+  await expect(page.locator('[data-ring]').first()).toBeAttached()
+  await expect(page).not.toHaveURL(/ring=0/)
+  await page.goto('/journey')
+  await expect(page.getByTestId('j-ring')).toHaveCount(0)
+})
+
 test('trang so sánh: B và A chạy thật; chế độ 日本語 không có tiếng Việt', async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 1000 })
   await page.goto('/compare/journey-wires')

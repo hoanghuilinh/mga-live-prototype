@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.26 (23/12/2026)
+- Phạm vi: Toàn cảnh luồng, bản thử dây nối từ đúng phần tử, 日本語 và English
+- Vấn đề: Dây đã nối đúng phần tử nên viền khoanh quanh nút thành thừa, làm rối ảnh màn.
+- Thay đổi: Thêm nút Ẩn khoanh, Hiện khoanh ở góc phải dưới (có cả trong bảng lệnh). Khi ẩn, dây chạm sát phần tử, đầu dây có chấm tròn nhỏ; link giữ lựa chọn (`ring=0`). Dây của Camera ở A2 đi từ đúng nút tròn. Bản hiện tại không đổi, chờ duyệt.
+- 範囲: 全体フロー、押す場所から線を引く試作版、日本語・English
+- 課題: 線が押す場所につながっているため、ボタンを囲む枠は不要で、画面が見づらくなっていた。
+- 変更: 右下に「枠を隠す」「枠を表示」ボタンを追加（コマンド一覧からも可）。隠すと線がボタンに直接触れ、始点に小さな丸が付く。リンクにも状態を保存（`ring=0`）。A2のカメラの線は丸いボタンから始まるよう修正。現在の版は変更なし、確認待ち。
+
 ## v3.25 (23/12/2026)
 - Phạm vi: Toàn cảnh luồng, bản thử dây nối từ đúng phần tử (`/compare/journey-wires`, `/journey?wires=tap`), 日本語 và English, phase 1 và 2
 - Vấn đề: Dây nối từ cạnh màn này sang cạnh màn kia nên phải đọc chữ mới biết bấm vào đâu. Nhãn ở A8 gộp hai bước: bấm X (A8) và bấm 配信を終了 (thật ra nằm ở A12).

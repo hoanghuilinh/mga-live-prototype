@@ -56,7 +56,7 @@ export type Graph = { lanes: GLane[]; nodes: GNode[]; edges: GEdge[]; chips: GCh
 /** Cách xếp nhánh: tree là bản chính (Linh chọn A ở /compare/journey-lines, v3.15); rows là phương án B, chỉ để đối chiếu. */
 export type JLayout = 'tree' | 'rows'
 
-/** Khoanh quanh phần tử dày 3: dây bắt đầu từ mép ngoài của khoanh. */
+/** Khoanh quanh phần tử dày 3: dây bắt đầu từ mép ngoài của khoanh. Ẩn khoanh thì gap = 0, dây chạm thẳng vào phần tử. */
 export const RING = 3
 const TREE_X = 12 // thân cây, tính từ mép trái màn gốc
 const TREE_INDENT = 32 // mép trái nút và khung nhánh
@@ -75,7 +75,7 @@ const nodesOf = (b: JLane['branches'][number]) => b.chains.flatMap((c) => c.node
  * Mọi dây một màu trung tính (Linh, v3.14): lỗi nhận biết bằng nút và khung đỏ, dây không đổi màu giữa chừng;
  * rows: trục giữ nguyên, mỗi nhánh mở là một hàng riêng bên dưới, ghi rõ từ màn nào, không cần dây nối xuống.
  */
-export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout = 'tree', taps?: TapRects): Graph {
+export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout = 'tree', taps?: TapRects, gap = RING): Graph {
   const g: Graph = { lanes: [], nodes: [], edges: [], chips: [], boxes: [], width: 0, height: 0 }
   const maxCols = mode === 'tree' ? 4 : Infinity
   let top = CANVAS_PAD
@@ -88,10 +88,10 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
     const right = from.x + from.w
     const img = from.y + HEAD
     const mid = r.y + r.h / 2
-    let points: Pt[] = [[r.x + r.w + RING, mid], [x2, mid]]
-    if (t.exit === 'top') points = [[r.x + 6, r.y - RING], [r.x + 6, img - 7], [x2 - 24, img - 7], [x2 - 24, img + 24], [x2, img + 24]]
-    if (t.exit === 'above') points = [[r.x + r.w / 2, r.y - RING], [r.x + r.w / 2, r.y - 5], [x2, r.y - 5]]
-    if (t.exit === 'below') points = [[r.x + r.w / 2, r.y + r.h + RING], [r.x + r.w / 2, r.y + r.h + 6], [x2, r.y + r.h + 6]]
+    let points: Pt[] = [[r.x + r.w + gap, mid], [x2, mid]]
+    if (t.exit === 'top') points = [[r.x + 6, r.y - gap], [r.x + 6, img - 7], [x2 - 24, img - 7], [x2 - 24, img + 24], [x2, img + 24]]
+    if (t.exit === 'above') points = [[r.x + r.w / 2, r.y - gap], [r.x + r.w / 2, r.y - 5], [x2, r.y - 5]]
+    if (t.exit === 'below') points = [[r.x + r.w / 2, r.y + r.h + gap], [r.x + r.w / 2, r.y + r.h + 6], [x2, r.y + r.h + 6]]
     const y = t.exit === 'top' ? img - 7 : points[points.length - 1][1]
     return { points, label: t.label, labelAt: [right + (spine ? SPINE_GAP : LABELED_GAP) / 2 - (t.exit === 'top' ? 8 : 0), y], tap: t.el }
   }
@@ -185,10 +185,10 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
             const out = n.x + n.w + 8
             const tail: Pt[] = [[rail, bottom + 8], [rail, at], [bx, at]]
             const base = { from: b.from, to: b.id, via, branch: b.id, tap: el }
-            if (i) g.edges.push({ ...base, key: `${b.id}:${i}:trunk`, points: [[r.x + r.w + RING, mid], [out, mid]] })
-            else if (tb.exit === 'left') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x - RING, mid], [rail, mid], [rail, at], [bx, at]] })
-            else if (tb.exit === 'down') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w / 2, r.y + r.h + RING], [r.x + r.w / 2, bottom + 8], ...tail] })
-            else g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w + RING, mid], [out, mid], [out, bottom + 8], ...tail] })
+            if (i) g.edges.push({ ...base, key: `${b.id}:${i}:trunk`, points: [[r.x + r.w + gap, mid], [out, mid]] })
+            else if (tb.exit === 'left') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x - gap, mid], [rail, mid], [rail, at], [bx, at]] })
+            else if (tb.exit === 'down') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w / 2, r.y + r.h + gap], [r.x + r.w / 2, bottom + 8], ...tail] })
+            else g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w + gap, mid], [out, mid], [out, bottom + 8], ...tail] })
           })
           y += h + (isOpen || open.has(mine[k + 1]?.id) ? ROW_STEP : CHIP_STEP - CHIP_H)
           laneBottom = Math.max(laneBottom, y)

@@ -13,7 +13,8 @@ const id = (t, n = 0) => (ph) => (n < 0 ? ph.getByTestId(t).last() : ph.getByTes
 export const TAPS = {
   'a1.join': btn('入場する', 'Join'),
   'a1.start': btn('配信を開始する', 'Go Live'),
-  'a2.cam': btn('カメラ', 'Camera'),
+  // Vùng bấm gồm cả nhãn và lề trong suốt; đo hình tròn có icon để dây chạm đúng nút nhìn thấy.
+  'a2.cam': (ph, lang) => btn('カメラ', 'Camera')(ph, lang).locator('span').first(),
   'a2.set': btn('設定する', 'Set'),
   'a2.go': btn('配信する', 'Stream'),
   'a4.pick': btn('カメラロールから写真・動画を選択', 'Select a photo or video from your Camera Roll'),
@@ -54,7 +55,8 @@ export async function measure(ph, lang, key) {
   // Dòng bình luận xếp sát nhau: khoanh thấp hơn 4 pt mỗi phía để không cắt chữ dòng bên cạnh. Bo góc tối thiểu 10 pt.
   const cut = key.endsWith('.comment') ? 4 : 0
   const h = a.height - cut * 2
-  return [n(a.x - p.x), n(a.y - p.y + cut), n(a.width), n(h), n(Math.min(Math.max(r, 10), h / 2))]
+  const side = cut ? 3 : 0 // chấm đầu dây không đè lên chữ đầu dòng
+  return [n(a.x - p.x - side), n(a.y - p.y + cut), n(a.width + side * 2), n(h), n(Math.min(Math.max(r, 10), h / 2))]
 }
 
 async function main() {
