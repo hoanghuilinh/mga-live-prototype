@@ -164,6 +164,9 @@ export const fanCases: Record<string, CaseSetup> = {
     setup: (s) => {
       watch(s, [art('Ren'), art('Kai'), art('Sho')])
       s.cmAv = true
+      // Nghệ sĩ đang nhận yêu cầu (v3.28): có nút ステージ参加をリクエスト, bấm là sang P8 đúng như Toàn cảnh luồng.
+      s.prop = 'req'
+      s.requestsOpen = true
     },
   },
 }

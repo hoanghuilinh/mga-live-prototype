@@ -27,6 +27,7 @@ const PAIRS: [string, string][] = [
   ['配信を終了しました', 'Stream ended'],
   ['共有を停止しました', 'Sharing stopped'],
   ['ネットワークエラー', 'Network Error'],
+  ['ステージ参加をリクエスト', 'Ask to join the stage'],
   ['ステージが満員です', 'The stage is full'],
   ['動画の音声も流す', 'Play the video’s sound'],
   ['再接続しています', 'Reconnecting'],

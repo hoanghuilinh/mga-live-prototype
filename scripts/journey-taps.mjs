@@ -36,6 +36,7 @@ export const TAPS = {
   'p14.parts': id('parts-btn'),
   'p16.search': (ph) => ph.getByTestId('vq').locator('xpath=..'),
   'p21.go': btn('配信する', 'Stream'),
+  'p26.req': id('req-btn'),
   'p26.share': id('share-btn'),
   'p26.comment': id('comment', -1),
   'p26.input': id('comment-input'),

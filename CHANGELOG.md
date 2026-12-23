@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.28 (23/12/2026)
+- Phạm vi: P26 (fan xem live, giai đoạn 2), Toàn cảnh luồng P26 sang P8, 日本語 và English
+- Vấn đề: Luồng ghi từ P26 xin lên sân khấu, nhưng P26 không có nút để bấm.
+- Thay đổi: P26 ở trạng thái nghệ sĩ đang nhận yêu cầu nên có nút ステージ参加をリクエスト (nút sẵn có của P8 đến P10); bấm là sang trạng thái đang chờ của P8. Chụp lại ảnh P26, dây đi từ đúng nút này.
+- 範囲: P26（ファンの視聴画面、フェーズ2）、全体フローのP26→P8、日本語・English
+- 課題: フローではP26からステージ参加をリクエストするとしていたが、P26に押すボタンがなかった。
+- 変更: P26をリクエスト受付中の状態にし、「ステージ参加をリクエスト」ボタン（P8〜P10と同じもの）を表示。押すとP8と同じリクエスト中の状態になる。P26の画像を撮り直し、線をこのボタンから引いた。
+
 ## v3.27 (23/12/2026)
 - Phạm vi: Toàn cảnh luồng (`/journey`), phase 1 và 2, 日本語 và English
 - Vấn đề: Dây nối từ cạnh màn sang cạnh màn, phải đọc chữ mới biết bấm vào đâu; nhãn ở A8 gộp hai bước.

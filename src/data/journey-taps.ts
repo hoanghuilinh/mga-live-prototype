@@ -29,6 +29,7 @@ export const TAP_EDGE: Record<string, TapEdge> = {
   'p12>p21': { el: 'p12.start', label: t('Bấm 配信を開始する', '「配信を開始する」') },
   'p21>p14': { el: 'p21.go', label: t('Bấm 配信する', '「配信する」') },
   'p14>p15': { el: 'p14.end', exit: 'top', label: t('Bấm X, xác nhận 配信を終了', '「×」→「配信を終了」') },
+  'p26>p8': { el: 'p26.req', label: t('Bấm ステージ参加をリクエスト', '「ステージ参加をリクエスト」') },
   'p16>p17': { el: 'p16.search', label: t('Gõ tên vào ô tìm', '名前で検索') },
 }
 

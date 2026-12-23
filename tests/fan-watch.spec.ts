@@ -167,6 +167,10 @@ test('P26 avatar trong bình luận: avatar 27,3 trước tên', async ({ page }
   const av = await rel(page, '[data-testid=cm-avatar]')
   near([av[0], av[2], av[3]], [16, 27.3, 27.3], 'avatar')
   await expect(ph.getByTestId('cm-avatar').first()).toBeVisible()
+  // v3.28: bấm xin lên thì thành đang chờ, đúng bước P26 sang P8.
+  await expect(ph.getByTestId('req-btn')).toContainText('ステージ参加をリクエスト')
+  await ph.getByTestId('req-btn').click()
+  await expect(ph.getByTestId('req-btn')).toContainText('リクエスト中')
 })
 
 test('Đợt 6a tiếng Anh: màn xem, nút bình luận mới', async ({ page }) => {
