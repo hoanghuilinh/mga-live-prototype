@@ -82,6 +82,7 @@ Chạy `pnpm verify` (typecheck, lint, Playwright). Phải đạt hết, rồi x
 ## 9. Không làm
 
 - Không đồng bộ Figma khi Linh chưa nói "đồng bộ Figma". File cho khách bình luận: `QRoTZ53FvvTX0rFBnKJex5`; quy trình ở `docs/07_FIGMA_SYNC.md` (giữ nguyên khung màn, chỉ thay ruột).
+- Bản artifact claude.ai (công khai): chỉ cập nhật khi Linh yêu cầu, giữ nguyên link; quy trình ở `docs/08_ARTIFACT.md`.
 - Không sửa [HL] Design System trong việc của MGA.
 - Không đưa dữ liệu thật của khách, khoá API, mật khẩu vào repo (dùng biến môi trường Vercel).
 - Không đổi preset, font, icon set, thang lề, thang chữ khi Linh chưa duyệt.

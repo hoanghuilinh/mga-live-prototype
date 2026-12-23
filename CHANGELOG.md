@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.24 (23/12/2026)
+- Phạm vi: Bản trên claude.ai (artifact), cùng link cũ: toàn bộ case, Toàn cảnh luồng, trang so sánh, tài liệu F1 đến F4
+- Vấn đề: Link claude.ai vẫn là bản v2.29.
+- Thay đổi: Link giữ nguyên, nội dung đóng gói từ đúng mã nguồn của prototype nên giống bản trên Vercel; mỗi màn có link riêng (thêm #a8 vào cuối link). Phần bình luận chỉ có trên Vercel. Prototype không đổi. Thêm bộ đóng gói và cách so với bản Next.js (`docs/08_ARTIFACT.md`).
+- 範囲: claude.ai版（アーティファクト）、リンクは従来のまま：全ケース、全体フロー、案の比較、資料F1〜F4
+- 課題: claude.aiのリンクはv2.29のままだった。
+- 変更: リンクを変えずに、プロトタイプと同じソースコードから作り直し、Vercel版と同じ内容に更新。画面ごとのリンクも利用可（末尾に#a8など）。コメント機能はVercel版のみ。プロトタイプ自体の変更はなし。作成スクリプトとNext.js版との比較手順を追加（`docs/08_ARTIFACT.md`）。
+
 ## v3.23 (22/12/2026)
 - Phạm vi: rà file Figma với prototype và Toàn cảnh luồng, 77 màn, 日本語 và English; hàng chip ở màn live giai đoạn 2
 - Vấn đề: ảnh Toàn cảnh luồng và Figma chụp ở hai lúc khác nhau nên số người xem, giờ phát lệch nhau; script xuất Figma vẽ sai video chờ ở A6 mà không báo. Ở giai đoạn 2, chip số người trên sân khấu thấp hơn chip người xem vài px.
