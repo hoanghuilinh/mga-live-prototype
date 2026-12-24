@@ -1,10 +1,11 @@
 import { connection, NextResponse, type NextRequest } from 'next/server'
 import { detailOrder, JOURNEY } from '@/data/journey'
+import { CURRENT_LANES } from '@/data/journey-current'
 import { authorOf, isInternal, sameOrigin } from '@/lib/comments/access'
 import { addReply, addThread, commentsEnabled, editBody, listThreads, move, react, remove, setResolved } from '@/lib/comments/store'
 import { MAX_BODY, MAX_NAME, REACTIONS, type CommentsState } from '@/lib/comments/types'
 
-const SCREENS = new Set(detailOrder(JOURNEY).map((s) => s.id))
+const SCREENS = new Set(detailOrder([...JOURNEY, ...CURRENT_LANES]).map((s) => s.id))
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })

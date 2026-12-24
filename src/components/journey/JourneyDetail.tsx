@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { getCase, isPhase2Only, memberNames } from '@/cases/registry'
+import { CURRENT } from '@/data/journey-current'
 import { refText, ui, type UiLang } from '@/i18n/ui'
 import { caseHref, commentHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 import type { Comments } from '@/lib/comments/client'
@@ -25,6 +26,11 @@ import { JS } from './strings'
 
 export type SeqItem = { id: string; depth: 0 | 1; group: string; meta?: string; error?: boolean }
 export type DetailChip = { id: string; title: string; first: string; count: number; error?: boolean }
+
+/** Màn của app hiện tại chỉ có ảnh và mô tả; các màn khác là case chạy được. */
+export const screenOf = (id: string): { title: { vi: string; ja: string } } | undefined => CURRENT[id] ?? getCase(id)
+/** Ảnh màn: app hiện tại dùng một bộ ảnh cho cả hai ngôn ngữ. */
+export const shotOf = (id: string, lang: Lang) => (CURRENT[id] ? `/journey/current/${id}.jpg` : `/journey/${lang}/${id}.webp`)
 
 type Props = {
   id: string
@@ -52,10 +58,12 @@ const flip = (from: DOMRect, to: DOMRect) => `translate(${from.left - to.left}px
 export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, active, onActive, onGo, onClose }: Props) {
   const L: UiLang = lang === 'ja' ? 'ja' : 'vi'
   const ja = L === 'ja'
-  const c = getCase(id)
+  const shotOnly = CURRENT[id]
+  const cs = getCase(id)
+  const c = shotOnly ?? cs
   const phase = isPhase2Only(id) ? 2 : 1
   const name = (x: { vi: string; ja: string }) => memberNames(ja ? x.ja : x.vi, ja)
-  const sum = c?.summary ? (ja ? c.summary.ja : (c.summary.vi ?? c.summary.en)) : null
+  const sum = c?.summary ? (ja ? c.summary.ja : (c.summary.vi ?? cs?.summary?.en)) : null
   const idx = seq.findIndex((s) => s.id === id)
   const prev = idx > 0 ? seq[idx - 1].id : undefined
   const next = idx >= 0 && idx < seq.length - 1 ? seq[idx + 1].id : undefined
@@ -107,7 +115,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
   const requestClose = () => {
     if (closing.current) return
     closing.current = true
-    const el = live ? null : img.current
+    const el = live && !shotOnly ? null : img.current
     const to = cardRect(id, true)
     if (reduced() || !el) return onClose()
     const now = el.getBoundingClientRect()
@@ -225,7 +233,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
   const groups: string[] = []
   /** Nút Trước / Sau ghi mã và tên màn sẽ tới. */
   const step = (dir: 'prev' | 'next', to?: string) => {
-    const t = to ? name(getCase(to)!.title) : ''
+    const t = to ? name(screenOf(to)!.title) : ''
     return (
       <Button
         variant="outline"
@@ -297,7 +305,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
                     )}
                   >
                     <b className={cn('w-8 flex-none text-[11px] tabular-nums', s.error ? (on ? 'text-[color-mix(in_oklab,var(--destructive)_80%,var(--foreground))]' : 'text-destructive') : on ? 'text-foreground' : 'text-muted-foreground')}>{s.id.toUpperCase()}</b>
-                    <span className="line-clamp-2 min-w-0 flex-1">{name(getCase(s.id)!.title)}</span>
+                    <span className="line-clamp-2 min-w-0 flex-1">{name(screenOf(s.id)!.title)}</span>
                   </button>
                 </li>
               )
@@ -323,7 +331,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
 
         {/* Ảnh màn hoặc máy chạy thật */}
         <div data-stage className={cn('relative z-[2] min-h-0', z.s > 1 && 'overflow-hidden')}>
-          {live ? (
+          {live && !shotOnly ? (
             <iframe
               key={id + q}
               title={JS(L, 'liveT')}
@@ -351,7 +359,7 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
               <img
                 ref={img}
                 key={id + lang}
-                src={`/journey/${lang}/${id}.webp`}
+                src={shotOf(id, lang)}
                 alt={name(c.title)}
                 width={393}
                 height={852}
@@ -385,19 +393,23 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
             </Button>
           </header>
           <div className="flex items-center gap-2 px-6 pb-5 max-lg:flex-wrap max-lg:px-4 max-lg:py-3 lg:flex-col lg:items-stretch">
-            <ToggleGroup variant="outline" size="sm" className="lg:w-full" spacing={0} aria-label={JS(L, 'liveT')} value={[live ? 'live' : 'shot']} onValueChange={(v: string[]) => v[0] && setLive(v[0] === 'live')}>
-              <ToggleGroupItem value="shot" className="lg:flex-1" data-testid="jd-shot">
-                {JS(L, 'shot')}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="live" className="lg:flex-1" data-testid="jd-live">
-                <Hand data-icon="inline-start" />
-                {JS(L, 'live')}
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <Link href={caseHref(id, { ...DEFAULT_VIEW, lang, phase })} className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))} data-testid="jd-open">
-              {JS(L, 'openCase')}
-              <ExternalLink data-icon="inline-end" />
-            </Link>
+            {!shotOnly && (
+              <>
+                <ToggleGroup variant="outline" size="sm" className="lg:w-full" spacing={0} aria-label={JS(L, 'liveT')} value={[live ? 'live' : 'shot']} onValueChange={(v: string[]) => v[0] && setLive(v[0] === 'live')}>
+                  <ToggleGroupItem value="shot" className="lg:flex-1" data-testid="jd-shot">
+                    {JS(L, 'shot')}
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="live" className="lg:flex-1" data-testid="jd-live">
+                    <Hand data-icon="inline-start" />
+                    {JS(L, 'live')}
+                  </ToggleGroupItem>
+                </ToggleGroup>
+                <Link href={caseHref(id, { ...DEFAULT_VIEW, lang, phase })} className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))} data-testid="jd-open">
+                  {JS(L, 'openCase')}
+                  <ExternalLink data-icon="inline-end" />
+                </Link>
+              </>
+            )}
             {cm.enabled && (
               <Button variant="outline" size="sm" className="lg:hidden" onClick={() => setTab('comments')} data-testid="jd-comments-m">
                 <MessageSquare data-icon="inline-start" />
@@ -452,19 +464,19 @@ export function JourneyDetail({ id, lang, where, seq, chips, cardRect, cm, activ
               <dl className="mb-4 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-sm">
                 {sum.map((x, i) => (
                   <div key={i} className="contents">
-                    <dt className="font-medium text-muted-foreground">{ui(L, `sumL${i}` as 'sumL0')}</dt>
+                    <dt className="font-medium text-muted-foreground">{shotOnly && i === 2 ? JS(L, 'nowShows') : ui(L, `sumL${i}` as 'sumL0')}</dt>
                     <dd>{memberNames(x, ja)}</dd>
                   </div>
                 ))}
-                <dt className="font-medium text-muted-foreground">{ui(L, 'sumL3')}</dt>
+                <dt className="font-medium text-muted-foreground">{shotOnly ? JS(L, 'nowFrom') : ui(L, 'sumL3')}</dt>
                 <dd>{refText(c.summary.sp, L)}</dd>
               </dl>
             )}
-            {c.try && (
+            {cs?.try && (
               <Alert role="note">
                 <Hand />
                 <AlertTitle>{ui(L, 'tryL')}</AlertTitle>
-                <AlertDescription>{name(c.try)}</AlertDescription>
+                <AlertDescription>{name(cs.try)}</AlertDescription>
               </Alert>
             )}
             {chips.length > 0 && (

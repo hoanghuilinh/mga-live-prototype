@@ -1,35 +1,47 @@
 // Dây nối từ đúng phần tử ở Toàn cảnh luồng (/journey, bản chính từ v3.27; cách cũ ?wires=edge, /compare/journey-wires).
 import { expect, test } from '@playwright/test'
 import { JOURNEY } from '../src/data/journey'
+import { CURRENT_LANES, CURRENT_RECTS } from '../src/data/journey-current'
 import { TAP_BRANCH, TAP_EDGE, TAP_RECTS, TAP_STATE } from '../src/data/journey-taps'
 import { layoutJourney, RING, tapBox, type Pt } from '../src/lib/journey-layout'
 import { measure, TAPS } from '../scripts/journey-taps.mjs'
 import { openCase } from '../scripts/phone-open.mjs'
 
 const VI = /[ăâđêôơưáàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i
+const EVERY = [...JOURNEY, ...CURRENT_LANES]
+const NOW = new Set(CURRENT_LANES.flatMap((l) => l.branches.map((b) => b.id)))
 const ALL = new Set(JOURNEY.flatMap((l) => l.branches.map((b) => b.id)))
 
 test('dữ liệu: mọi dây và nhánh khai báo đều có thật, phần tử thuộc đúng màn nguồn', () => {
-  const g = layoutJourney(JOURNEY, ALL, 'tree', TAP_RECTS.ja)
+  const g = layoutJourney(EVERY, new Set([...ALL, ...NOW]), 'tree', TAP_RECTS.ja)
   for (const [key, t] of Object.entries(TAP_EDGE)) {
     const e = g.edges.find((x) => x.key === key)
     expect(e?.tap, key).toBe(t.el)
     const n = g.nodes.find((x) => x.id === e!.from)!
     expect(t.el.split('.')[0], key).toBe(n.go ?? n.id)
   }
-  const branches = JOURNEY.flatMap((l) => l.branches)
+  const branches = EVERY.flatMap((l) => l.branches)
   for (const [id, t] of Object.entries(TAP_BRANCH)) for (const el of t.els) expect(branches.find((b) => b.id === id)?.from).toBe(el.split('.')[0])
   for (const [id, t] of Object.entries(TAP_STATE)) {
     const b = branches.find((x) => x.chains.some((c) => c.nodes[0].id === id))
     expect(b?.from, id).toBe(t.el.split('.')[0])
   }
-  for (const l of ['ja', 'en'] as const) expect(Object.keys(TAP_RECTS[l]).sort()).toEqual(Object.keys(TAPS).sort())
+  for (const l of ['ja', 'en'] as const) expect(Object.keys(TAP_RECTS[l]).sort()).toEqual([...Object.keys(TAPS), ...Object.keys(CURRENT_RECTS)].sort())
 })
+
+// Chỗ duy nhất: nút 配信する (app hiện tại: SEND PUSH) nằm dưới các nút tuỳ chọn; hai dây đi vuông góc qua nhau.
+const CROSS = ['a2-opt:in x a2>a8']
+const CROSS_NOW = ['o3-opt:in x o3>o4']
 
 for (const lang of ['ja', 'en'] as const)
   test(`dây bắt đầu ngay mép khoanh của phần tử, không cắt nhau (${lang})`, () => {
-    for (const open of [new Set<string>(), ALL]) {
-      const g = layoutJourney(JOURNEY, open, 'tree', TAP_RECTS[lang])
+    for (const [lanes, open, cross] of [
+      [JOURNEY, new Set<string>(), CROSS],
+      [JOURNEY, ALL, CROSS],
+      [CURRENT_LANES, new Set<string>(), CROSS_NOW],
+      [CURRENT_LANES, NOW, CROSS_NOW],
+    ] as const) {
+      const g = layoutJourney(lanes, open, 'tree', TAP_RECTS[lang])
       for (const e of g.edges.filter((x) => x.tap)) {
         const b = tapBox(TAP_RECTS[lang][e.tap!], g.nodes.find((n) => n.id === e.from)!)
         const [x, y] = e.points[0]
@@ -44,8 +56,7 @@ for (const lang of ['ja', 'en'] as const)
           const [y1, y2] = [Math.min(v.a[1], v.b[1]), Math.max(v.a[1], v.b[1])]
           if (v.a[0] > x1 + 0.5 && v.a[0] < x2 - 0.5 && h.a[1] > y1 + 0.5 && h.a[1] < y2 - 0.5) hits.add([h.key, v.key].sort().join(' x '))
         }
-      // Chỗ duy nhất: nút 配信する rộng hết màn, còn カメラ và 設定する nằm phía trên nó; hai dây đi vuông góc qua nhau.
-      expect([...hits]).toEqual(['a2-opt:in x a2>a8'])
+      expect([...hits]).toEqual(cross)
     }
   })
 

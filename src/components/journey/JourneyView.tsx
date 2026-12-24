@@ -11,17 +11,18 @@ import { ArrowLeft, ArrowRight, ChevronDown, ChevronsDownUp, ChevronsUpDown, Eye
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { CASES, memberNames } from '@/cases/registry'
-import { detailOrder, isScreen, JOURNEY, type JLane, type JText } from '@/data/journey'
+import { memberNames } from '@/cases/registry'
+import { detailOrder, isScreen, JOURNEY, type JLane, type JPhase, type JText } from '@/data/journey'
+import { CURRENT_LANES } from '@/data/journey-current'
 import { TAP_RECTS, TAP_STATE } from '@/data/journey-taps'
 import type { UiLang } from '@/i18n/ui'
 import { JourneyCamera, type Cam } from '@/lib/journey-camera'
 import { CH, CHIP_H, connectorPath, CW, HEAD, layoutJourney, RING, tapBox, type Graph, type GNode, type JLayout } from '@/lib/journey-layout'
-import { caseHref, DEFAULT_VIEW, type Lang, type Phase } from '@/lib/url-state'
+import { caseHref, DEFAULT_VIEW, type Lang } from '@/lib/url-state'
 import { useComments } from '@/lib/comments/client'
 import { cn } from '@/lib/utils'
 import { CommentList, NewDot } from './CommentParts'
-import { JourneyDetail, type DetailChip, type SeqItem } from './JourneyDetail'
+import { JourneyDetail, screenOf, shotOf, type DetailChip, type SeqItem } from './JourneyDetail'
 import { JourneyPalette, type PalItem } from './JourneyPalette'
 import { JS } from './strings'
 
@@ -34,8 +35,15 @@ function whereIs(lanes: JLane[]) {
   }
   return m
 }
-const WHERE = whereIs(JOURNEY)
-const lanesFor = (p: Phase) => JOURNEY.filter((l) => p === 2 || l.phase === 1)
+const EVERY = [...JOURNEY, ...CURRENT_LANES]
+const WHERE = whereIs(EVERY)
+/** Ba phạm vi: 0 app hiện tại (ảnh chụp app đang chạy), 1 phase 1, 2 phase 1 + 2. App hiện tại xem riêng, không trộn với bản đề xuất. */
+const lanesFor = (p: JPhase) => (p === 0 ? CURRENT_LANES : JOURNEY.filter((l) => p === 2 || l.phase === 1))
+/** Phạm vi cần bật để thấy một màn; màn phase 1 có ở cả hai phạm vi 1 và 2 nên giữ phạm vi đang xem. */
+const scopeOf = (id: string | null | undefined, cur: JPhase): JPhase => {
+  const p = id ? WHERE[id]?.lane.phase : undefined
+  return p === undefined ? cur : p === 1 ? (cur === 2 ? 2 : 1) : p
+}
 const MINI_W = 156
 const MINI_H = 92
 const EASE = 'cubic-bezier(.2,0,0,1)'
@@ -45,16 +53,16 @@ export function JourneyView() {
   const [lang, setLang] = useState<Lang>(sp.get('lang') === 'en' ? 'en' : 'ja')
   const [detail, setDetail] = useState<string | null>(() => {
     const d = sp.get('detail')
-    return d && CASES[d] && !CASES[d].doc && WHERE[d] ? d : null
+    return d && WHERE[d] ? d : null
   })
-  const [phase, setPhase] = useState<Phase>(() => {
-    const d = sp.get('detail') ?? sp.get('node')
-    return sp.get('phase') === '2' || (d && WHERE[d]?.lane.phase === 2) ? 2 : 1
+  const [phase, setPhase] = useState<JPhase>(() => {
+    const p = sp.get('phase')
+    return scopeOf(sp.get('detail') ?? sp.get('node'), p === '2' ? 2 : p === 'current' ? 0 : 1)
   })
   const L: UiLang = lang === 'ja' ? 'ja' : 'vi'
   const ja = L === 'ja'
   const tx = useCallback((t: JText) => memberNames(ja ? t.ja : t.vi, ja), [ja])
-  const title = useCallback((id: string) => memberNames(ja ? CASES[id].title.ja : CASES[id].title.vi, ja), [ja])
+  const title = useCallback((id: string) => tx(screenOf(id)!.title), [tx])
 
   const lanes = useMemo(() => lanesFor(phase), [phase])
   // Trang so sánh /compare/journey-lines: ?layout=rows (phương án B), &open=all|<nhánh,nhánh>, &z=0.6, &embed=1 (ẩn thanh trên).
@@ -176,7 +184,7 @@ export function JourneyView() {
   /** Mở nhánh (và phase 2) nếu cần, tính bố cục mới ngay rồi bay tới màn. */
   const flyTo = (id: string, animate = true) => {
     const w = WHERE[id]
-    const ph: Phase = w?.lane.phase === 2 ? 2 : phase
+    const ph = scopeOf(id, phase)
     const op = w?.branch && !open.has(w.branch) ? new Set(open).add(w.branch) : open
     if (ph !== phase) setPhase(ph)
     if (op !== open) setOpen(op)
@@ -240,6 +248,13 @@ export function JourneyView() {
     if (camera.current) drawHud(camera.current.cam)
   }, [miniOn, drawHud])
 
+  /** Sang hoặc rời app hiện tại là một sơ đồ khác: về góc đầu. Phase 1 và 1 + 2 chung sơ đồ nên giữ chỗ đang xem. */
+  const changeScope = (p: JPhase) => {
+    const c = camera.current
+    setPhase(p)
+    if (c && (p === 0) !== (phase === 0)) c.flyTo(0, 0, Math.min(1, c.cam.scale), false)
+  }
+
   // --- Nhánh ------------------------------------------------------------------------------------------------
   const before = useRef<Record<string, Cam>>({})
   const toggleBranch = (b: string) => {
@@ -270,10 +285,11 @@ export function JourneyView() {
     document.title = `${JS(L, 'title')} · MGA Live`
   }, [ja, L])
   const urlFor = useCallback(
-    (d: string | null, ph: Phase = phase) => {
+    (d: string | null, ph: JPhase = phase) => {
       const q = new URLSearchParams()
       if (lang === 'en') q.set('lang', 'en')
       if (ph === 2) q.set('phase', '2')
+      if (ph === 0) q.set('phase', 'current')
       if (mode === 'rows') q.set('layout', mode)
       if (sp.get('wires') === 'edge') q.set('wires', 'edge')
       if (taps && ringOn) q.set('ring', '1')
@@ -295,7 +311,7 @@ export function JourneyView() {
     const pop = () => {
       pushed.current = false
       const d = new URLSearchParams(window.location.search).get('detail')
-      setDetail(d && CASES[d] && WHERE[d] ? d : null)
+      setDetail(d && WHERE[d] ? d : null)
       setActive(new URLSearchParams(window.location.search).get('comment'))
     }
     window.addEventListener('popstate', pop)
@@ -306,7 +322,7 @@ export function JourneyView() {
     setActive(comment)
     origin.current = { id, node }
     const w = WHERE[id]
-    const ph: Phase = w?.lane.phase === 2 ? 2 : phase
+    const ph = scopeOf(id, phase)
     if (ph !== phase) setPhase(ph)
     if (w?.branch && !open.has(w.branch)) setOpen(new Set(open).add(w.branch))
     if (detail) window.history.replaceState(window.history.state, '', urlFor(id, ph))
@@ -462,7 +478,7 @@ export function JourneyView() {
 
   // --- Bảng lệnh ---------------------------------------------------------------------------------------------
   const palItems: PalItem[] = [
-    ...detailOrder(JOURNEY).map((s) => ({
+    ...detailOrder(EVERY).map((s) => ({
       key: s.id,
       kind: 'screen' as const,
       code: s.id.toUpperCase(),
@@ -475,7 +491,8 @@ export function JourneyView() {
     { key: 'mini', kind: 'action', title: JS(L, 'actMini'), meta: 'M', run: () => setMiniOn((m) => !m) },
     ...(taps ? [{ key: 'ring', kind: 'action' as const, title: JS(L, ringOn ? 'ringHide' : 'ringShow'), run: () => setRingOn((v) => !v) }] : []),
     { key: 'expand', kind: 'action', title: JS(L, allOpen ? 'collapse' : 'expand'), run: () => setOpen(allOpen ? new Set() : new Set(allBranches)) },
-    { key: 'phase', kind: 'action', title: JS(L, phase === 2 ? 'actPhase1' : 'actPhase2'), run: () => setPhase(phase === 2 ? 1 : 2) },
+    { key: 'phase', kind: 'action', title: JS(L, phase === 2 ? 'actPhase1' : 'actPhase2'), run: () => changeScope(phase === 2 ? 1 : 2) },
+    ...(phase === 0 ? [] : [{ key: 'current', kind: 'action' as const, title: JS(L, 'actCurrent'), run: () => changeScope(0) }]),
     { key: 'lang', kind: 'action', title: JS(L, 'actLang'), run: () => setLang(lang === 'ja' ? 'en' : 'ja') },
   ]
 
@@ -495,7 +512,7 @@ export function JourneyView() {
   return (
     <div className="flex h-dvh flex-col bg-background">
       <header className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2.5', embed && 'hidden')}>
-        <Link href={caseHref('a1', { ...DEFAULT_VIEW, lang, phase })} className={buttonVariants({ variant: 'ghost', size: 'sm' })} data-testid="j-back">
+        <Link href={caseHref('a1', { ...DEFAULT_VIEW, lang, phase: phase || 1 })} className={buttonVariants({ variant: 'ghost', size: 'sm' })} data-testid="j-back">
           <ArrowLeft data-icon="inline-start" />
           {JS(L, 'back')}
         </Link>
@@ -508,7 +525,10 @@ export function JourneyView() {
           <span className="text-muted-foreground">{JS(L, 'palette')}</span>
           <kbd className="ml-2 rounded-md bg-muted px-1.5 text-[11px] text-muted-foreground max-sm:hidden">⌘K</kbd>
         </Button>
-        <ToggleGroup variant="outline" size="sm" spacing={0} aria-label={JS(L, 'phase')} value={[String(phase)]} onValueChange={(v: string[]) => v[0] && setPhase(v[0] === '2' ? 2 : 1)}>
+        <ToggleGroup variant="outline" size="sm" spacing={0} aria-label={JS(L, 'phase')} value={[String(phase)]} onValueChange={(v: string[]) => v[0] && changeScope(Number(v[0]) as JPhase)}>
+          <ToggleGroupItem value="0" data-testid="j-ph0">
+            {JS(L, 'ph0')}
+          </ToggleGroupItem>
           <ToggleGroupItem value="1" data-testid="j-ph1">
             {JS(L, 'ph1')}
           </ToggleGroupItem>
@@ -550,7 +570,7 @@ export function JourneyView() {
           {graph.lanes.map((l) => (
             <div key={l.id} data-testid="j-lane" data-lane={l.id} className="absolute flex items-baseline gap-3 whitespace-nowrap" style={{ left: l.x, top: l.y }}>
               <h2 className="text-xl font-semibold tracking-tight">{tx(l.title)}</h2>
-              <Badge variant={l.phase === 2 ? 'secondary' : 'outline'}>{JS(L, 'phaseBadge', l.phase)}</Badge>
+              <Badge variant={l.phase === 2 ? 'secondary' : 'outline'}>{l.phase ? JS(L, 'phaseBadge', l.phase) : JS(L, 'ph0')}</Badge>
               <p className="text-sm text-muted-foreground">{tx(l.desc)}</p>
             </div>
           ))}
@@ -704,7 +724,7 @@ export function JourneyView() {
                 </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={`/journey/${lang}/${id}.webp`}
+                  src={shotOf(id, lang)}
                   alt={title(id)}
                   width={CW}
                   height={CH}
@@ -785,7 +805,7 @@ export function JourneyView() {
               <Info className="size-4" />
               {JS(L, 'helpT')}
             </b>
-            <p className="text-muted-foreground">{JS(L, 'help')}</p>
+            <p className="text-muted-foreground">{JS(L, phase === 0 ? 'helpNow' : 'help')}</p>
             {taps && <p className="text-muted-foreground">{JS(L, ringOn ? 'helpTap' : 'helpDot')}</p>}
             <p className="text-xs text-muted-foreground max-md:hidden">{JS(L, 'keys')}</p>
             <Button size="sm" variant="secondary" className="justify-self-start" onClick={hideHelp} data-testid="j-help-ok">

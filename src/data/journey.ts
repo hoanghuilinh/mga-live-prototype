@@ -1,5 +1,6 @@
 // Toàn cảnh luồng (/journey): mỗi làn là một vai trò, trục chính đi từ màn vào đến kết thúc,
 // nhánh mở rộng là các trạng thái khác, lỗi và tình huống phụ. Cách trình bày học từ ui-journey-review (MIT).
+// App hiện tại (ảnh chụp app đang chạy, v3.29) nằm riêng ở journey-current.ts.
 // Chữ phần trình bày: vi (chế độ English) và ja (chế độ 日本語). Tiêu đề màn lấy từ case (registry).
 
 export type JText = { vi: string; ja: string }
@@ -13,7 +14,9 @@ export type JStep = JScreen | JRef
 /** Chuỗi màn trong một nhánh: màn đầu nối từ màn gốc (action), các màn sau nối theo next. */
 export type JChain = { action?: JText; error?: boolean; nodes: JScreen[] }
 export type JBranch = { id: string; from: string; title: JText; error?: boolean; chains: JChain[] }
-export type JLane = { id: string; phase: 1 | 2; title: JText; desc: JText; spine: JStep[]; branches: JBranch[] }
+/** 0: app hiện tại. */
+export type JPhase = 0 | 1 | 2
+export type JLane = { id: string; phase: JPhase; title: JText; desc: JText; spine: JStep[]; branches: JBranch[] }
 
 const t = (vi: string, ja: string): JText => ({ vi, ja })
 const one = (...ids: string[]): JChain[] => ids.map((id) => ({ nodes: [{ id }] }))

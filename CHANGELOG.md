@@ -3,6 +3,14 @@
 Mỗi phiên bản: Phạm vi, Vấn đề, Thay đổi (tiếng Việt) và 範囲, 課題, 変更 (tiếng Nhật). Mới nhất ở trên.
 Lịch sử bản HTML (v1.00 đến v2.29): `docs/CHANGELOG-legacy.md`.
 
+## v3.29 (24/12/2026)
+- Phạm vi: Toàn cảnh luồng (`/journey`), thêm phạm vi "App hiện tại" (35 màn, 3 luồng), 日本語 và English
+- Vấn đề: Chỉ xem được bản đề xuất, chưa có chỗ xem app đang chạy để so sánh.
+- Thay đổi: Nút App hiện tại cạnh Phase 1 và Phase 1 + 2: ảnh chụp app 4.4.0 (DEV) theo ba luồng (nghệ sĩ phát, nghệ sĩ vào xem, fan xem), có nhánh, dây nối, tìm kiếm, màn chi tiết và bình luận như các phạm vi khác. Dây từ nút trên thanh đi dưới hàng nút, không đè nút bên cạnh. Link: `?phase=current`.
+- 範囲: 全体フロー（`/journey`）に「現行アプリ」を追加（35画面、3フロー）、日本語・English
+- 課題: 提案版しか見られず、現在のアプリと比べる場所がなかった。
+- 変更: フェーズ1、フェーズ1＋2の横に「現行アプリ」を追加。アプリ4.4.0（DEV）のスクリーンショットを3つのフロー（アーティストの配信、アーティストの視聴、ファンの視聴）で表示し、分岐、線、検索、詳細、コメントはほかの範囲と同じ。上部ボタンからの線はボタン列の下を通し、隣のボタンに重ならない。リンクは`?phase=current`。
+
 ## v3.28 (23/12/2026)
 - Phạm vi: P26 (fan xem live, giai đoạn 2), Toàn cảnh luồng P26 sang P8, 日本語 và English
 - Vấn đề: Luồng ghi từ P26 xin lên sân khấu, nhưng P26 không có nút để bấm.

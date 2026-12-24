@@ -2,15 +2,19 @@
 // Chỉ khai báo thao tác bấm thật; màn tự chuyển, do người khác hoặc hết giờ thì không có ở đây, dây vẫn đi từ cạnh màn.
 // Vị trí phần tử đo từ app chạy thật bằng scripts/journey-taps.mjs, không gõ tay.
 import type { JText } from './journey'
+import { CURRENT_RECTS, CURRENT_TAP_BRANCH, CURRENT_TAP_EDGE, CURRENT_TAP_STATE } from './journey-current'
 import rects from './journey-taps.json'
 
 export type TapRects = Record<string, number[]>
-export const TAP_RECTS: Record<'ja' | 'en', TapRects> = rects
+export const TAP_RECTS: Record<'ja' | 'en', TapRects> = { ja: { ...rects.ja, ...CURRENT_RECTS }, en: { ...rects.en, ...CURRENT_RECTS } }
 
 const t = (vi: string, ja: string): JText => ({ vi, ja })
 
 /** Hướng dây ra khỏi phần tử: thẳng sang phải, hoặc vòng qua khoảng trống khi bên phải có phần tử khác. */
 export type TapEdge = { el: string; exit?: 'top' | 'above' | 'below'; label?: JText }
+/** under: đi dưới hàng nút sang phải, không đè nút bên cạnh; phần tử sát mép phải thì đi thẳng ra. */
+export type TapBranch = { els: string[]; exit: 'left' | 'right' | 'down' | 'under' }
+export type TapState = { el: string; text?: JText }
 /** Dây giữa hai màn (khoá là "màn>màn kế"). */
 export const TAP_EDGE: Record<string, TapEdge> = {
   'a1>a2': { el: 'a1.start', label: t('Bấm 配信を開始する', '「配信を開始する」') },
@@ -31,20 +35,22 @@ export const TAP_EDGE: Record<string, TapEdge> = {
   'p14>p15': { el: 'p14.end', exit: 'top', label: t('Bấm X, xác nhận 配信を終了', '「×」→「配信を終了」') },
   'p26>p8': { el: 'p26.req', label: t('Bấm ステージ参加をリクエスト', '「ステージ参加をリクエスト」') },
   'p16>p17': { el: 'p16.search', label: t('Gõ tên vào ô tìm', '名前で検索') },
+  ...CURRENT_TAP_EDGE,
 }
 
 /** Nhánh mà mọi màn đều mở từ phần tử này; nhánh trạng thái (không bấm gì) vẫn nối từ cạnh màn. */
-export const TAP_BRANCH: Record<string, { els: string[]; exit: 'left' | 'right' | 'down' }> = {
+export const TAP_BRANCH: Record<string, TapBranch> = {
   'a1-err': { els: ['a1.join'], exit: 'left' },
   'a2-opt': { els: ['a2.cam', 'a2.set'], exit: 'right' },
   'a8-share': { els: ['a8.media'], exit: 'down' },
   'a8-invite': { els: ['a8.comment'], exit: 'left' },
   'p14-mod': { els: ['p14.comment'], exit: 'left' },
   'p14-invite': { els: ['p14.parts'], exit: 'down' },
+  ...CURRENT_TAP_BRANCH,
 }
 
 /** Màn đầu chuỗi trong nhánh: mở từ phần tử nào (khoanh khi rê chuột) và dòng ghi thao tác. */
-export const TAP_STATE: Record<string, { el: string; text?: JText }> = {
+export const TAP_STATE: Record<string, TapState> = {
   e4: { el: 'a1.join', text: t('Bấm 入場する', '「入場する」') },
   a3: { el: 'a2.cam' },
   a4: { el: 'a2.set', text: t('Bấm 設定する', '「設定する」') },
@@ -61,4 +67,5 @@ export const TAP_STATE: Record<string, { el: string; text?: JText }> = {
   p19: { el: 'p26.input', text: t('Gửi bình luận có từ cấm', 'NGワードを送信') },
   p6: { el: 'p26.comment', text: t('Bấm vào bình luận', 'コメントをタップ') },
   p22: { el: 'p26.share', text: t('Bấm nút chia sẻ', '共有ボタン') },
+  ...CURRENT_TAP_STATE,
 }

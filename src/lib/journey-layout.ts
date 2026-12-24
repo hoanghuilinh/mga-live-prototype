@@ -1,7 +1,7 @@
 // Bố cục canvas Toàn cảnh luồng (gốc ý tưởng: OffloopHQ/ui-journey-review, MIT, src/layout.js):
 // mỗi làn là một trục chính nằm ngang (các màn nối bằng mũi tên có nhãn thao tác); nhánh xếp dọc ngay dưới màn gốc
 // như cây thư mục. Hàm thuần: đầu vào là các làn và tập nhánh đang mở.
-import { isScreen, type JLane, type JText } from '@/data/journey'
+import { isScreen, type JLane, type JPhase, type JText } from '@/data/journey'
 import { TAP_BRANCH, TAP_EDGE, TAP_STATE, type TapRects } from '@/data/journey-taps'
 
 export const CW = 200 // bề ngang ảnh màn (393 × 852 thu nhỏ)
@@ -50,7 +50,7 @@ export type GEdge = { key: string; from: string; to: string; points: Pt[]; label
   tap?: string }
 export type GChip = { branch: string; from: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number }
 export type GBox = { id: string; from: string; lane: string; title: JText; count: number; error?: boolean; open: boolean; x: number; y: number; w: number; h: number }
-export type GLane = { id: string; phase: 1 | 2; title: JText; desc: JText; x: number; y: number }
+export type GLane = { id: string; phase: JPhase; title: JText; desc: JText; x: number; y: number }
 export type Graph = { lanes: GLane[]; nodes: GNode[]; edges: GEdge[]; chips: GChip[]; boxes: GBox[]; width: number; height: number }
 
 /** Cách xếp nhánh: tree là bản chính (Linh chọn A ở /compare/journey-lines, v3.15); rows là phương án B, chỉ để đối chiếu. */
@@ -184,11 +184,14 @@ export function layoutJourney(lanes: JLane[], open: Set<string>, mode: JLayout =
             const mid = r.y + r.h / 2
             const out = n.x + n.w + 8
             const tail: Pt[] = [[rail, bottom + 8], [rail, at], [bx, at]]
+            // Hàng nút sát nhau: dây xuống khỏi nút, đi dưới cả hàng rồi mới sang phải.
+            const under = tb.exit === 'under' && r.x + r.w < n.x + n.w - 12
+            const start: Pt[] = under ? [[r.x + r.w / 2, r.y + r.h + gap], [r.x + r.w / 2, r.y + r.h + 6], [out, r.y + r.h + 6]] : [[r.x + r.w + gap, mid], [out, mid]]
             const base = { from: b.from, to: b.id, via, branch: b.id, tap: el }
-            if (i) g.edges.push({ ...base, key: `${b.id}:${i}:trunk`, points: [[r.x + r.w + gap, mid], [out, mid]] })
+            if (i) g.edges.push({ ...base, key: `${b.id}:${i}:trunk`, points: start })
             else if (tb.exit === 'left') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x - gap, mid], [rail, mid], [rail, at], [bx, at]] })
             else if (tb.exit === 'down') g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w / 2, r.y + r.h + gap], [r.x + r.w / 2, bottom + 8], ...tail] })
-            else g.edges.push({ ...base, key: `${b.id}:in`, points: [[r.x + r.w + gap, mid], [out, mid], [out, bottom + 8], ...tail] })
+            else g.edges.push({ ...base, key: `${b.id}:in`, points: [...start, [out, bottom + 8], ...tail] })
           })
           y += h + (isOpen || open.has(mine[k + 1]?.id) ? ROW_STEP : CHIP_STEP - CHIP_H)
           laneBottom = Math.max(laneBottom, y)

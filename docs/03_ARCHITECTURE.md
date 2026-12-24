@@ -43,6 +43,8 @@ src/
                                ảnh public/journey/<ja|en>/<id>.webp (786 × 1704, phẳng như nút Chụp màn hình: không khung, không bo; v3.10) chụp bằng `pnpm journey:capture` (chạy lại khi giao diện màn đổi)
                                v3.27: dây nối từ đúng phần tử, khoanh ẩn mặc định, ?ring=1 là hiện; cách cũ còn ở ?wires=edge (khai báo src/data/journey-taps.ts, vị trí journey-taps.json
                                đo bằng scripts/journey-taps.mjs: chạy lại cùng lúc với journey:capture), so sánh ở /compare/journey-wires
+                               v3.29: phạm vi App hiện tại (?phase=current, mã O1 đến O35): chỉ có ảnh chụp app đang chạy ở public/journey/current/<mã>.jpg, nội dung, luồng và vị trí
+                               phần tử ở src/data/journey-current.ts (đo trên ảnh); không có case, không chạy thử, không nằm trong Figma
     api/comments/              Bình luận ghim trên màn /journey (v3.19): route.ts (đọc, viết, xử lý, xoá), access/route.ts (mã nội bộ);
                                logic ở src/lib/comments (store.ts: Postgres, Neon trên Vercel, PGlite trong bộ nhớ khi test; access.ts; client.ts),
                                giao diện CommentParts.tsx, CommentFlow.tsx (dùng chung), JourneyDetail và shell/CaseComments.tsx (trang case, v3.20: ghim lưu dev, or, scene = màn:overlay); v3.21 như Figma: PinPopup là khung cạnh ghim (bám ghim bằng requestAnimationFrame, đặt ngoài vùng zoom), CommentPanel chỉ là danh sách, cảm xúc ở bảng mga_comment_reactions, đã đọc ở localStorage mgaCommentSeen; điều kiện bật và biến môi trường ở docs/05
